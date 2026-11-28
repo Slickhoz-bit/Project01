@@ -1157,7 +1157,7 @@ const SHEET={},PORT={};HORDER.forEach(h=>SHEET[h]={});
 // images: try the small WebP copy first, fall back to the PNG
 const FXI={};
 function fxImg(k,x,y,o){if(!FXI[k]||OPT.lite&&k!=='pillar')return;FX.push(Object.assign({k:'img',im:k,x,y,t:0,life:20,sc:1,dir:1,rise:0},o||{}))}
-const BUILD='31';
+const BUILD='32';
 const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
 function imgSrc(img,png){let alt=false;const w=png.replace(/\.png$/,'.webp');const prev=img.onerror;img.onerror=e=>{if(!alt&&/\.webp(\?|$)/.test(img.src)){alt=true;img.src=png+'?v='+BUILD}else if(prev)prev(e)};img.src=(WEBP&&w!==png?w:png)+'?v='+BUILD}
 ['slash','star','dust','pillar'].forEach(k=>{const i=new Image();i.onload=()=>FXI[k]=i;imgSrc(i,'fx/'+k+'.png')});
@@ -2504,7 +2504,7 @@ function mpMenu(msg){scanStop();if(NET.on&&!NET.role)netReset();
   if(mpBlocked()){showMenu(`<div class="txt"><div class="kick">Play together</div><h2>👫 Each player on their own device</h2>
   <div class="sub" style="color:#ffb3a8">${esc(msg||'Playing together is blocked inside Claude. Open the game at its own web address and it works.')}</div>
   <a href="${siteURL()}" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;font-weight:900;color:#2a2018;background:#D5AA43;border-radius:999px;padding:14px 22px;font-size:20px;margin:6px;box-shadow:0 4px 0 #8a6a1f">🌐 Open the game in your browser</a>
-  <div class="small">the-lost-crown-game.netlify.app — bookmark it. Android phones use the app. Then tap ⚡ Play together on each device; devices on the same home Wi‑Fi find each other by themselves.</div>
+  <div class="small">slickhoz-bit.github.io/Project01 — bookmark it. Android phones use the app. Then tap ⚡ Play together on each device; devices on the same home Wi‑Fi find each other by themselves.</div>
   <button class="alt" data-act="title">Back</button></div>`);return}
   showMenu(`<div class="txt"><div class="kick">Play together</div><h2>👫 Each player on their own device</h2>${msg?`<div class="sub" style="color:#ffb3a8">${esc(msg)}</div>`:''}
   <button data-act="mphome" style="font-size:20px;padding:14px 22px">⚡ Play together</button><div class="small">Other devices on your home Wi-Fi join automatically, no codes needed. So does anyone who has joined you before.</div>
@@ -2565,7 +2565,7 @@ async function homeCode(){if(HOMEC!==null)return HOMEC;const tq=new URLSearchPar
   const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lostcrown-home|'+j.ip));const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   HOMEC='HOME'+[...new Uint8Array(d)].slice(0,7).map(b=>A[b%A.length]).join('')}catch(e){HOMEC=''}return HOMEC}
 function onlineOK(){return !/(^|\.)claude\.ai$|claudeusercontent|anthropic/.test(location.hostname)}
-const SITE='https://the-lost-crown-game.netlify.app/';
+const SITE='https://slickhoz-bit.github.io/Project01/';
 function rtcOK(){try{const pc=new RTCPeerConnection();pc.close();return true}catch(e){return false}}
 function siteURL(){const u=new URL(SITE),q=new URLSearchParams(location.search);['join','fam','home'].forEach(k=>{if(q.has(k))u.searchParams.set(k,q.get(k))});return u.toString()}
 function mpBlocked(){return !onlineOK()||!rtcOK()}
