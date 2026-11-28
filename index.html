@@ -361,6 +361,15 @@ function mkBoss0(t,ax,AY){
   if(t==='dragon'){m.y=100}
   return m;
 }
+// Height profiles: stairs inserted before the k-th ground section of a story level ([total change, steps]; + is down, - is up).
+// Chosen so that no stair sits between a lever and its gate, inside a chase, or straight after a gap.
+const HPROF={1:{2:[120,3],8:[120,3],12:[-132,3],15:[-108,3]},      // woods: down into the river valley and back up
+ 2:{2:[150,3],3:[150,3],11:[-150,4],13:[-150,4]},                 // the hollow: down among the dens, up before the wolves
+ 4:{2:[-132,3],6:[-132,3],10:[-132,3],14:[200,3],17:[196,3]},     // up the gate ramparts, down into the courtyard
+ 5:{2:[180,3],5:[180,3],9:[180,3],13:[-180,4],15:[-180,4],17:[-180,4]}, // deep into the dungeons and out
+ 6:{2:[-132,3],4:[-132,3],8:[-132,3],12:[198,3],14:[198,3]},      // up to the throne galleries, down to the hall
+ 7:{2:[-132,3],5:[-132,3],8:[-132,3],12:[-132,3],13:[-88,2]},     // the cliffs keep climbing
+ 10:{1:[-132,3],4:[-132,3],6:[-132,3],11:[198,3],16:[198,3]}};    // over the last ridge to the summit arena
 function gen(n){
   const r=mulberry32(n*9341+7),d=n>20?(n-21)*.03:Math.max(0,(n-1)/9),lv=n===0?Object.assign({},LV[0],TRAINLV):n===40?GBLV:n>20?PROLV[n-21]:n>10?BONUSLV[n-11]:LV[n-1],th=BG[lv.bg];
   const L={n,lv,th,d,segs:[],solids:[],plats:[],spikes:[],mons:[],picks:[],decor:[],haz:[],waves:[],icicles:[],boss:null,arena:null,cp:null,cps:[],cpActive:null,bossOn:false,gateL:null,gateR:null,crown:false,
@@ -372,7 +381,7 @@ function gen(n){
     if(t==='archer'||t==='bomber')m.tm=90+r()*60;
     if(t==='shaman')m.cd=60;
     return m}
-  let X=0,lastY=370;
+  let gi=0,inRamp=0;let X=0,lastY=370,OY=0;   // OY: running height offset of the level (B.ramp changes it); every authored y below is relative to it
   const plat=(x,y,w,o)=>{if(o&&o.raft){x-=8;w+=16}const p=Object.assign({x,y,w,x0:x,y0:y},o||{});if(p.move)p.move=Object.assign({ax:0,ay:0,spd:.02,ph:0},p.move);L.plats.push(p);return p};
   const S=s=>({ // feature helpers relative to a ground segment; dy = height above that ground
     plat:(dx,dy,w,o)=>plat(s.x+dx,s.y-dy,w,o),
@@ -420,18 +429,20 @@ function gen(n){
     note(dx,t,sub){L.notes.push({x:X+dx,t,s:sub,done:false})},
     talk(dx,lines){L.talks.push({x:X+dx,lines,done:false})},
     // shallow pond: a dip in the ground covered by water. Falling in only wets your boots.
-    pond(w,y,f){const s=B.g(w,y+44,f);L.water.push({x0:s.x,x1:s.x+w,y:y+38,shallow:1});return s},
-    water(w,yw,f){const x0=X;B.gap(w,f);L.water.push({x0,x1:x0+w,y:yw});return x0},
-    bridge(w,y){const x0=X;X+=w;for(let x=0;x<w;x+=96){plat(x0+x,y,Math.min(96,w-x),{bridge:1});if(x%288===96)L.picks.push({k:'gem',x:x0+x+37,y:y-45,ph:0})}lastY=y;return x0},
+    pond(w,y,f){const s=B.g(w,y+44,f);L.water.push({x0:s.x,x1:s.x+w,y:y+38+OY,shallow:1});return s},
+    water(w,yw,f){const x0=X;B.gap(w,f);L.water.push({x0,x1:x0+w,y:yw+OY});return x0},
+    bridge(w,y){y+=OY;const x0=X;X+=w;for(let x=0;x<w;x+=96){plat(x0+x,y,Math.min(96,w-x),{bridge:1});if(x%288===96)L.picks.push({k:'gem',x:x0+x+37,y:y-45,ph:0})}lastY=y;return x0},
     // lower route under a bridge/gap: fall in, walk on, climb the steps back up to the far bank
     under(x0,x1,topY,deep,f){const fy=H+deep-70,fl={x:x0,y:fy,w:x1-x0};L.under={x0,x1,top:topY+40,deep,floor:fl};L.solids.push({x:x0,y:fy,w:x1-x0,h:500,type:'g'});
       const s={x:x0,y:fy,w:x1-x0};if(f)f(S(s));let px=x1-118,py=topY+44;while(py<fy-30){plat(px,py,96);px-=112;py+=58}},
     chase(kind,trig,end,sp){L.chases.push({kind,trig,end,sp,x:0,on:false,done:false})},
     cut(x,steps){L.cuts.push({x,steps,done:false})},
-    g(w,y,f,o){const s={x:X,w,y,slip:o&&(o.slip||o.slide),slide:o&&o.slide};L.segs.push(s);L.solids.push({x:X,y,w,h:900,type:'g',slip:s.slip,slide:s.slide});X+=w;lastY=y;if(f)f(S(s));return s},
-    gap(w,f){const gx=X;X+=w;if(f)f({croc:(dx,y,o)=>plat(gx+dx,y,110,Object.assign({croc:1,per:420,up:300,off:0},o||{})),plat:(dx,y,w2,o)=>plat(gx+dx,y,w2,o),mon:(t,dx,h)=>L.mons.push(mk('wyrm',0,0,h,gx+dx)),pick:(k,dx,y)=>L.picks.push({k,x:gx+dx-11,y:y-11,ph:0})})},
-    finish(w,y){const s=B.g(w||560,y||lastY);L.end=X;L.goal={x:L.end-150,y:s.y}},
-    arena(){const AY=360;let y=lastY;while(y!==AY){y+=sgn(AY-y)*Math.min(40,Math.abs(AY-y));B.g(170,y)}
+    // stairs: n short ground steps that raise (d<0) or lower (d>0) the level by d in total
+    ramp(d,k,w){const raw=lastY-OY,o0=OY,ir=inRamp;inRamp=1;for(let i=1;i<=k;i++){OY=Math.round(o0+d*i/k);B.g(w||150,raw)}inRamp=ir},
+    g(w,y,f,o){if(!inRamp){const pr=HPROF[n]&&HPROF[n][gi];gi++;if(pr){inRamp=1;B.ramp(pr[0],pr[1],pr[2]||160);inRamp=0}}y+=OY;if(OY)L.tall=1;L.bot=Math.max(L.bot||0,y);const s={x:X,w,y,slip:o&&(o.slip||o.slide),slide:o&&o.slide};L.segs.push(s);L.solids.push({x:X,y,w,h:900,type:'g',slip:s.slip,slide:s.slide});X+=w;lastY=y;if(f)f(S(s));return s},
+    gap(w,f){const gx=X;X+=w;if(f)f({croc:(dx,y,o)=>plat(gx+dx,y+OY,110,Object.assign({croc:1,per:420,up:300,off:0},o||{})),plat:(dx,y,w2,o)=>plat(gx+dx,y+OY,w2,o),mon:(t,dx,h)=>L.mons.push(mk('wyrm',0,0,h+OY,gx+dx)),pick:(k,dx,y)=>L.picks.push({k,x:gx+dx-11,y:y+OY-11,ph:0})})},
+    finish(w,y){const s=B.g(w||560,y!=null?y:lastY-OY);L.end=X;L.goal={x:L.end-150,y:s.y}},
+    arena(){OY=0;const AY=360;let y=lastY;while(y!==AY){y+=sgn(AY-y)*Math.min(40,Math.abs(AY-y));B.g(170,y)}
       const pre=B.g(260,AY);S(pre).cp(40);S(pre).pick('heart',60,30);S(pre).pick('gem',120,30);
       const ax=X;L.arena={x:ax,y:AY,w:800};B.g(1200,AY);L.end=X;
       plat(ax+150,AY-108,120);plat(ax+530,AY-108,120);
@@ -644,12 +655,15 @@ const LEVELS=[
   B.note(0,'Slippery ice','On ice you slide! Let go early to stop.');
   B.g(520,370,s=>{for(let i=0;i<4;i++)s.pick('gem',100+i*80,34);s.rock(460,40,60)},{slip:1});
   B.g(520,370,s=>{s.cp(60);s.mon('wyrm',360,{h:140});s.crestP(200)});
+  B.talk(0,[['princess','The path drops away. Down we go, into the dark.']]);
+  B.ramp(210,3,170);
   B.g(420,370,s=>{s.mon('goblin',260,{r:80})},{slip:1});
   B.g(70,370);
   B.gap(110);
   B.g(560,350,s=>{s.cp(60);s.crestS(260);s.mon('archer',480)});
   C.slipMov(B,350);
   B.g(560,340,s=>{s.crestG(220);s.mon('troll',480,{r:50})});
+  B.ramp(210,3,170);
   B.talk(-480,[['spark','Look! Crown glitter frozen in the ice!']]);
   B.g(560,340,s=>{s.cp(60);s.wonder(260,0,'crystal');s.prop(440,'glitter')});
   B.talk(-460,[['*','A crystal flower. It glows warm, not cold!']]);
@@ -657,9 +671,13 @@ const LEVELS=[
   B.note(0,'Ice slope!','Downhill on ice you can’t stop. Jump the rock!');
   B.g(300,340,null,{slide:1});
   B.g(300,360,s=>s.rock(180,26,28),{slide:1});
+  B.ramp(210,3,170);
   B.g(560,380,s=>{s.cp(60);s.crestSc(40);s.mon('shaman',470,{r:50})});
   B.g(560,370,s=>{s.plat(110,95,110);s.plat(260,190,120);s.reward(320,190);s.mon('troll',470,{r:70})});
   B.g(460,370,s=>{s.spring(110);s.plat(190,185,110);s.door(245,185);s.prop(380,'glitter')});
+  B.talk(0,[['scholar','Springs! They will carry us back up to the surface.']]);
+  for(let i=0;i<4;i++){B.g(300,370,s=>{s.spring(215);s.pick('gem',215,120);if(i===2)s.cp(60)});B.ramp(-130,1,60)}
+  B.g(260,370,s=>s.pick('gem',130,34));B.ramp(-110,3,150);
   B.talk(0,[['spark','A giant ice slide! Wheee!']]);
   FIN[8](B,370);
   B.talk(0,[['guardian','Daylight ahead... and it’s freezing.']]);
@@ -669,18 +687,23 @@ const LEVELS=[
   B.talk(-560,[['spark','So cold! Look, those icicles fall when you walk under them.'],['princess','Then don’t stand still!']]);
   B.note(0,'Falling icicles','An icicle shakes, then falls. Keep walking!');
   B.g(560,370,s=>{s.ice(280);for(let i=0;i<3;i++)s.pick('gem',380+i*50,34)});
+  B.talk(0,[['guardian','The path climbs from here. Up we go.']]);
+  B.ramp(-132,3,150);
   B.g(520,370,s=>{s.cp(60);s.mon('wolf',380,{r:80});s.crestP(220)});
   B.g(600,360,s=>{s.ice(160);s.ice(300);s.ice(440);s.pick('gem',300,34)});
   B.g(560,360,s=>{s.crestS(260);s.mon('knight',470,{r:60})});
+  B.ramp(-132,3,150);
   B.g(520,360,s=>{s.cp(60);s.ice(200);s.ice(330);s.mon('troll',430,{r:50})},{slip:1});
   B.g(600,350,s=>{s.crestG(220);s.mon('wolf',500,{r:50})});
   B.talk(-480,[['guardian','Giant footprints. The dragon lives near the top.']]);
   B.g(560,350,s=>{s.cp(60);s.wonder(260,0,'melt');s.ice(420)});
   B.talk(-460,[['*','A sunflower, up here in the snow? It feels so warm!']]);
+  B.ramp(-132,3,150);
   B.g(760,350,s=>{for(let i=0;i<5;i++)s.ice(100+i*130);s.mon('boar',400,{r:200});s.pick('gem',230,34);s.pick('gem',490,34)});
   B.note(0,'Icy lifts','Ride the lifts, then dash past the icicles!');
   B.gap(260,G=>{G.plat(40,325,90,{move:{ay:45,spd:.03}});G.plat(160,315,90,{move:{ay:45,spd:.03,ph:Math.PI}})});
   B.g(560,340,s=>{s.ice(100);s.cp(250);s.crestSc(320)});
+  B.ramp(-132,3,150);
   B.g(560,340,s=>{s.plat(110,95,110,{crumble:1});s.plat(260,188,120);s.reward(320,188);s.mon('troll',470,{r:60})});
   B.talk(0,[['scholar','Snow is rumbling up there... AVALANCHE! Climb!']]);
   B.g(300,350);
@@ -984,10 +1007,10 @@ function drawChasers(){for(const C of L.chases){if(!C.on||C.done)continue;const 
     else if(C.kind==='flood'){ctx.save();const g=ctx.createLinearGradient(fx-260,0,fx,0);g.addColorStop(0,'rgba(40,110,170,.95)');g.addColorStop(1,'rgba(120,190,235,.9)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-10,gy-150);ctx.lineTo(fx-60,gy-150);
         for(let yy=gy-150;yy<=gy+10;yy+=15){ctx.lineTo(fx+Math.sin(yy*.09+frame*.3)*14,yy)}ctx.lineTo(-10,gy+20);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(230,248,255,.9)';ctx.lineWidth=3;ctx.stroke();
         for(let i=0;i<6;i++){parts.push({x:C.x-Math.random()*40,y:gy-150+Math.random()*30,vx:1+Math.random()*2,vy:-1-Math.random()*2,life:20,c:'rgba(235,250,255,.9)',s:3,g:.15})}ctx.restore()}
-    else if(C.kind==='avalanche'){ctx.save();const g=ctx.createLinearGradient(fx-260,0,fx,0);g.addColorStop(0,'rgba(235,245,255,1)');g.addColorStop(1,'rgba(250,252,255,.95)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(fx-60,0);
-        for(let yy=0;yy<=gy+10;yy+=30){ctx.lineTo(fx+Math.sin(yy*.07+frame*.25)*18+(yy/H)*30,yy)}ctx.lineTo(-10,gy+20);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(160,190,220,.8)';ctx.lineWidth=2;ctx.stroke();
+    else if(C.kind==='avalanche'){ctx.save();const g=ctx.createLinearGradient(fx-260,0,fx,0);g.addColorStop(0,'rgba(235,245,255,1)');g.addColorStop(1,'rgba(250,252,255,.95)');ctx.fillStyle=g;const T0=Math.min(0,camY)-20;ctx.beginPath();ctx.moveTo(-10,T0);ctx.lineTo(fx-60,T0);
+        for(let yy=T0;yy<=gy+10;yy+=30){ctx.lineTo(fx+Math.sin(yy*.07+frame*.25)*18+(yy/H)*30,yy)}ctx.lineTo(-10,gy+20);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(160,190,220,.8)';ctx.lineWidth=2;ctx.stroke();
         for(let i=0;i<5;i++){const a=frame*.2+i*1.3;ctx.fillStyle='#8a8496';ctx.beginPath();ctx.arc(fx-20+Math.cos(a)*10,gy-20-i*40+Math.sin(a)*8,6+i%3*3,0,7);ctx.fill()}ctx.restore();
-      if(frame%2===0)parts.push({x:C.x+Math.random()*20,y:Math.random()*gy,vx:2+Math.random()*2,vy:Math.random()-.5,life:25,c:'rgba(255,255,255,.9)',s:3+Math.random()*3,g:.05})}
+      if(frame%2===0)parts.push({x:C.x+Math.random()*20,y:camY+Math.random()*(gy-camY),vx:2+Math.random()*2,vy:Math.random()-.5,life:25,c:'rgba(255,255,255,.9)',s:3+Math.random()*3,g:.05})}
     else if(C.kind==='collapse'&&frame%2===0)parts.push({x:C.x+(Math.random()-.5)*30,y:(L.plats.find(p=>p.bridge)||{y:gy}).y+4,vx:(Math.random()-.5)*2,vy:Math.random()*2,life:30,c:'#7a6a5a',s:3})}}
 function drawLevelFront(){const th=L.th;ctx.lineWidth=1.3;ctx.strokeStyle=INK;
   drawChasers();
@@ -1161,7 +1184,7 @@ const SHEET={},PORT={};HORDER.forEach(h=>SHEET[h]={});
 // images: try the small WebP copy first, fall back to the PNG
 const FXI={};
 function fxImg(k,x,y,o){if(!FXI[k]||OPT.lite&&k!=='pillar')return;FX.push(Object.assign({k:'img',im:k,x,y,t:0,life:20,sc:1,dir:1,rise:0},o||{}))}
-const BUILD='37';
+const BUILD='39';
 const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
 function imgSrc(img,png){let alt=false;const w=png.replace(/\.png$/,'.webp');const prev=img.onerror;img.onerror=e=>{if(!alt&&/\.webp(\?|$)/.test(img.src)){alt=true;img.src=png+'?v='+BUILD}else if(prev)prev(e)};img.src=(WEBP&&w!==png?w:png)+'?v='+BUILD}
 ['slash','star','dust','pillar'].forEach(k=>{const i=new Image();i.onload=()=>FXI[k]=i;imgSrc(i,'fx/'+k+'.png')});
@@ -2890,7 +2913,9 @@ function update(){
   }
   let tgt=P2?(P.x+P2.x)/2-W*.45:P.x-(P.face>0?W*(W<700?.22:.36):W*(W<700?.70:.56));if(!P2&&!L.bossOn)tgt+=PEEK;tgt=clamp(tgt,0,L.end-W);if(L.bossOn){const A=L.arena;if(W>=800)tgt=A.x;else{const bx=L.boss&&!L.boss.dead?L.boss.x+L.boss.w/2:P.x;tgt=clamp((P.x+P.w/2+bx)/2-W/2,A.x,A.x+800-W)}}
   camX+=(tgt-camX)*.1;
-  {const u=L.under,ty=u&&inUnder(P)&&P.y+P.h>H-30?clamp(P.y+P.h-H*.72,0,u.deep):0;camY+=(ty-camY)*.12;if(!ty&&camY<.5)camY=0}
+  {const u=L.under;let ty=u&&inUnder(P)&&P.y+P.h>H-30?clamp(P.y+P.h-H*.72,0,u.deep):0;
+   if(L.tall&&!ty){const gy=P.onGround?P.y+P.h:(P.safe?P.safe.y+P.h:370),f=P.y+P.h;ty=gy>370?gy-370:gy<250?gy-330:0;if(f>camY+H-50)ty=Math.max(ty,f-(H-90));if(P.y<camY+40)ty=Math.min(ty,P.y-70)}
+   camY+=(ty-camY)*.1;if(!ty&&Math.abs(camY)<.5)camY=0}
   if(shake>0)shake*=.86;if(shake<.3)shake=0;
 }
 
@@ -3157,7 +3182,7 @@ function updWorld(){
   for(const s of eshots){s.vy+=s.g||0;s.x+=s.vx;s.y+=s.vy;s.life--;const box={x:s.x-6,y:s.y-6,w:12,h:12};
     for(const so of L.solids){if(so.x>s.x+40||so.x+so.w<s.x-40)continue;if(ov(box,so)){s.life=0;if(s.k==='pot'){L.bombs.push({x:s.x,y:so.y,t:50});sfx('clang')}else burst(s.x,s.y,s.k==='ice'?'#dff3ff':'#d8cfb8',6,2)}}
     if(s.life>0&&ov(box,{x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-6})){s.life=0;if(s.k==='pot'){if(P.blocking&&sgn(s.vx)===-P.face){sfx('clang');burst(s.x,s.y,'#c98a5a',14,3);popText(P.x+P.w/2,P.y-8,'Blocked!')}else L.bombs.push({x:s.x,y:s.y+6,t:1})}else hurt(sgn(s.vx))}
-    if(s.y>H+50)s.life=0}
+    if(s.y>H+50+Math.max(0,camY))s.life=0}
   eshots=eshots.filter(s=>s.life>0);
   for(const b of L.bombs){if(--b.t>0)continue;b.dead=1;FX.push({k:'boom',x:b.x,y:b.y,t:0});sfx('slam');shake=Math.max(shake,6);burst(b.x,b.y-10,'#ffb060',22,4.5);burst(b.x,b.y-10,'#6a5a4a',10,3);
     if(Math.hypot(P.x+P.w/2-b.x,P.y+P.h*.6-b.y)<50)hurt(sgn(P.x+P.w/2-b.x)||1,1,true)}
@@ -3303,7 +3328,7 @@ function updCut(){const C=CUT;C.t++;C.st++;
 let camY=0;function camY0(){return camY}
 // a level may have ONE lower route (L.under): a floor below the normal screen, reached by falling. The camera follows down only there.
 function inUnder(e){const u=L.under;return !!(u&&e&&e.x+e.w>u.x0&&e.x<u.x1)}
-function fallY(e){return H+60+(inUnder(e)?L.under.deep+300:0)}
+function fallY(e){if(L.tall&&!inUnder(e)){let m=-1e9;const cx=e.x+e.w/2;for(const q of L.segs)if(q.x<cx+700&&q.x+q.w>cx-700&&q.y>m)m=q.y;return Math.max(m,-1e8)+170}return H+60+(inUnder(e)?L.under.deep+300:0)}
 function cutTap(){if(!CUT||CUT.i<0)return;const st=CUT.steps[CUT.i];if(st&&st.say){if(frame-(cutTap.t||-99)<15)return;cutTap.t=frame;cutNext()}}
 function drawCutCast(){if(!CUT||!P)return;for(const c of CUT.cast){const x=c.x-camX;if(x<-80||x>W+80)continue;ctx.save();drawHero(c.hero,x,c.y,{face:c.face,vx:c.vx,vy:0,onG:true,swingT:0,castT:0,throwT:0,sph:c.sph,rp:c.rp,still:!c.vx,talk:!!(CUT.say&&CUT.say[0]===c.hero),act2:1});ctx.restore();if(c.alert>0)emo('❗',x,c.y-HEROES[c.hero].h-12-Math.abs(Math.sin(c.alert*.3))*4,18)}
   if(P.alertT>0)emo('❗',P.x+P.w/2-camX,P.y-12-Math.abs(Math.sin(P.alertT*.3))*4,18)}
@@ -3957,7 +3982,7 @@ function drawWorld(){
     const c=th.plat==='wood'?['#4a3626','#7a5a3a']:th.plat==='stone'?['#4a4652','#7a7486']:['#7fa8c8','#d6ecfa'];
     rr(x,p.y,p.w,12,4);fs(c[0]);ctx.fillStyle=c[1];ctx.fillRect(x+3,p.y+1.5,p.w-6,3);ctx.fillStyle='rgba(0,0,0,.25)';for(let i=x+24;i<x+p.w-10;i+=28)ctx.fillRect(i,p.y+5,2,6);drawPlatExtra(p,x)}
   // ground
-  const HB=H+(L.under?L.under.deep+90:0);
+  const HB=Math.max(H,L.tall?(L.bot||0)+300:0)+(L.under?L.under.deep+90:0);
   for(const s of (L.under?L.segs.concat([L.under.floor]):L.segs)){const x=s.x-camX;if(x>W||x+s.w<0)continue;
     const g=ctx.createLinearGradient(0,s.y,0,HB);g.addColorStop(0,th.ground);g.addColorStop(1,th.deep);ctx.fillStyle=g;ctx.fillRect(x,s.y,s.w,HB-s.y+20);
     if(th.gs==='stone'){ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1.2;for(let row=0;row*18<H-s.y;row++){const yy=s.y+12+row*18;ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x+s.w,yy);ctx.stroke();for(let bx=x+((row%2)*20)+(s.x%40);bx<x+s.w;bx+=40){ctx.beginPath();ctx.moveTo(bx,yy);ctx.lineTo(bx,yy+18);ctx.stroke()}}}
@@ -4125,9 +4150,11 @@ function render(){
   for(const p of parts){if(p.txt){ctx.globalAlpha=Math.min(1,p.life/25);ctx.fillStyle='#fff';ctx.font='900 14px Nunito, system-ui';ctx.textAlign='center';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=3;ctx.strokeText(p.txt,p.x-camX,p.y);ctx.fillText(p.txt,p.x-camX,p.y);ctx.textAlign='left'}
     else{ctx.globalAlpha=Math.min(1,p.life/20);ctx.fillStyle=p.c;ctx.fillRect(p.x-camX-p.s/2,p.y-p.s/2,p.s,p.s)}}
   ctx.globalAlpha=1;
+  ctx.translate(0,camY);
   // motes
   for(const m of motes){const x=((m.x-camX*m.d)%(W*1.5)+W*1.5)%(W*1.5)-W*.25,y=m.y,a=.35+.35*Math.sin(frame*.04+m.p);glow(x,y,m.s*7,L.th.mote,a*.35);ctx.fillStyle='rgba('+L.th.mote+','+a+')';ctx.beginPath();ctx.arc(x,y,m.s,0,7);ctx.fill()}
   if(L.th.snow||L.th.wind){const n=(L.th.snow||30)>>(OPT.lite?1:0);ctx.fillStyle=L.th.snow?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';for(let i=0;i<n;i++){const f=flakes[i];if(L.th.wind)ctx.fillRect(f.x,f.y,10,1.2);else{ctx.beginPath();ctx.arc(f.x,f.y,f.s,0,7);ctx.fill()}}}
+  ctx.translate(0,-camY);
   drawFG();
   if(state!=='title')drawForeground();
   ctx.translate(0,camY);const vg=ctx.createRadialGradient(W/2,H*.45-TOPX/2,200,W/2,H*.45-TOPX/2,520+TOPX/2);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(5,5,15,'+(L.th.indoor?.55:.38)+')');ctx.fillStyle=vg;ctx.fillRect(0,-TOPX,W,H+TOPX);ctx.translate(0,-camY);
