@@ -283,7 +283,7 @@ const PRESETS={storybook:{name:'Storybook',desc:'Gentle: extra hearts, slower ga
  little:{name:'Little one',desc:'For the youngest: she runs by herself, tap anywhere to jump, very gentle foes',hearts:3,speed:.75,bubble:true,skip:3,tough:.7,auto:true},
  hero:{name:'Hero',desc:'The intended challenge',hearts:0,speed:1,bubble:false,skip:0,tough:1},
  legend:{name:'Legend',desc:'Fewer hearts and tougher foes',hearts:-1,speed:1,bubble:false,skip:0,tough:1.5}};
-const OPTDEF={voice:false,music:true,tips:true,preset:'adventure',hearts:1,speed:1,bubble:true,skip:5,tough:1,shake:true,flash:true,size:'L',opacity:.55,move:'buttons',lefty:false,simple:false,haptics:true,auto:false,lite:false};
+const OPTDEF={voice:false,music:true,tips:true,preset:'adventure',hearts:1,speed:1,bubble:true,skip:5,tough:1,shake:true,flash:true,size:'L',opacity:.55,move:'buttons',walk:true,lefty:false,simple:false,haptics:true,auto:false,lite:false};
 save.opt=Object.assign({},OPTDEF,save.opt||{});const OPT=save.opt;
 function buzz(ms){if(!OPT.haptics)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 function applyControls(){const b=document.body.classList;['M','L','XL'].forEach(z=>b.toggle('sz-'+z,OPT.size===z));b.toggle('lefty',!!OPT.lefty);b.toggle('simple',!!OPT.simple);b.toggle('auto',!!OPT.auto);document.body.style.setProperty('--op',OPT.opacity);if(typeof P!=='undefined'&&P)setButtons(P.hero)}
@@ -438,7 +438,7 @@ function gen(n){
   const fin=B.finish,arn=B.arena;let extDone=false;const ext=()=>{if(!extDone&&EXT[n-1]){extDone=true;L.act2=X;EXT[n-1](B)}};
   B.finish=(w,y)=>{ext();fin(w,extDone?undefined:y)};B.arena=()=>{ext();arn()};
   (n===0?B=>{const D=(s,dx)=>{s.mon('goblin',dx,{r:1});const m=L.mons[L.mons.length-1];m.dummy=1;m.hp=m.max=99;m.sp=0;m.vx=0};
-     B.g(640,350,s=>{s.cp(60);s.pick('gem',260,34);s.pick('gem',330,34)});B.note(-480,'Move and jump','Use ◀ ▶ to move and ▲ to jump.');
+     B.g(640,350,s=>{s.cp(60);s.pick('gem',260,34);s.pick('gem',330,34)});B.note(-480,'Move and jump','Hold ◀ ▶ to walk, double-tap to run, ▲ to jump.');
      B.gap(80);B.g(420,330,s=>{s.plat(160,90,100);s.pick('gem',200,120)});C.mov(B,330);
      B.g(700,350,s=>{s.cp(60);D(s,330);D(s,480)});B.note(-560,'Practice dummies','Try all three action buttons on them!');
      B.g(560,350,s=>{s.spring(200);s.plat(320,190,100);s.pick('gem',360,220)});B.note(-500,'Springs','Land on a spring to bounce up high.');
@@ -1863,7 +1863,7 @@ function titleScreen(){setTimeout(autoLinkStart,0);
   <button class="alt" data-act="settings">⚙️ Settings</button><button class="alt" data-act="shop">💎 Shop · ${save.gems||0}</button><button class="alt" data-act="storymenu">📜 Story</button><button class="alt" data-act="treasures">🏆 Treasures · ${HORDER.reduce((a,h)=>a+ownedCount(h),0)}/40</button><button class="alt" data-act="art">🖌️ Art: ${artName()}</button><button class="alt" data-act="lab">🎨 Sprite Lab</button>${installEv?'<button class="alt" data-act="install">📲 Install app</button>':''}</div>
   ${navigator.getGamepads&&[...navigator.getGamepads()].some(p=>p)&&(!AC||AC.state!=='running')?'<div class="small">🔇 Using a controller? Tap the screen once to turn on sound.</div>':''}
   ${save.best?`<div class="small">Best score: ${save.best.toLocaleString()}</div>`:''}
-  <div class="small">${isTouch?'◀ ▶ move · ▲ jump · three action buttons change with your hero':'Arrows/A·D move · Space/W jump · J, K, L actions · P pause'}</div></div>`);
+  <div class="small">${isTouch?'◀ ▶ walk, double-tap to run · ▲ jump · three action buttons change with your hero':'Arrows/A·D walk, double-tap or Shift to run · Space/W jump · J, K, L actions · P pause'}</div></div>`);
 }
 function paintPortraits(){
   menu.querySelectorAll('canvas[data-hero]').forEach(c=>{const r=c.getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);c.width=Math.max(60,Math.round(r.width*dpr));c.height=Math.round(c.width*72/60);
@@ -1988,7 +1988,7 @@ function settingsScreen(from){setFrom=from;const tg=(k,label)=>`<button class="t
  <div class="kick">Touch controls</div><div class="row">
   <button class="tg" data-act="cyc" data-n="size">Button size: ${{M:'medium',L:'large',XL:'extra large'}[OPT.size]}</button>
 
-  ${tg('simple','Simple buttons (tap = attack, hold = throw)')}${tg('lefty','Left-handed')}${tg('haptics','Vibration')}
+  ${tg('walk','Hold to walk, double-tap to run (off = always run)')}${tg('simple','Simple buttons (tap = attack, hold = throw)')}${tg('lefty','Left-handed')}${tg('haptics','Vibration')}
   <label class="op">See-through <input type="range" id="opR" min="20" max="95" value="${Math.round(OPT.opacity*100)}"></label></div>
  <div class="kick">Comfort</div><div class="row">${tg('lite','🐢 Simple graphics (older devices)')}${tg('shake','Screen shake')}${tg('flash','Flash effects')}${tg('tips','Tutorial prompts')}${tg('music','🎵 Music')}${tg('voice','🔊 Read words aloud')}</div><div class="row"><label class="small">🎵 Music volume <input type="range" min="0" max="1" step=".1" value="${OPT.musv!=null?OPT.musv:1}" oninput="OPT.musv=+this.value;persist()"></label><label class="small">🔔 Sound volume <input type="range" min="0" max="1" step=".1" value="${OPT.sfxv!=null?OPT.sfxv:1}" oninput="OPT.sfxv=+this.value;if(SFXBUS)SFXBUS.gain.value=OPT.sfxv*1.1;persist();sfx('pick')"></label><button class="tg" data-act="tutreset">↺ Replay tutorial</button></div>
  <div class="kick">Controls</div><div class="small">Tap a button, then press the key or controller button you want.</div><div id="ctlRows">${controlsRows()}</div>
@@ -2015,7 +2015,8 @@ function controlsRows(){const keysFor=a=>Object.keys(KEYS).filter(k=>KEYS[k]===a
   return ['left','right','jump','swing','throw','magic'].map(a=>`<div class="crow"><span>${ACTNAME[a]}</span><button class="tg" data-act="rekey" data-n="${a}">⌨️ ${remap&&remap.kind==='key'&&remap.a===a?'press a key…':keysFor(a)}</button>${a in g?`<button class="tg" data-act="repad" data-n="${a}">🎮 ${remap&&remap.kind==='pad'&&remap.a===a?'press a button…':GPN[g[a]]||g[a]}</button>`:''}</div>`).join('')+
    `<div class="crow"><span>${ACTNAME.swap}</span><button class="tg" disabled>⌨️ H</button><button class="tg" data-act="repad" data-n="swap">🎮 ${remap&&remap.kind==='pad'&&remap.a==='swap'?'press a button…':GPN[g.swap]}</button></div><button class="tg" data-act="keyreset">↺ Reset controls</button>`}
 addEventListener('keydown',e=>{initAudio();if(remap&&remap.kind==='key'){e.preventDefault();if(e.code!=='Escape'){save.keymap=save.keymap||{};save.keymap[remap.a]=e.code;buildKeys();persist();sfx('pick')}remap=null;const el=document.getElementById('ctlRows');if(el)el.innerHTML=controlsRows();return}const k=KEYS[e.code];
-  if(k){if(!e.repeat&&k in tap)tap[k]=true;inp[k]=true;e.preventDefault()}
+  if(e.code==='ShiftLeft')RUN.shift=true;
+  if(k){if(!e.repeat&&(k==='left'||k==='right')&&!inp[k])moveDown(k);if(!e.repeat&&k in tap)tap[k]=true;inp[k]=true;e.preventDefault()}
   if(e.code==='KeyH'&&P&&(P.still=99)&&nearCamp())swapMenu();
   if(e.code==='KeyT'&&!e.repeat&&state==='play')teamUp();
   if(e.code==='KeyE'&&!e.repeat&&state==='play')careMenu();
@@ -2026,14 +2027,20 @@ addEventListener('keydown',e=>{initAudio();if(remap&&remap.kind==='key'){e.preve
 const KEY2={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',Comma:'swing',Period:'throw',Slash:'magic',Numpad1:'swing',Numpad2:'throw',Numpad3:'magic',Numpad0:'jump',ShiftRight:'jump'};
 function p2Key(e,down){if(!P2||state!=='play'||!KEY2[e.code])return false;const k=KEY2[e.code];e.preventDefault();if(down&&!e.repeat&&!INP2[k])TAP2[k]=true;INP2[k]=down;return true}
 addEventListener('keydown',e=>{if(p2Key(e,true))e.stopImmediatePropagation()},true);
-addEventListener('keyup',e=>{if(p2Key(e,false)){e.stopImmediatePropagation();return}const k=KEYS[e.code];if(k)INP1[k]=false},true);
+addEventListener('keyup',e=>{if(p2Key(e,false)){e.stopImmediatePropagation();return}if(e.code==='ShiftLeft')RUN.shift=false;const k=KEYS[e.code];if(k){INP1[k]=false;if(k==='left'||k==='right')moveUp(k)}},true);
+// Walk / run: holding ◀ ▶ walks; a second press within 320 ms of letting go (double-tap-and-hold) runs until release.
+// Shift or a fully pushed stick also runs. Chases, riding, dashing and auto-run always run.
+const RUN={hold:false,lastUp:0,lastDir:'',shift:false,stick:false};
+function moveDown(k){if(performance.now()-RUN.lastUp<320&&RUN.lastDir===k)RUN.hold=true;RUN.lastDir=k}
+function moveUp(k){RUN.lastUp=performance.now();RUN.lastDir=k;if(!inp.left&&!inp.right)RUN.hold=false}
+function runWanted(){return OPT.walk===false||OPT.auto||RUN.hold||RUN.shift||RUN.stick||!!(P&&(P.ride||P.dashT>0))||!!(L&&L.chases&&L.chases.some(c=>c.on))}
 document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;let ht=null,held=false;
   const on=e=>{e.preventDefault();isTouch=true;initAudio();b.classList.add('on');if(k==='jump')buzz(8);
     if(k==='swing'&&OPT.simple){held=false;ht=setTimeout(()=>{held=true;if(P&&P.hero==='guardian')inp.throw=true;else tap.throw=true;buzz(15)},260);return}
-    inp[k]=true;if(k in tap)tap[k]=true};
+    if(k==='left'||k==='right')moveDown(k);inp[k]=true;if(k in tap)tap[k]=true};
   const off=e=>{e.preventDefault();b.classList.remove('on');
     if(k==='swing'&&OPT.simple){if(ht){clearTimeout(ht);ht=null;if(!held)tap.swing=true}inp.throw=false;held=false;return}
-    inp[k]=false};
+    inp[k]=false;if(k==='left'||k==='right')moveUp(k)};
   b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,off));
 });
 addEventListener('touchstart',()=>{if(!document.body.classList.contains('touch')){isTouch=true;fit()}},{passive:true});
@@ -2732,7 +2739,7 @@ function updPlayer(){const vyPre=P.vy,faceWas=P.face,HH=HEROES[P.hero];
     if(P.vx===0)P.dashT=0;
   }else{
     const t=(inp.right?1:0)-(inp.left?1:0);if(t&&P.swingT===0&&!P.blocking)P.face=t;
-    const sp=HH.speed*(P.blocking?.35:1)*(P.ride?(P.ride.k==='deer'?1.55:P.ride.k==='eagle'?1.35:1):1);
+    const sp=HH.speed*(P.blocking?.35:1)*(P.ride?(P.ride.k==='deer'?1.55:P.ride.k==='eagle'?1.35:1):1)*(runWanted()?1:.52);if(t&&runWanted()&&P.onGround)tutDone('run');
     if(P.onGround&&P.ground&&P.ground.slide){P.vx+=((6.6+t*1.6)-P.vx)*.08;P.slideT=34;if(frame%3===0)parts.push({x:P.x+P.w/2-8,y:P.y+P.h-2,vx:-2,vy:-.6,life:16,c:'rgba(230,245,255,.8)',s:3,g:0});if(!L.slideTold){L.slideTold=1}}
     else{if(!P.onGround&&P.slideT>0)P.slideT--;P.vx+=(t*sp-P.vx)*(P.onGround?(P.ground&&P.ground.slip&&!(L.gripT>0)?.05:.25):(P.slideT>0?.015:.12))}
     if(P.ride)rideStep();
@@ -2918,6 +2925,7 @@ function tutStep(){thinkStep();
   if(OPT.tips!==false&&!CUT){
     const foe=foeAhead(300),seg=L.segs.find(q=>P.x>=q.x&&P.x<q.x+q.w),edge=seg&&seg.x+seg.w-(P.x+P.w);
     if(!T.move)want={id:'move',k:'move',ic:'◀ ▶'};
+    else if(OPT.walk!==false&&T.move&&!T.run&&P.moved>160&&P.onGround&&!(L.chases&&L.chases.some(c=>c.on)))want={id:'run',k:'move',ic:'▶▶',w:isTouch?'DOUBLE-TAP TO RUN':'DOUBLE-TAP OR SHIFT TO RUN'};
     else if(!T.jump&&(edge!=null&&edge<200&&P.face>0||P.moved>240))want={id:'jump',k:'jump',ic:'▲'};
     else if(T.jump&&!T[h+'swing']&&foe)want={id:h+'swing',k:'swing',ic:H.btn[0][0],w:H.btn[0][1],tg:foe};
     else if(T[h+'swing']&&!T[h+'throw']&&(foe||foeAhead(450)))want={id:h+'throw',k:'throw',ic:H.btn[1][0],w:H.btn[1][1]+(h==='guardian'?' (hold)':''),tg:foe||foeAhead(450)};
@@ -4175,7 +4183,7 @@ function gpPoll(){const pads=[...(navigator.getGamepads?navigator.getGamepads():
 function gpPad(g){if(AC&&AC.state==='suspended'&&g.buttons.some(b=>b.pressed))AC.resume().catch(()=>{});
   const b=i=>!!(g.buttons[i]&&g.buttons[i].pressed),ax=g.axes[0]||0;
   if(remap&&remap.kind==='pad'){const i=g.buttons.findIndex((q,k)=>q.pressed&&!(gpPrev.raw||[])[k]);gpPrev.raw=g.buttons.map(q=>q.pressed);if(i>=0&&i!==9&&i!==8){save.gpmap=save.gpmap||{};save.gpmap[remap.a]=i;persist();sfx('pick');remap=null;const el=document.getElementById('ctlRows');if(el)el.innerHTML=controlsRows()}return}
-  const G=GPM();const cur={left:b(14)||ax<-.4,right:b(15)||ax>.4,up:b(12)||(g.axes[1]||0)<-.5,down:b(13)||(g.axes[1]||0)>.5,a:b(G.jump),bb:b(G.magic),x:b(G.swing),y:b(G.throw),start:b(9)||b(8),lb:b(G.swap),rb:b(5),raw:g.buttons.map(q=>q.pressed)};
+  const G=GPM();if(!gpIsP2)RUN.stick=Math.abs(ax)>.85||b(14)||b(15);const cur={left:b(14)||ax<-.4,right:b(15)||ax>.4,up:b(12)||(g.axes[1]||0)<-.5,down:b(13)||(g.axes[1]||0)>.5,a:b(G.jump),bb:b(G.magic),x:b(G.swing),y:b(G.throw),start:b(9)||b(8),lb:b(G.swap),rb:b(5),raw:g.buttons.map(q=>q.pressed)};
   const press=k=>cur[k]&&!gpPrev[k],rel=k=>!cur[k]&&gpPrev[k];
   if(!menu.classList.contains('hide')){if(press('a')||press('start')){}const bs=[...menu.querySelectorAll('button:not([disabled]),input')];if(bs.length){
       if(press('right')||press('down'))gpFocus=(gpFocus+1)%bs.length;if(press('left')||press('up'))gpFocus=(gpFocus-1+bs.length)%bs.length;
