@@ -423,6 +423,9 @@ function gen(n){
     pond(w,y,f){const s=B.g(w,y+44,f);L.water.push({x0:s.x,x1:s.x+w,y:y+38,shallow:1});return s},
     water(w,yw,f){const x0=X;B.gap(w,f);L.water.push({x0,x1:x0+w,y:yw});return x0},
     bridge(w,y){const x0=X;X+=w;for(let x=0;x<w;x+=96){plat(x0+x,y,Math.min(96,w-x),{bridge:1});if(x%288===96)L.picks.push({k:'gem',x:x0+x+37,y:y-45,ph:0})}lastY=y;return x0},
+    // lower route under a bridge/gap: fall in, walk on, climb the steps back up to the far bank
+    under(x0,x1,topY,deep,f){const fy=H+deep-70,fl={x:x0,y:fy,w:x1-x0};L.under={x0,x1,top:topY+40,deep,floor:fl};L.solids.push({x:x0,y:fy,w:x1-x0,h:500,type:'g'});
+      const s={x:x0,y:fy,w:x1-x0};if(f)f(S(s));let px=x1-118,py=topY+44;while(py<fy-30){plat(px,py,96);px-=112;py+=58}},
     chase(kind,trig,end,sp){L.chases.push({kind,trig,end,sp,x:0,on:false,done:false})},
     cut(x,steps){L.cuts.push({x,steps,done:false})},
     g(w,y,f,o){const s={x:X,w,y,slip:o&&(o.slip||o.slide),slide:o&&o.slide};L.segs.push(s);L.solids.push({x:X,y,w,h:900,type:'g',slip:s.slip,slide:s.slide});X+=w;lastY=y;if(f)f(S(s));return s},
@@ -741,7 +744,8 @@ const FIN={
   B.chase('wolves',trig,B.at()-220,3.0)},
  // 3 · collapsing bridge right before the Forest Guardian
  3:(B,y)=>{B.g(520,y,s=>{s.cp(60);s.pick('heart',160,30);s.pick('gem',230,34)});
-  const trig=B.at()+20;B.bridge(1500,y);
+  const trig=B.at()+20;const bx=B.bridge(1500,y);
+  B.under(bx,bx+1500,y,300,s=>{s.pick('heart',260,30);for(let i=0;i<6;i++)s.pick('gem',420+i*70,34);s.mon('goblin',700,{r:120});s.mon('wolf',1000,{r:110});s.prop(180,'rune');s.prop(860,'stump')});
   B.g(380,y,s=>s.pick('gem',150,34));
   B.chase('collapse',trig,B.at()-200,2.7)},
  // 4 · lever puzzle: each lever flips the gates of its colours
@@ -1157,7 +1161,7 @@ const SHEET={},PORT={};HORDER.forEach(h=>SHEET[h]={});
 // images: try the small WebP copy first, fall back to the PNG
 const FXI={};
 function fxImg(k,x,y,o){if(!FXI[k]||OPT.lite&&k!=='pillar')return;FX.push(Object.assign({k:'img',im:k,x,y,t:0,life:20,sc:1,dir:1,rise:0},o||{}))}
-const BUILD='35';
+const BUILD='37';
 const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
 function imgSrc(img,png){let alt=false;const w=png.replace(/\.png$/,'.webp');const prev=img.onerror;img.onerror=e=>{if(!alt&&/\.webp(\?|$)/.test(img.src)){alt=true;img.src=png+'?v='+BUILD}else if(prev)prev(e)};img.src=(WEBP&&w!==png?w:png)+'?v='+BUILD}
 ['slash','star','dust','pillar'].forEach(k=>{const i=new Image();i.onload=()=>FXI[k]=i;imgSrc(i,'fx/'+k+'.png')});
@@ -1342,7 +1346,7 @@ function heroCards(){return '<div class="heroes">'+HORDER.map(h=>`<button class=
 function startLevel(n,retry){
   STASH=null;TEAMCD=0;TEAM=null;PEEK=0;DOG=null;HINT=null;
   L=gen(n);reunionSetup(n);THINK=null;thinkCd=0;BQ=[];curB=null;banner=null;FX=[];TALK=[];curT=null;FREED=null;if(retry)score=levelStartScore;else levelStartScore=score;
-  skipBtn.style.display='none';campBtn.style.display='none';helpOffer=false;P=null;TS=null;P2=null;TS2=BIRD2=FOX2=null;pshots=[];eshots=[];parts=[];BIRD=null;FOX=null;RINGS=[];camX=0;banner=null;flash=0;vista=0;cast=null;state='intro';
+  skipBtn.style.display='none';campBtn.style.display='none';helpOffer=false;P=null;TS=null;P2=null;TS2=BIRD2=FOX2=null;pshots=[];eshots=[];parts=[];BIRD=null;FOX=null;RINGS=[];camX=0;camY=0;banner=null;flash=0;vista=0;cast=null;state='intro';
   pauseBtn.style.display='none';
   if(L.lv.pro||L.reunion||L.lv.gb){showMenu(`<div class="txt"><div class="kick">${L.lv.part}</div><h2>${L.lv.name}</h2><div class="tip">${L.lv.tip}</div><button data-act="go">Begin</button><br><button class="alt" data-act="title">Menu</button></div>`);return}
   showMenu(`<div class="txt"><div class="kick">${L.lv.part}${heroicOn(n)?' · 👑 Heroic':''}</div><h2>${n>0&&n<=10?n+'. ':''}${L.lv.name}</h2><div class="sub" style="margin:4px 0 0">Choose your hero</div>${heroCards()}<div class="tip" id="htip">${HEROES[save.hero].desc}<div class="rw" id="hrw">🎁 Treasure here: ${rewardLine(save.hero,n)}</div>${secretLine(save.hero,n)}</div><div class="small" style="margin:0 0 6px">${L.lv.tip}</div>${n>0&&n<=10?chlLine((save.badges||{})[n]||0,n,parFor(L,save.hero)):''}<button data-act="go">Begin</button>${save.resume&&save.resume.n===n?'<button class="alt" data-act="rescamp">🔥 Resume from campfire '+(save.resume.cp+1)+'</button>':''}<br><button class="alt" data-act="introback">Back</button></div>`);
@@ -2182,7 +2186,7 @@ function updNew(){if(!P||!L)return;updHint();netTick();updDog();updPip();updExtr
   // look ahead: hold Down, or stand still at an edge
   const edge=P.onGround&&(P.still||0)>40&&!groundAhead(30);const want=(INP1.down||edge)&&!P2&&!L.bossOn?P.face*Math.min(220,W*.32):0;PEEK+=(want-PEEK)*.06;if(Math.abs(PEEK)<.5)PEEK=0;
   for(const M of L.mounts||[]){if(M.cool>0)M.cool--;if(M.used||M.done||M.cool>0||P.ride||P.down)continue;if(ov(P,{x:M.x-28,y:M.y-50,w:56,h:50}))rideOn(M)}
-  if(P.ride&&(P.down||P.y>H+30))rideOff('fall');
+  if(P.ride&&(P.down||P.y>fallY(P)-30))rideOff('fall');
   const C=L.champ;if(C&&!C.m.dead&&!C.on&&P.x>C.x0+30&&P.x+P.w<C.x1-10&&P.y+P.h>C.s.y-200){C.on=true;C.wl={x:C.x0,y:C.s.y-230,w:14,h:230,type:'gate'};C.wr={x:C.x1,y:C.s.y-230,w:14,h:230,type:'gate'};L.solids.push(C.wl,C.wr);if(P.ride&&P.ride.k==='deer')rideOff('done');
     sfx('roar');shake=8;banner={t:C.m.champ,s:'A champion blocks the way! Beat it to open the gates.',life:160,boss:1}}
   if(C&&C.m.dead&&!C.done){C.done=1;C.on=false;L.solids=L.solids.filter(q=>q!==C.wl&&q!==C.wr);const m=C.m,cx=m.x+m.w/2;sfx('win');shake=14;
@@ -2766,10 +2770,11 @@ function updPlayer(){const vyPre=P.vy,faceWas=P.face,HH=HEROES[P.hero];
   if(P.x<lockL){P.x=lockL;P.vx=0}if(P.x>lockR-P.w)P.x=lockR-P.w;
   if(P.onGround&&P.ground&&P.ground.type==='g'){const s=P.ground;P.safe={x:clamp(P.x,s.x+20,s.x+s.w-60),y:s.y-P.h}}
   if(P.inv>0)P.inv--;if(P.throwT>0)P.throwT--;if(P.castT>0)P.castT--;if(P.knCd>0)P.knCd--;
-  if(P.y>H+60)logSpot('f');
-  if(P.y>H+60&&(OPT.bubble||P.fairy>0||L.n===0)){fallHelp();L.falls++;P.x=P.safe.x;P.y=P.safe.y-34;resetChases(P.x);P.vx=P.vy=0;P.inv=100;P.bubble=80;sfx('magic');popText(P.x+P.w/2,P.y-10,'Fairy bubble!')}
+  if(L.under){if(inUnder(P)&&P.y>H+30&&!P.fellU){P.fellU=1;L.falls++;P.inv=110;shake=8;if(P.hearts>1){P.hearts--;L.hurt=(L.hurt||0)+1;sfx('hurt')}popText(P.x+P.w/2,P.y-10,'Find a way back up!')}else if(P.fellU&&P.y+P.h<H-70)P.fellU=0}
+  if(P.y>fallY(P))logSpot('f');
+  if(P.y>fallY(P)&&(OPT.bubble||P.fairy>0||L.n===0)){fallHelp();L.falls++;P.x=P.safe.x;P.y=P.safe.y-34;resetChases(P.x);P.vx=P.vy=0;P.inv=100;P.bubble=80;sfx('magic');popText(P.x+P.w/2,P.y-10,'Fairy bubble!')}
   if(P.bubble>0)P.bubble--;
-  if(P.y>H+60){fallHelp();L.falls++;L.hurt=(L.hurt||0)+1;P.hearts--;sfx('hurt');shake=8;P.dashT=0;if(P.hearts<=0){P.hearts=0;P.down=60;P.y=H+100;P.vy=0}else{P.x=P.safe.x;P.y=P.safe.y-4;P.vx=P.vy=0;P.inv=100;resetChases(P.x)}}
+  if(P.y>fallY(P)){fallHelp();L.falls++;L.hurt=(L.hurt||0)+1;P.hearts--;sfx('hurt');shake=8;P.dashT=0;if(P.hearts<=0){P.hearts=0;P.down=60;P.y=H+100;P.vy=0}else{P.x=P.safe.x;P.y=P.safe.y-4;P.vx=P.vy=0;P.inv=100;resetChases(P.x)}}
   for(const s of L.spikes){if(ov({x:P.x+4,y:P.y,w:P.w-8,h:P.h},{x:s.x+4,y:s.y+4,w:s.w-8,h:s.h})){if(P.inv===0&&!P.dashT){hurt(-P.face,1,true);P.vy=-9}}}
   // ---- action 1: melee ----
   if(P.swingCd>0)P.swingCd--;
@@ -2868,7 +2873,7 @@ function update(){
   const r1=updPlayer();if(autoSv!==null){INP1.right=autoSv;INP1.left=autoL}if(jSv!==null)INP1.jump=jSv;if(boost)P.fhop=10;if(P.fhop>0){P.fhop--;if(P.vy<-4){P.fhop=0;P.vy=-14.5;burst(P.x+P.w/2,P.y+P.h,'#ffd6f5',14,2.5);popText(P.x+P.w/2,P.y-10,'Fairy hop!')}}if(r1==='down'){updWorld();return}
   if(P2){__p1=P;asP2(()=>{if(updPlayer()!=='down'){for(const k in tap)tap[k]=false;p2Hazards()}});__p1=null;
     for(const p of L.picks){if(p.got)continue;if(ov(P2,{x:p.x,y:p.y,w:22,h:22}))collect(p)}
-    if(Math.abs(P2.x-P.x)>W*.85||P2.y>H+200)p2Rejoin('Catch up!')}
+    if(Math.abs(P2.x-P.x)>W*.85||P2.y>fallY(P2)+140)p2Rejoin('Catch up!')}
   tutStep();
   for(const k in tap)tap[k]=false;
   updWorld();updPets();breakCheck();updTalk();updNew();
@@ -2885,6 +2890,7 @@ function update(){
   }
   let tgt=P2?(P.x+P2.x)/2-W*.45:P.x-(P.face>0?W*(W<700?.22:.36):W*(W<700?.70:.56));if(!P2&&!L.bossOn)tgt+=PEEK;tgt=clamp(tgt,0,L.end-W);if(L.bossOn){const A=L.arena;if(W>=800)tgt=A.x;else{const bx=L.boss&&!L.boss.dead?L.boss.x+L.boss.w/2:P.x;tgt=clamp((P.x+P.w/2+bx)/2-W/2,A.x,A.x+800-W)}}
   camX+=(tgt-camX)*.1;
+  {const u=L.under,ty=u&&inUnder(P)&&P.y+P.h>H-30?clamp(P.y+P.h-H*.72,0,u.deep):0;camY+=(ty-camY)*.12;if(!ty&&camY<.5)camY=0}
   if(shake>0)shake*=.86;if(shake<.3)shake=0;
 }
 
@@ -3294,7 +3300,10 @@ function updCut(){const C=CUT;C.t++;C.st++;
     if(st.fx==='spray')for(let i=0;i<3;i++)parts.push({x:px-200+Math.random()*120,y:P.y+P.h-20-Math.random()*120,vx:3+Math.random()*3,vy:-2+Math.random()*2,life:50,c:'#bfe6ff',s:2.5,g:.12});
     if(st.fx==='eyes'&&C.st%40===2)for(let i=0;i<2;i++)parts.push({x:px-220+Math.random()*120,y:P.y+P.h-30-Math.random()*20,vx:0,vy:0,life:36,c:'#ff4a4a',s:3,g:0})}
   const dur=st.t||C.dur||0;if(dur&&C.st>=dur)cutNext()}
-function camY0(){return 0}
+let camY=0;function camY0(){return camY}
+// a level may have ONE lower route (L.under): a floor below the normal screen, reached by falling. The camera follows down only there.
+function inUnder(e){const u=L.under;return !!(u&&e&&e.x+e.w>u.x0&&e.x<u.x1)}
+function fallY(e){return H+60+(inUnder(e)?L.under.deep+300:0)}
 function cutTap(){if(!CUT||CUT.i<0)return;const st=CUT.steps[CUT.i];if(st&&st.say){if(frame-(cutTap.t||-99)<15)return;cutTap.t=frame;cutNext()}}
 function drawCutCast(){if(!CUT||!P)return;for(const c of CUT.cast){const x=c.x-camX;if(x<-80||x>W+80)continue;ctx.save();drawHero(c.hero,x,c.y,{face:c.face,vx:c.vx,vy:0,onG:true,swingT:0,castT:0,throwT:0,sph:c.sph,rp:c.rp,still:!c.vx,talk:!!(CUT.say&&CUT.say[0]===c.hero),act2:1});ctx.restore();if(c.alert>0)emo('❗',x,c.y-HEROES[c.hero].h-12-Math.abs(Math.sin(c.alert*.3))*4,18)}
   if(P.alertT>0)emo('❗',P.x+P.w/2-camX,P.y-12-Math.abs(Math.sin(P.alertT*.3))*4,18)}
@@ -3935,6 +3944,8 @@ function drawDecor(o){
 function groundTop(x,y,w,th,seed){ctx.beginPath();ctx.moveTo(x-2,y+10);for(let xx=0;xx<=w+4;xx+=10)ctx.lineTo(x-2+xx,y-2+(hash(seed+xx*.31)-.5)*3.5);ctx.lineTo(x+w+2,y+10);ctx.closePath()}
 function drawWorld(){
   const th=L.th;
+  if(L.under&&camY>1){const u=L.under,x=u.x0-camX,g=ctx.createLinearGradient(0,u.top,0,u.top+150);g.addColorStop(0,'rgba(18,22,20,0)');g.addColorStop(1,'rgba(18,22,20,.9)');ctx.fillStyle=g;ctx.fillRect(x,u.top,u.x1-u.x0,150);ctx.fillStyle='rgba(18,22,20,.9)';ctx.fillRect(x,u.top+150,u.x1-u.x0,u.floor.y-u.top-150+10);
+    for(let i=0;i<(u.x1-u.x0)/170;i++){const rx=x+60+i*170+hash(i*3.1)*60,rh=40+hash(i*1.7)*70;ctx.fillStyle='rgba(60,70,58,.55)';ctx.beginPath();ctx.moveTo(rx-16,u.floor.y);ctx.lineTo(rx,u.floor.y-rh);ctx.lineTo(rx+18,u.floor.y);ctx.fill()}}
   for(const o of L.decor)drawDecor(o);
   drawProps();drawShallow();drawPetSpots();
   drawLevelBack();
@@ -3946,8 +3957,9 @@ function drawWorld(){
     const c=th.plat==='wood'?['#4a3626','#7a5a3a']:th.plat==='stone'?['#4a4652','#7a7486']:['#7fa8c8','#d6ecfa'];
     rr(x,p.y,p.w,12,4);fs(c[0]);ctx.fillStyle=c[1];ctx.fillRect(x+3,p.y+1.5,p.w-6,3);ctx.fillStyle='rgba(0,0,0,.25)';for(let i=x+24;i<x+p.w-10;i+=28)ctx.fillRect(i,p.y+5,2,6);drawPlatExtra(p,x)}
   // ground
-  for(const s of L.segs){const x=s.x-camX;if(x>W||x+s.w<0)continue;
-    const g=ctx.createLinearGradient(0,s.y,0,H);g.addColorStop(0,th.ground);g.addColorStop(1,th.deep);ctx.fillStyle=g;ctx.fillRect(x,s.y,s.w,H-s.y+20);
+  const HB=H+(L.under?L.under.deep+90:0);
+  for(const s of (L.under?L.segs.concat([L.under.floor]):L.segs)){const x=s.x-camX;if(x>W||x+s.w<0)continue;
+    const g=ctx.createLinearGradient(0,s.y,0,HB);g.addColorStop(0,th.ground);g.addColorStop(1,th.deep);ctx.fillStyle=g;ctx.fillRect(x,s.y,s.w,HB-s.y+20);
     if(th.gs==='stone'){ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1.2;for(let row=0;row*18<H-s.y;row++){const yy=s.y+12+row*18;ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x+s.w,yy);ctx.stroke();for(let bx=x+((row%2)*20)+(s.x%40);bx<x+s.w;bx+=40){ctx.beginPath();ctx.moveTo(bx,yy);ctx.lineTo(bx,yy+18);ctx.stroke()}}}
     else{ctx.fillStyle='rgba(0,0,0,.18)';for(let i=0;i<s.w/30;i++){const hx=x+hash(i+s.x)*s.w,hy=s.y+22+hash(i*7+s.x)*(H-s.y-20);ctx.beginPath();ctx.ellipse(hx,hy,5,3,0,0,7);ctx.fill()}}
     ctx.strokeStyle=INK;ctx.lineWidth=1.3;groundTop(x,s.y,s.w,th,s.x);ctx.fillStyle=s.slip?'#bfe6ff':th.top;ctx.fill();ctx.stroke();if(s.slip){ctx.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<s.w/30;i++){const sx=x+hash(i+s.x)*s.w;ctx.fillRect(sx,s.y-1,8,1.5)}}
@@ -4082,7 +4094,7 @@ function drawPlayerFx(){
 function render(){
   ctx.setTransform(scaleF,0,0,scaleF,0,0);ctx.translate(0,TOPX);
   if(shake&&OPT.shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
-  drawBG();drawWorld();
+  drawBG();ctx.translate(0,-camY);drawWorld();
   for(const m of L.mons)if(!m.dead||m.dieT>0)drawMon(m);drawMounts();
   if(P&&state!=='title'&&state!=='intro'){
     glow(P.x+P.w/2-camX,P.y+P.h/2,90,L.th.glow,.13);
@@ -4118,10 +4130,10 @@ function render(){
   if(L.th.snow||L.th.wind){const n=(L.th.snow||30)>>(OPT.lite?1:0);ctx.fillStyle=L.th.snow?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';for(let i=0;i<n;i++){const f=flakes[i];if(L.th.wind)ctx.fillRect(f.x,f.y,10,1.2);else{ctx.beginPath();ctx.arc(f.x,f.y,f.s,0,7);ctx.fill()}}}
   drawFG();
   if(state!=='title')drawForeground();
-  const vg=ctx.createRadialGradient(W/2,H*.45-TOPX/2,200,W/2,H*.45-TOPX/2,520+TOPX/2);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(5,5,15,'+(L.th.indoor?.55:.38)+')');ctx.fillStyle=vg;ctx.fillRect(0,-TOPX,W,H+TOPX);
+  ctx.translate(0,camY);const vg=ctx.createRadialGradient(W/2,H*.45-TOPX/2,200,W/2,H*.45-TOPX/2,520+TOPX/2);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(5,5,15,'+(L.th.indoor?.55:.38)+')');ctx.fillStyle=vg;ctx.fillRect(0,-TOPX,W,H+TOPX);ctx.translate(0,-camY);
   if(P&&state==='ending'){drawFreed();drawGuests()}if(SCENE&&state==='clear')drawSceneCast();if(CUT&&state==='play')drawCutCast();if(storyQ&&storyQ.id==='celebrate'&&P&&state==='clear')drawCelebPip();
   if(P&&state!=='title'&&state!=='intro'&&state!=='ending'){drawTut();drawPups()}
-  ctx.translate(0,-TOPX);
+  ctx.translate(0,camY-TOPX);
   drawShade();
   if(P&&state!=='title'&&state!=='intro'&&state!=='ending'){drawTalk();drawHUD();drawP2HUD()}
   if(SCENE&&storyQ&&(state==='ending'||state==='clear'))drawSceneDialogue();if(CUT)drawCutDialogue();
@@ -4212,7 +4224,16 @@ function loop(t){{const dt=t-(window.__lt||t);window.__lt=t;if(state==='play'&&d
 {const q=new URLSearchParams(location.search),j=q.get('join'),f=q.get('fam');if(f&&/^[A-Z0-9]{4,8}$/.test(f)){save.fam=f;persist()}if(j){const u=new URL(location.href);u.searchParams.delete('join');u.searchParams.delete('fam');try{history.replaceState(null,'',u.toString())}catch(e){}setTimeout(()=>{initAudio&&0;mpJoinOnline(j)},900)}}
 // tester builds: ?tester=1 unlocks all ten levels so testers can host any level straight away
 {const q=new URLSearchParams(location.search);if(q.has('tester')){save.unlocked=Math.max(save.unlocked||1,10);persist();document.addEventListener('DOMContentLoaded',()=>{});setTimeout(()=>document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;left:6px;bottom:4px;font:700 11px system-ui,sans-serif;color:#ffe066;opacity:.75;z-index:50;pointer-events:none">TEST BUILD · v'+BUILD+'</div>'),0)}}
-window.__LC={inviteURL:()=>inviteURL(),get TALK(){return TALK},get HINT(){return HINT},updHint:()=>updHint(),bkAll:()=>bkAll(),SHEET,hitWorld:(a,b,c,d)=>hitWorld(a,b,c,d),NET,netTick:()=>netTick(),story:(i,d)=>story(i,d),careMenu:()=>careMenu(),careAvail:()=>careAvail(),proStart:n=>proStart(n),get DOG(){return DOG},abLock:()=>abLock(),proDone:()=>proDone(),teamUp:()=>teamUp(),get TEAMCD(){return TEAMCD},set TEAMCD(v){TEAMCD=v},get PEEK(){return PEEK},get camX(){return camX},INP1,shopScreen,extrasMenu,upOf,heroStats:h=>heroStats(h),sfx:k=>sfx(k),get meter(){return METER},get music(){return [curTrack,!!MG,AC&&AC.state]},inp,tap,_render:()=>render(),setCam:v=>{camX=v},_stop2:()=>{state='paused'},PIMG,_dp:drawHero,H:HEROES,guideStrip,ANIMS,spSet,SPR,get save(){return save},_ctx:ctx,_stop:()=>{state="paused"},get L(){return L},get P(){return P},get P2(){return P2},get MODE(){return MODE},gen:n=>gen(n),get VIEW(){return [W,VH,TOPX]},step:n=>{for(let i=0;i<n;i++)update()},dbgW:()=>[wallAhead(),groundAhead(),OPT.auto,TAP1.jump,P.fhop],killMon:m=>killMon(m),get PROF(){return PROF},INP2,TAP2,mapScreen,stick,get state(){return state},startLevel,act,killMon,_ending:()=>startEnding(),get CUT(){return CUT},get MODE(){return MODE},_drawHero:(h,x,y,o)=>drawHero(h,x,y,o),_withCtx:(g,fn)=>{const old=ctx;ctx=g;try{return fn()}finally{ctx=old}},_spPick:(h,o)=>spPick(h,o),_state:v=>{state=v},get END(){return END},get et(){return et},get score(){return score}};
+// ---------- app shell update notice: the game updates itself from the website, but the installed Android shell does not.
+// The shell tells us its version (?av=, from boot.html; shells before 2.4 send nothing). If it is older than APK_LATEST,
+// the title screen shows a button that opens the download in the phone's browser.
+const APK_LATEST='2.4',APK_URL='https://raw.githubusercontent.com/Slickhoz-bit/Project01/main/TheLostCrown.apk';
+(function(){if(!window.LC_APP)return;let av=null;try{av=new URLSearchParams(location.search).get('av')||sessionStorage.getItem('lc_av');if(av)sessionStorage.setItem('lc_av',av)}catch(e){}
+  const n=v=>String(v||'0').split('.').map(Number),a=n(av),b=n(APK_LATEST);if(av&&(a[0]>b[0]||a[0]===b[0]&&(a[1]||0)>=(b[1]||0)))return;
+  const el=document.createElement('a');el.href=APK_URL;el.id='apkUpd';el.textContent='⬆ App update available · tap to download';
+  el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;background:#d5aa43;color:#2a1c08;font:800 14px Nunito,system-ui;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px #0008;display:none';
+  document.body.appendChild(el);setInterval(()=>{el.style.display=state==='title'?'block':'none'},400)})();
+window.__LC={camY0:()=>camY0(),inviteURL:()=>inviteURL(),get TALK(){return TALK},get HINT(){return HINT},updHint:()=>updHint(),bkAll:()=>bkAll(),SHEET,hitWorld:(a,b,c,d)=>hitWorld(a,b,c,d),NET,netTick:()=>netTick(),story:(i,d)=>story(i,d),careMenu:()=>careMenu(),careAvail:()=>careAvail(),proStart:n=>proStart(n),get DOG(){return DOG},abLock:()=>abLock(),proDone:()=>proDone(),teamUp:()=>teamUp(),get TEAMCD(){return TEAMCD},set TEAMCD(v){TEAMCD=v},get PEEK(){return PEEK},get camX(){return camX},INP1,shopScreen,extrasMenu,upOf,heroStats:h=>heroStats(h),sfx:k=>sfx(k),get meter(){return METER},get music(){return [curTrack,!!MG,AC&&AC.state]},inp,tap,_render:()=>render(),setCam:v=>{camX=v},_stop2:()=>{state='paused'},PIMG,_dp:drawHero,H:HEROES,guideStrip,ANIMS,spSet,SPR,get save(){return save},_ctx:ctx,_stop:()=>{state="paused"},get L(){return L},get P(){return P},get P2(){return P2},get MODE(){return MODE},gen:n=>gen(n),get VIEW(){return [W,VH,TOPX]},step:n=>{for(let i=0;i<n;i++)update()},dbgW:()=>[wallAhead(),groundAhead(),OPT.auto,TAP1.jump,P.fhop],killMon:m=>killMon(m),get PROF(){return PROF},INP2,TAP2,mapScreen,stick,get state(){return state},startLevel,act,killMon,_ending:()=>startEnding(),get CUT(){return CUT},get MODE(){return MODE},_drawHero:(h,x,y,o)=>drawHero(h,x,y,o),_withCtx:(g,fn)=>{const old=ctx;ctx=g;try{return fn()}finally{ctx=old}},_spPick:(h,o)=>spPick(h,o),_state:v=>{state=v},get END(){return END},get et(){return et},get score(){return score}};
 titleScreen();requestAnimationFrame(loop);
 })();
 </script>
