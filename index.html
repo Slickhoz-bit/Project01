@@ -1,6 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script data-lcshim="1">(function(){if(!window.LCNative)return;window.LC_APP=true;
+try{var _ls=window.localStorage,_mk='lostcrown_native_ts',_tm=null;
+function _blob(){var o={};for(var i=0;i<_ls.length;i++){var k=_ls.key(i);if(k&&k.indexOf('lostcrown')===0&&k!==_mk)o[k]=_ls.getItem(k)}o._ts=Date.now();return o}
+function _push(){_tm=null;try{var b=_blob();LCNative.setStore(JSON.stringify(b));_ls.setItem(_mk,String(b._ts))}catch(e){}}
+function _queue(){if(_tm)clearTimeout(_tm);_tm=setTimeout(_push,250)}
+/* pull: the native store is written by every copy of the game (online and offline), so it is the newest */
+try{var raw=LCNative.getStore();if(raw){var b=JSON.parse(raw);var mine=+(_ls.getItem(_mk)||0);if(b&&b._ts&&b._ts>mine){for(var k in b)if(k!=='_ts'&&k.indexOf('lostcrown')===0)_ls.setItem(k,b[k]);_ls.setItem(_mk,String(b._ts))}}}catch(e){}
+var _si=Storage.prototype.setItem,_ri=Storage.prototype.removeItem;
+Storage.prototype.setItem=function(k,v){_si.call(this,k,v);if(this===_ls&&String(k).indexOf('lostcrown')===0&&k!==_mk)_queue()};
+Storage.prototype.removeItem=function(k){_ri.call(this,k);if(this===_ls&&String(k).indexOf('lostcrown')===0&&k!==_mk)_queue()};
+window.addEventListener('pagehide',function(){if(_tm){clearTimeout(_tm);_push()}});
+}catch(e){}
+try{window.SpeechSynthesisUtterance=function(t){this.text=t;this.rate=1;this.pitch=1;this.volume=1;this.lang='';};
+var ss={speak:function(u){try{LCNative.speak(String(u.text||''),+u.rate||1,+u.pitch||1)}catch(e){}},cancel:function(){try{LCNative.stopSpeaking()}catch(e){}},pause:function(){},resume:function(){},getVoices:function(){return[]},addEventListener:function(){},removeEventListener:function(){},onvoiceschanged:null};
+Object.defineProperty(ss,'speaking',{get:function(){try{return LCNative.speaking()}catch(e){return false}}});
+Object.defineProperty(ss,'pending',{get:function(){return false}});
+Object.defineProperty(window,'speechSynthesis',{value:ss,configurable:true,writable:true});}catch(e){}
+try{navigator.share=function(d){d=d||{};if(d.files)return Promise.reject(new Error('files not supported'));LCNative.share(String(d.title||'The Lost Crown'),[d.text,d.url].filter(Boolean).join('\n'));return Promise.resolve()};
+navigator.canShare=function(d){return !(d&&d.files)};}catch(e){}
+var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download&&/^(blob|data):/.test(this.href)){var n=this.download;fetch(this.href).then(function(r){return r.text()}).then(function(t){LCNative.saveFile(n,t)});return}return oc.apply(this,arguments)};
+window.LCBack=function(){var o={key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true};window.dispatchEvent(new KeyboardEvent('keydown',o));setTimeout(function(){window.dispatchEvent(new KeyboardEvent('keyup',o))},60)};
+})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>The Lost Crown</title>
@@ -519,12 +540,12 @@ const LEVELS=[
    B.talk(-460,[['*','A seed of light! I think the forest wants to help us.']]);
    B.g(800,340,s=>{for(let i=0;i<5;i++)s.plat(40+i*90,60+i*45,80,{hid:1,grow:i});s.plat(500,250,260,{hid:1,grow:5});for(let i=0;i<5;i++)s.pick('gem',530+i*50,280);s.mon('wolf',300,{r:120});s.mon('boar',600,{r:150});s.prop(200,'rune')});
    B.g(520,340,s=>{s.crestSc(60);s.reward(430,0);s.prop(300,'stump')});
-   B.talk(0,[['princess','The Forest Guardian is under the Regent’s spell. We have to free it!'],['guardian','Then we cross that bridge. Quickly.']]);
+   B.cut(B.at()-40,[{t:25},{look:'right'},{alert:1,dir:'ahead'},{say:['scholar','Do you hear that? Something enormous is moving beyond the trees.']},{say:['princess','The Forest Guardian. It is under the Regent’s spell.']},{say:['guardian','Then we free it. Across the bridge — quickly, and together.']},{exit:'ahead'}]);
    FIN[3](B,350);
    B.arena()},
  // 4 · The Fallen Gate — LEVERS & GATES. Show (lever beside its gate) → build (high lever, two-lever gate) → twist (coloured gates) → finale (the lever puzzle)
  B=>{B.g(640,370,s=>{s.prop(140,'flag');s.prop(330,'poster',{h:'guardian'});s.prop(520,'glitter');s.pick('gem',240,34);s.pick('gem',430,34)});
-  B.talk(-560,[['princess','The Lost Castle. This was our grandmother’s home.'],['guardian','Now the Regent’s knights guard every gate.']]);
+  B.cut(B.at()-560,[{t:25},{look:'right'},{say:['princess','The Lost Castle. This was our grandmother’s home.']},{say:['spark','It looks so… sad. Like it has been asleep for years.']},{say:['guardian','The Regent’s knights guard every gate now. Stay close to me.']},{exit:'ahead'}]);
   B.note(0,'Levers & gates','Hit a lever to open its gate!');
   B.g(520,370,s=>{s.lever(150,'a');s.gate(330,'a');s.pick('gem',420,34)});
   B.g(560,370,s=>{s.cp(60);s.mon('knight',380,{r:90});s.crestP(220)});
@@ -592,7 +613,7 @@ const LEVELS=[
   B.g(560,370,s=>{s.plat(150,100,110);s.plat(300,195,110);s.reward(355,195);s.mon('knight',480,{r:60})});
   B.talk(0,[['spark','One lever for four gates? Then we race!']]);
   FIN[6](B,370);
-  B.talk(0,[['guardian','There he is. The Iron Regent.'],['princess','Give back our crown!']]);
+  B.cut(B.at()-40,[{t:25},{look:'right'},{alert:1,dir:'ahead'},{say:['guardian','There he is. The Iron Regent.']},{say:['spark','That armour… is anyone even inside it?']},{say:['princess','Our crown is on that throne. Give it back!'],t:60},{exit:'ahead'}]);
   B.arena()},
  // 7 · Windy Cliffs — WIND. Show (gentle headwind) → build (tailwind leap, headwind hop) → twist (turning wind) → finale (the storm)
  B=>{B.g(640,370,s=>{s.prop(160,'claw');s.prop(420,'flag');s.pick('gem',260,34);s.pick('gem',330,34)});
@@ -690,7 +711,7 @@ const LEVELS=[
   B.g(560,340,s=>{s.plat(200,100,110);s.plat(350,195,110);s.reward(405,195);s.mon('wyrm',480,{h:150})});
   B.talk(0,[['spark','One last test from every land. We can do this!']]);
   FIN[10](B,340);
-  B.talk(0,[['princess','The Frost Dragon. Let’s free it, like the Forest Guardian!']]);
+  B.cut(B.at()-40,[{t:25},{look:'right'},{shake:1.5,t:30,sfx:'rumble'},{alert:1,dir:'ahead'},{say:['scholar','The Frost Dragon. It is not our enemy — it is in pain, like the Guardian was.']},{say:['princess','Then we free it. Whatever happens up there, we end this together.']},{say:['spark','Together!']},{exit:'ahead'}]);
   B.arena()}
 ];
 
@@ -1363,7 +1384,26 @@ let playFr=0,TALK=[],curT=null,FREED=null;
 function updTalk(){if(!L||MODE!=='normal')return;if(P)for(const t of L.talks)if(!t.done&&P.x>t.x){t.done=true;for(const ln of t.lines)TALK.push({h:ln[0]==='*'?P.hero:ln[0],t:ln[1]})}
   if(!curT&&TALK.length){curT=TALK.shift();curT.life=110+curT.t.length*2.4;curT.max=curT.life;say(curT.t,curT.h)}
   if(curT&&--curT.life<=0)curT=null}
-function drawTalk(){if(!curT)return;const T=curT,a=Math.min(1,(T.max-T.life)/12,T.life/16),bw=Math.min(W-24,500),bx=W<700?(W-bw)/2:12,by=W<700?172:54,H0=56;ctx.save();ctx.globalAlpha=a;
+function drawTalk(){if(!curT||!P||CUT)return;const T=curT,a=Math.min(1,(T.max-T.life)/12,T.life/16),H_=HEROES[T.h];
+  if(OPT.talkPanel){drawTalkPanel(T,a);return}
+  const name=H_?H_.name:'The Forest',col=H_?H_.rc:'#ffd98a';
+  if(T.h===P.hero){drawSpeech(P.x+P.w/2-camX,P.y-6,name,col,T.t,a);return}
+  const A=sceneAnchor(T.h);if(A&&A.x>30&&A.x<W-30){drawSpeech(A.x,A.y,name,col,T.t,a);return}
+  // the speaker is a sister travelling just behind the player: her words come in from the edge of the screen
+  const left=P.face>=0;const sx=left?10:W-10,sy=Math.max(90,P.y-camY0()-62);drawSpeechSide(sx,sy,left,name,col,T.t,a,H_?T.h:null)}
+function drawSpeechSide(sx,sy,fromLeft,name,color,text,a,hero){ctx.save();ctx.globalAlpha=a==null?1:a;ctx.font='700 13px Nunito, sans-serif';const lines=wrapWords(text,210);let tw=0;for(const l of lines)tw=Math.max(tw,ctx.measureText(l).width);
+  if(name){ctx.font='900 11px Nunito, sans-serif';tw=Math.max(tw,ctx.measureText(name).width)}
+  const pad=11,pw=hero&&PORT[hero]?40:0,bw=Math.max(64,tw+pad*2+pw),bh=Math.max(lines.length*16+(name?15:0)+pad*2-4,pw?52:0);const bx=fromLeft?sx+14:sx-14-bw;let by=sy-bh/2;if(by<4)by=4;
+  ctx.fillStyle='#fffaf0';ctx.strokeStyle='#2b2535';ctx.lineWidth=2.5;ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(bx+12,by);ctx.lineTo(bx+bw-12,by);ctx.quadraticCurveTo(bx+bw,by,bx+bw,by+12);
+  if(!fromLeft){ctx.lineTo(bx+bw,sy-8);ctx.lineTo(sx,sy);ctx.lineTo(bx+bw,sy+8)}
+  ctx.lineTo(bx+bw,by+bh-12);ctx.quadraticCurveTo(bx+bw,by+bh,bx+bw-12,by+bh);ctx.lineTo(bx+12,by+bh);ctx.quadraticCurveTo(bx,by+bh,bx,by+bh-12);
+  if(fromLeft){ctx.lineTo(bx,sy+8);ctx.lineTo(sx,sy);ctx.lineTo(bx,sy-8)}
+  ctx.lineTo(bx,by+12);ctx.quadraticCurveTo(bx,by,bx+12,by);ctx.closePath();ctx.fill();ctx.stroke();
+  let tx0=bx+pad;if(pw){const im=PORT[hero];ctx.save();rr(bx+7,by+7,34,bh-14,8);ctx.clip();ctx.drawImage(im,bx+7,by+4,34,Math.max(40,bh-8)*1.2);ctx.restore();tx0=bx+pad+pw}
+  ctx.textAlign='left';let ly=by+pad+10;if(name){ctx.font='900 11px Nunito, sans-serif';ctx.fillStyle=color||'#7a4a1e';ctx.fillText(name.toUpperCase(),tx0,ly);ly+=15}
+  ctx.font='700 13px Nunito, sans-serif';ctx.fillStyle='#2b2535';for(const l of lines){ctx.fillText(l,tx0,ly);ly+=16}ctx.restore()}
+function drawTalkPanel(T,a){const bw=Math.min(W-24,500),bx=W<700?(W-bw)/2:12,by=W<700?172:54,H0=56;ctx.save();ctx.globalAlpha=a;
   const H_=HEROES[T.h];ctx.fillStyle='rgba(20,15,30,.82)';rr(bx,by,bw,H0,14);ctx.fill();ctx.strokeStyle=H_?H_.rc:'#d5aa43';ctx.lineWidth=2.5;rr(bx,by,bw,H0,14);ctx.stroke();
   const im=PORT[T.h];if(im){ctx.save();rr(bx+6,by+6,44,44,10);ctx.clip();ctx.drawImage(im,bx+6,by+2,44,54);ctx.restore()}else{ctx.font='30px sans-serif';ctx.textAlign='center';ctx.fillText('🌳',bx+30,by+42)}
   ctx.textAlign='left';ctx.fillStyle=H_?H_.rc:'#ffd98a';ctx.font='900 12px Nunito, sans-serif';ctx.fillText(H_?H_.name:'The Forest',bx+60,by+19);ctx.fillStyle='#fff';ctx.font='700 14px Nunito, sans-serif';
@@ -3231,18 +3271,19 @@ const CUTS={
 function cutCast(){if(!P||NET.on||MODE!=='normal'||L.lv.pro||L.lv.gb)return[];let hs=HORDER.filter(h=>h!==P.hero);if(L.reunion)hs=hs.filter(h=>(L.joined||[]).includes(h));return hs}
 function startCut(steps,onGo){if(CUT)return;const gy=P.y+P.h,cx=P.x+P.w/2,back=-P.face;const slots=[-46,-92,46];
   const cast=cutCast().map((h,i)=>({hero:h,x:cx+back*(140+i*38),tx:cx+slots[i]*(P.face>0?1:-1),y:gy,face:P.face,vx:0,sph:0,rp:0}));
+  TALK.length=0;curT=null;
   CUT={steps,i:-1,t:0,st:0,cast,pan:null,say:null,onGo,done:false,went:false,soloKeep:(()=>{const ix=steps.map((q,i)=>q.say?i:-1).filter(i=>i>=0);return ix.slice(-2)})()};P.vx=0;for(const k in inp)inp[k]=false;for(const k in tap)tap[k]=false;
   showMenu(`<div class="txt story scene"><button class="alt" data-act="cutskip">Skip scene ▶</button></div>`);menu.classList.add('scene')}
 function cutNext(){const C=CUT;if(!C)return;C.i++;C.st=0;C.say=null;if(C.i>=C.steps.length){endCut();return}const st=C.steps[C.i];
   if(st.say){let sp=st.say[0];if(!C.cast.length&&sp!==P.hero&&!C.soloKeep.includes(C.i)){cutNext();return}if(sp!==P.hero&&!C.cast.some(c=>c.hero===sp)){const alt=C.cast.find(c=>!C.used||!C.used[c.hero]);sp=alt?alt.hero:P.hero}C.used=C.used||{};C.used[sp]=1;C.say=[sp,st.say[1]];C.dur=st.t||Math.round(70+st.say[1].length*2.6);say(st.say[1],sp);const A=cutAnchor(sp);for(const c of C.cast)if(A&&c.hero!==sp)c.face=A.x>c.x-camX?1:-1;if(A&&sp!==P.hero)P.face=A.x>P.x+P.w/2-camX?1:-1}
   if(st.sfx)sfx(st.sfx);
-  if(st.alert){sfx('check');for(const c of C.cast)c.alert=40;P.alertT=40;for(const c of C.cast)c.face=-P.face;}
+  if(st.alert){sfx('check');for(const c of C.cast)c.alert=40;P.alertT=40;const fd=st.dir==='ahead'?P.face:-P.face;for(const c of C.cast)c.face=fd;}
   if(st.pan!=null)C.pan=st.pan?{x:P.x+P.w/2+st.pan}:null;
   if(st.go&&!C.went){C.went=true;C.onGo&&C.onGo()}
   if(st.exit){for(const c of C.cast)c.tx=c.x+(st.exit==='ahead'?1:-1)*(W+200)*P.face;C.dur=50}
   if(st.look){const f=st.look==='left'?-1:1;P.face=f;for(const c of C.cast)c.face=f}
   if(!st.say&&!st.t&&!st.exit)cutNext()}
-function endCut(){const C=CUT;if(!C)return;if(!C.went)for(const st of C.steps)if(st.go&&C.onGo){C.went=true;C.onGo()}CUT=null;hideMenu();menu.classList.remove('scene')}
+function endCut(){const C=CUT;if(!C)return;if(!C.went)for(const st of C.steps)if(st.go&&C.onGo){C.went=true;C.onGo()}CUT=null;if(P)P.inv=Math.max(P.inv||0,70);hideMenu();menu.classList.remove('scene')}
 function cutAnchor(h){if(!CUT)return null;if(P&&h===P.hero)return{x:P.x+P.w/2-camX,y:P.y-6};const c=CUT.cast.find(c=>c.hero===h);return c?{x:c.x-camX,y:c.y-HEROES[h].h-4}:null}
 function updCut(){const C=CUT;C.t++;C.st++;
   for(const c of C.cast){const d=c.tx-c.x;if(Math.abs(d)>3){const v=Math.min(Math.abs(d),C.i>=0&&C.steps[C.i]&&C.steps[C.i].exit?7:4.6);c.x+=Math.sign(d)*v;c.vx=Math.sign(d)*v;c.sph+=v/40;c.rp+=.22;c.face=Math.sign(d)}else{c.x=c.tx;c.vx=0}if(c.alert>0)c.alert--}
