@@ -371,7 +371,7 @@ const HPROF={1:{2:[120,3],8:[120,3],12:[-132,3],15:[-108,3]},      // woods: dow
  7:{2:[-132,3],5:[-132,3],8:[-132,3],12:[-132,3],13:[-88,2]},     // the cliffs keep climbing
  10:{1:[-132,3],4:[-132,3],6:[-132,3],11:[198,3],16:[198,3]}};    // over the last ridge to the summit arena
 function gen(n){
-  const r=mulberry32(n*9341+7),lv=n===0?Object.assign({},LV[0],TRAINLV):n===40?GBLV:n>20?PROLV[n-21]:n>10?BONUSLV[n-11]:LV[n-1],d=lv.d!=null?lv.d:n>20?(n-21)*.03:Math.max(0,(n-1)/9),th=BG[lv.bg];
+  const r=mulberry32(n*9341+7),lv=n===0?Object.assign({},LV[0],TRAINLV):n===40?GBLV:n>50&&n<70?XLV[n-51]:n>20?PROLV[n-21]:n>10?BONUSLV[n-11]:LV[n-1],d=lv.d!=null?lv.d:n>20?(n-21)*.03:Math.max(0,(n-1)/9),th=BG[lv.bg];
   const L={n,lv,th,d,segs:[],solids:[],plats:[],spikes:[],mons:[],picks:[],decor:[],haz:[],waves:[],icicles:[],boss:null,arena:null,cp:null,cps:[],cpActive:null,bossOn:false,gateL:null,gateR:null,crown:false,
     springs:[],levers:[],gates:{},bombs:[],chases:[],cuts:[],water:[],notes:[],props:[],talks:[],petSpots:[],race:null,deaths:[],crestGot:false,rooms:[],winds:[],traps:[],iceTraps:[],slip:false,falls:0};
   const SPEC={goblin:[24,34,2,.9+d*.8],wolf:[48,28,3,.8+d*.6],knight:[34,58,4,.6+d*.5],archer:[28,54,2,0],troll:[58,76,7,.5+d*.4],wyrm:[38,22,2,1+d*.6],bat:[24,16,1,1.1+d*.5],bomber:[26,38,2,0],shaman:[28,50,3,.45],boar:[48,32,3,.7+d*.4]};
@@ -464,7 +464,7 @@ function gen(n){
      B.g(620,340,s=>{s.cp(60);s.room(240,170,'chest',true)});B.note(-560,'Strong walls','Only the Guardian can break a reinforced wall.');
      B.g(560,340,s=>{s.plat(260,166,96);s.pick('gem',300,196)});B.note(-500,'High ledges','Only the Spark can double jump up there.');
      B.g(600,340,s=>{s.cp(60);s.hang(330,140)});B.note(-540,'Hanging chests','Throw the Princess’s sword to cut it down.');
-     B.finish(560,350)}:n===40?GBB:n>20?PROB[n-21]:n>10?BONUSB[n-11]:LEVELS[n-1])(B);
+     B.finish(560,350)}:n===40?GBB:n>50&&n<70?XB[n-51]:n>20?PROB[n-21]:n>10?BONUSB[n-11]:LEVELS[n-1])(B);
   if(n>0&&n<=10){const gs=L.segs.filter(q=>q.w>=480&&!q.slide&&!q.slip);const a=gs[Math.floor(gs.length*.3)],b=gs[Math.floor(gs.length*.62)];if(a)L.petSpots.push({k:'dig',x:a.x+a.w*.82,y:a.y,t:0});if(b)L.petSpots.push({k:'nest',x:b.x+b.w*.5,y:b.y-200,t:0})}
   if(!L.reward&&n>0&&n<=10){const s=L.segs[Math.max(1,L.segs.length-3)];L.reward={k:'reward',x:s.x+s.w/2-14,y:s.y-28,ph:0};L.picks.push(L.reward)}
   for(const s of L.segs){const k=Math.floor(s.w/120);for(let i=0;i<k;i++)L.decor.push({x:s.x+15+r()*(s.w-30),y:s.y,s:.7+r()*.6,v:r(),k:th.decor[Math.floor(r()*th.decor.length)]})}
@@ -1187,7 +1187,7 @@ const SHEET={},PORT={};HORDER.forEach(h=>SHEET[h]={});
 // images: try the small WebP copy first, fall back to the PNG
 const FXI={};
 function fxImg(k,x,y,o){if(!FXI[k]||OPT.lite&&k!=='pillar')return;FX.push(Object.assign({k:'img',im:k,x,y,t:0,life:20,sc:1,dir:1,rise:0},o||{}))}
-const BUILD='42';
+const BUILD='43';
 const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
 function imgSrc(img,png){let alt=false;const w=png.replace(/\.png$/,'.webp');const prev=img.onerror;img.onerror=e=>{if(!alt&&/\.webp(\?|$)/.test(img.src)){alt=true;img.src=png+'?v='+BUILD}else if(prev)prev(e)};img.src=(WEBP&&w!==png?w:png)+'?v='+BUILD}
 ['slash','star','dust','pillar'].forEach(k=>{const i=new Image();i.onload=()=>FXI[k]=i;imgSrc(i,'fx/'+k+'.png')});
@@ -1831,12 +1831,12 @@ const BONUSLV=[{name:'Fairy Glade',part:'Secret bonus level',bg:'grove',pool:[],
  {name:'The Royal Treasury',part:'Secret bonus level',bg:'throne',pool:[],tip:'The old queen’s treasure room. Bounce high for the top shelves!',wonder:'fanfare',bonus:1},
  {name:'Crystal Cavern',part:'Secret bonus level',bg:'cave',pool:[],tip:'A cave of glittering crystals. Slide and leap for gems!',wonder:'crystal',bonus:1},
  {name:'Riverbend',part:'Side path · The Enchanted Forest',bg:'forest',pool:[],tip:'Ride the rafts down the river. It bends round to the <b>Fairy Glade</b>.',wonder:'float',d:.1,mus:'forest:1'},
- {name:'The Rootways',part:'Side path · The Enchanted Forest',bg:'cave',pool:[],tip:'Tunnels under the grove. Climb back out to reach the castle road… or look for an <b>old drain</b> at the very bottom.',wonder:'moon',d:.25,mus:'forest:3'},
+ {name:'The Rootways',part:'Side path · The Enchanted Forest',bg:'cave',pool:[],tip:'Tunnels under the grove. Climb back out to the Mushroom Hollow… or look for an <b>old drain</b> at the very bottom.',wonder:'moon',d:.25,mus:'forest:3'},
  {name:'Sewer Tunnels',part:'Side path · The Lost Castle',bg:'dungeon',pool:[],tip:'Grates snap shut on a rhythm and levers open the sluice gates. The tunnels come up inside the <b>Royal Treasury</b>.',wonder:'fanfare',d:.4,mus:'castle:4'},
- {name:'Castle Rooftops',part:'Side path · The Lost Castle',bg:'castle',pool:[],tip:'Over the roofs to the Throne Hall. Watch the wind between the towers, and look for the <b>sky-lift</b> on the tallest one.',wonder:'fanfare',d:.5,mus:'castle:5'},
+ {name:'Castle Rooftops',part:'Side path · The Lost Castle',bg:'castle',pool:[],tip:'Over the roofs to the Bell Tower. Watch the wind between the towers, and look for the <b>sky-lift</b> on the tallest one.',wonder:'fanfare',d:.5,mus:'castle:5'},
  {name:'Echo Depths',part:'Side path · The Perilous Mountain',bg:'cave',pool:[],tip:'Deep under the mountain. Slide, bounce and climb back out… or find the <b>ice chimney</b> at the bottom.',wonder:'crystal',d:.7,mus:'mountain:8'},
  {name:'The Frozen Lake',part:'Side path · The Perilous Mountain',bg:'snow',pool:[],tip:'The ice is slippery and thin in places. Keep moving on the cracked ice, and watch for icicles!',wonder:'melt',d:.8,mus:'mountain:9'},
- {name:'Eagle’s Roost',part:'Side path · The Perilous Mountain',bg:'cliffs',pool:[],tip:'A windy climb to the eagles’ crag. Ask them nicely and they will carry you to the <b>summit</b>.',wonder:'star',d:.9,mus:'mountain:10'}];
+ {name:'Eagle’s Roost',part:'Side path · The Perilous Mountain',bg:'cliffs',pool:[],tip:'A windy climb to the eagles’ crag. Ask them nicely and they will carry you up into the <b>Cloud Sea</b>.',wonder:'star',d:.9,mus:'mountain:10'}];
 const BONUSB=[
  B=>{B.g(520,370,s=>{s.cp(60);s.wonder(300,0,'float')});B.talk(-460,[['*','A secret glade! The fairies must hide their treasure here.']]);
   B.pond(700,370,s=>{for(let i=0;i<9;i++)s.pick('gem',50+i*75,150+Math.sin(i/8*Math.PI)*140)});
@@ -1894,7 +1894,7 @@ const BONUSB=[
   B.g(480,370,s=>{s.mon('goblin',240,{r:80});s.pick('gem',380,34)});
   C.crumMov(B,370);
   B.ramp(-170,4,150);
-  B.g(420,370,s=>{for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(0,[['guardian','Fresh air. And castle walls!']]);
+  B.g(420,370,s=>{for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(0,[['guardian','Light ahead... and giant mushrooms?']]);
   B.finish(520,370)},
  // 16 · Sewer Tunnels — snapping grates, sluice gates and a crocodile; comes up in the Royal Treasury
  B=>{B.g(520,370,s=>{s.cp(60);s.prop(300,'chain');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(-440,[['spark','Pee-yew! But nobody guards a sewer.'],['scholar','Mind the grates. They snap shut on a rhythm.']]);
@@ -1930,7 +1930,7 @@ const BONUSB=[
   B.g(560,370,s=>{s.cp(60);s.wind(0,560,1,300);s.mon('knight',360,{r:70});s.pick('gem',200,34)});
   C.lift(B,370);
   B.ramp(198,3,150);
-  B.g(520,370,s=>{s.mon('bomber',420);for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(0,[['princess','There: the Throne Hall skylight. Down we go.']]);
+  B.g(520,370,s=>{s.mon('bomber',420);for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(0,[['princess','The bell tower! The Throne Hall is just across from its top.']]);
   B.finish(520,370)},
  // 18 · Echo Depths — deep under the mountain: a crystal slide, then climb out; the ice chimney at the bottom shoots up to level 9
  B=>{B.g(520,370,s=>{s.cp(60);s.prop(300,'glitter');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(-440,[['scholar','Listen to the echo... this cave goes deep under the mountain.'],['spark','Echo! ...echo! ...echo!']]);
@@ -1967,7 +1967,7 @@ const BONUSB=[
   B.water(820,398,G=>{G.plat(130,364,110,{move:{ax:90,spd:.016},raft:1});G.plat(355,366,110);G.plat(600,364,110,{move:{ax:90,spd:.016,ph:Math.PI},raft:1});G.pick('gem',410,300)});
   B.g(700,370,s=>{s.mon('boar',300,{r:200});s.mon('wyrm',540,{h:150});s.pick('gem',150,34);s.pick('gem',450,34)},{slip:1});
   B.ramp(-132,3,150);
-  B.g(520,370,s=>{s.spring(110);s.plat(190,185,110);s.chest(245,185)});B.talk(0,[['scholar','The far shore! The Frozen Ascent starts just above us.']]);
+  B.g(520,370,s=>{s.spring(110);s.plat(190,185,110);s.chest(245,185)});B.talk(0,[['scholar','The far shore! One ridge to cross, and the lights in the sky will show the way.']]);
   B.finish(520,370)},
  // 20 · Eagle's Roost — a windy climb to the eagles, who carry the sisters to the summit
  B=>{B.g(520,370,s=>{s.cp(60);s.prop(300,'flag');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(-440,[['scholar','Great eagles nest on this crag. They once carried the queen’s messengers.'],['princess','Then we climb, and ask politely.']]);
@@ -1986,20 +1986,103 @@ const BONUSB=[
   B.ramp(-132,3,150);
   B.g(520,370,s=>{s.spring(110);s.plat(190,185,110);s.chest(245,185);s.mon('wyrm',420,{h:170})});
   B.ramp(-88,2,150);
-  B.g(480,370,s=>{s.prop(160,'bigprint');s.prop(330,'bigprint')});B.talk(0,[['spark','EAGLES! They’re huge! Can we really ride one?'],['princess','Hold tight, sisters. Next stop: the summit.']]);
+  B.g(480,370,s=>{s.prop(160,'bigprint');s.prop(330,'bigprint')});B.talk(0,[['spark','EAGLES! They’re huge! Can we really ride one?'],['princess','Hold tight, sisters. Up through the clouds!']]);
+  B.finish(520,370)}];
+// ---------- second legs of the side paths (ids 51+) ----------
+const XLV=[
+ {name:'Mushroom Hollow',part:'Side path · The Enchanted Forest',bg:'deepforest',pool:[],tip:'The giant mushrooms are as bouncy as springs. Bounce up the ledges, then take the steps down to the castle road.',wonder:'moon',d:.28,mus:'forest:2'},
+ {name:'The Bell Tower',part:'Side path · The Lost Castle',bg:'castle',pool:[],tip:'A long climb past snapping grates and sluice levers. The Throne Hall is right across from the top.',wonder:'fanfare',d:.55,mus:'castle:6'},
+ {name:'Aurora Ridge',part:'Side path · The Perilous Mountain',bg:'snow',pool:[],tip:'Wind, icicles and one long ice slide. Follow the lights in the sky to the Frozen Ascent.',wonder:'melt',d:.85,mus:'mountain:9'},
+ {name:'The Cloud Sea',part:'Side path · The Perilous Mountain',bg:'summit',pool:[],tip:'Crags poke up through the clouds. Ride the drifting ledges between them, all the way to the <b>summit</b>.',wonder:'star',d:.95,mus:'mountain:10'}];
+const XB=[
+ // 51 · Mushroom Hollow — bounce up two ledges, cross, then steps down and one last bounce
+ B=>{B.g(520,370,s=>{s.cp(60);s.prop(280,'stump');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(-440,[['spark','Mushrooms as big as houses! And they’re BOUNCY!'],['scholar','Bounce on the spotted ones to reach the ledges.']]);
+  B.g(460,370,s=>{s.spring(380);s.pick('gem',150,34);s.pick('gem',230,34)});
+  B.g(420,240,s=>{s.mon('goblin',260,{r:80});s.pick('gem',120,34)});
+  B.g(460,240,s=>{s.spring(380);s.pick('gem',200,34)});
+  B.g(420,110,s=>{s.pick('heart',160,30);s.pick('gem',300,34)});
+  C.mov(B,110);
+  B.g(560,110,s=>{s.cp(60);s.mon('wolf',360,{r:100});for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});
+  B.ramp(150,3,150);
+  B.g(520,110,s=>{s.spring(110);s.plat(190,185,110);s.chest(245,185);s.mon('bats',400,{n:2,h:160})});
+  C.crum(B,110);
+  B.ramp(150,3,150);
+  B.g(560,110,s=>{s.cp(60);s.mon('goblin',300,{r:90});s.mon('goblin',470,{r:60});s.pick('gem',160,34)});
+  C.lift(B,110);
+  B.g(460,110,s=>{s.spring(380);s.pick('gem',200,34)});
+  B.g(480,-20,s=>{s.prop(240,'glitter');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(0,[['guardian','There: the castle road, and the fallen gate.']]);
+  B.finish(520,-20)},
+ // 52 · The Bell Tower — a long climb: grates, levers, lifts
+ B=>{B.g(520,370,s=>{s.cp(60);s.prop(300,'chain');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(-440,[['guardian','The bell tower stairs. It is a long way up.'],['spark','Race you to the bell!']]);
+  B.ramp(-132,3,150);
+  B.g(600,370,s=>{s.trap(110,70,150,0);s.trap(310,70,150,75);s.mon('archer',520)});
+  C.lift(B,370);
+  B.ramp(-132,3,150);
+  B.g(560,370,s=>{s.cp(60);s.mon('knight',340,{r:90});s.pick('heart',160,30)});
+  B.g(620,370,s=>{s.plat(170,95,100);s.plat(300,185,100);s.lever(350,'b1',0,185);s.gate(520,'b1');s.pick('gem',220,125)});
+  B.ramp(-132,3,150);
+  B.g(580,370,s=>{s.spike(60,300);s.plat(75,95,90,{move:{ax:55,spd:.025}});s.plat(250,95,90,{move:{ax:45,spd:.025,ph:2}});s.pick('gem',210,150)});
+  B.ramp(-132,3,150);
+  B.g(560,370,s=>{s.cp(60);s.mon('bats',300,{n:3,h:150});for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});
+  C.mov2(B,370);
+  B.ramp(-132,3,150);
+  B.g(700,370,s=>{s.trap(120,70,120,0);s.trap(260,70,120,40);s.trap(400,70,120,80);s.trap(540,70,120,0);s.pick('gem',190,60);s.pick('gem',470,60)});
+  B.g(520,370,s=>{s.spring(110);s.plat(190,185,110);s.chest(245,185);s.mon('knight',400,{r:70})});
+  B.ramp(-132,3,150);
+  B.g(480,370,s=>{s.prop(160,'flag');s.prop(330,'chain');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(0,[['princess','The great bell! Grab the rope, sisters. We swing across to the Throne Hall!']]);
+  B.finish(520,370)},
+ // 53 · Aurora Ridge — wind, icicles, the long slide
+ B=>{B.g(520,370,s=>{s.cp(60);s.prop(300,'sign');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(-440,[['scholar','Look at the sky! Green and violet ribbons of light.'],['guardian','Pretty. Keep your eyes on the ice, too.']]);
+  B.ramp(-132,3,150);
+  B.g(560,370,s=>{s.wind(60,420,-.7);for(let i=0;i<4;i++)s.pick('gem',140+i*80,34)});
+  B.g(520,370,s=>{for(let i=0;i<4;i++)s.pick('gem',100+i*80,34);s.rock(460,40,60)},{slip:1});
+  C.slipMov(B,370);
+  B.g(560,370,s=>{s.cp(60);s.ice(280);for(let i=0;i<3;i++)s.pick('gem',380+i*50,34)});
+  B.ramp(-132,3,150);
+  B.g(600,370,s=>{s.ice(160);s.ice(300);s.ice(440);s.pick('gem',300,34)});
+  B.g(460,370,s=>{s.spring(380)});B.g(300,240,s=>s.pick('gem',150,30));
+  B.g(360,260,null,{slide:1});B.g(360,280,s=>s.rock(250,26,28),{slide:1});B.gap(120);
+  B.g(360,300,s=>s.pick('gem',120,60),{slide:1});B.g(360,320,s=>s.rock(200,26,28),{slide:1});B.g(360,340,s=>s.pick('gem',180,60),{slide:1});
+  B.g(560,370,s=>{s.cp(60);s.mon('troll',400,{r:60});s.pick('heart',160,30)});
+  B.ramp(132,3,150);
+  B.g(700,370,s=>{s.mon('boar',300,{r:200});s.mon('wyrm',540,{h:150});s.pick('gem',150,34);s.pick('gem',450,34)},{slip:1});
+  C.lift(B,370);
+  B.ramp(-132,3,150);
+  B.g(560,370,s=>{s.cp(60);s.wind(0,560,1,300);s.mon('wolf',360,{r:70});s.pick('gem',200,34)});
+  B.g(520,370,s=>{s.spring(110);s.plat(190,185,110);s.chest(245,185)});B.talk(0,[['spark','The lights end right over that icy stair. The Frozen Ascent!']]);
+  B.finish(520,370)},
+ // 54 · The Cloud Sea — crags above the clouds, joined by drifting ledges
+ B=>{B.g(520,370,s=>{s.cp(60);s.prop(300,'flag');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(-440,[['spark','We flew! WE FLEW ON AN EAGLE!'],['scholar','She says this is as high as she goes. From here the crags poke up through the clouds.']]);
+  B.g(560,370,s=>{s.wind(60,420,-.7);for(let i=0;i<4;i++)s.pick('gem',140+i*80,34)});
+  C.mov(B,370);
+  B.g(520,370,s=>{s.cp(60);s.mon('wyrm',340,{h:150});s.pick('heart',160,30)});
+  B.gap(800,G=>{G.plat(110,345,110,{move:{ax:35,spd:.016}});G.plat(320,345,110);G.plat(540,345,120,{move:{ax:35,spd:.016,ph:Math.PI}});G.pick('gem',375,290);G.pick('gem',165,290);G.pick('gem',600,290)});
+  B.ramp(-132,3,150);
+  B.g(560,370,s=>{s.mon('bats',300,{n:3,h:150});for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});
+  C.mov2(B,370);
+  B.g(560,370,s=>{s.cp(60);s.wind(0,560,1,300);s.pick('gem',200,34)});
+  C.crumMov(B,370);
+  B.ramp(-132,3,150);
+  B.g(520,370,s=>{s.spring(110);s.plat(190,185,110);s.chest(245,185);s.mon('wyrm',420,{h:170})});
+  B.gap(800,G=>{G.plat(110,345,110,{move:{ax:35,spd:.016}});G.plat(320,345,110);G.plat(540,345,120,{move:{ax:35,spd:.016,ph:Math.PI}});G.pick('gem',375,290);G.pick('gem',165,290);G.pick('gem',600,290)});
+  B.g(560,370,s=>{s.cp(60);s.mon('troll',380,{r:60});for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});
+  C.lift(B,370);
+  B.ramp(-88,2,150);
+  B.g(480,370,s=>{s.prop(160,'bigprint');s.prop(330,'bigprint')});B.talk(0,[['princess','Dragon tracks in the snow. The summit is right there.'],['guardian','Together, then.']]);
   B.finish(520,370)}];
 // ---------- the world web: side paths that leave the main road and rejoin it further on ----------
-const WEB={next:{11:3,12:5,13:18,14:11,15:4,16:12,17:6,18:8,19:9,20:10},
+const WEB={next:{11:3,12:5,13:18,14:11,15:51,16:12,17:52,18:8,19:53,20:54,51:4,52:6,53:9,54:10},
  vote:{4:{to:16,line:'<b>Spark:</b> “The front gate is that way… but I found a grate. We could sneak in through the sewers!”',btn:'🕳️ Sewer Tunnels'},
        9:{to:20,line:'<b>Scholar:</b> “The stair leads to the summit. Or we could ask the great eagles for a ride from their roost…”',btn:'🦅 Eagle’s Roost'}},
- ic:{11:'🧚',12:'💰',13:'💎',14:'🛶',15:'🌱',16:'🕳️',17:'🏯',18:'🦇',19:'⛸️',20:'🦅'},
- pos:{14:[112,300],11:[205,250],15:[300,388],16:[378,398],12:[455,350],17:[372,238],13:[625,335],18:[705,300],19:[588,168],20:[648,98]},
- edge:[[1,14],[14,11],[11,3],[2,11],[3,15],[15,4],[15,16],[4,16],[16,12],[12,5],[12,6],[5,17],[17,6],[17,19],[7,13],[13,18],[18,8],[18,9],[8,19],[19,9],[9,20],[20,10]]};
-function lvName(n){return n>10&&n<21?BONUSLV[n-11].name:n>=1&&n<=10?LV[n-1].name:''}
+ ic:{11:'🧚',12:'💰',13:'💎',14:'🛶',15:'🌱',16:'🕳️',17:'🏯',18:'🦇',19:'⛸️',20:'🦅',51:'🍄',52:'🔔',53:'🌌',54:'☁️'},
+ pos:{14:[112,300],11:[205,250],15:[262,378],51:[322,402],16:[408,390],12:[455,350],17:[372,238],52:[440,118],13:[625,335],18:[705,300],19:[588,168],53:[612,122],20:[585,64],54:[650,42]},
+ edge:[[1,14],[14,11],[11,3],[2,11],[3,15],[15,51],[51,4],[15,16],[4,16],[16,12],[12,5],[12,6],[5,17],[17,52],[52,6],[17,19],[7,13],[13,18],[18,8],[18,9],[8,19],[19,53],[53,9],[9,20],[20,54],[54,10]]};
+function isSide(n){return n>10&&n<21||n>50&&n<70}
+function lvName(n){return n>50&&n<70?XLV[n-51].name:n>10&&n<21?BONUSLV[n-11].name:n>=1&&n<=10?LV[n-1].name:''}
 function exitOK(){return MODE==='normal'&&!STASH&&!NET.on&&!P2&&!(L&&L.replay)}
-function webOpen(n){if(n>10&&n<21){save.bonus=save.bonus||{};save.bonus[n]=1}else if(n>=1&&n<=10)save.unlocked=Math.max(save.unlocked,n)}
+function webOpen(n){if(isSide(n)){save.bonus=save.bonus||{};save.bonus[n]=1}else if(n>=1&&n<=10)save.unlocked=Math.max(save.unlocked,n)}
 let EXITP=null;
-function exitAsk(p){EXITP=p;p.wait=1;state='paused';campBtn.style.display='none';for(const k in inp)inp[k]=false;sfx('check');const m=BONUSLV[p.to-11]||LV[p.to-1];
+function exitAsk(p){EXITP=p;p.wait=1;state='paused';campBtn.style.display='none';for(const k in inp)inp[k]=false;sfx('check');const m={name:lvName(p.to)};
   showMenu(`<div class="txt"><div class="kick">A fork in the road</div><h2>${WEB.ic[p.to]||'🧭'} ${m.name}</h2><div class="sub">${p.txt||'A side path! It winds another way toward the summit.'}</div><div class="small" style="margin:0 0 8px">Every path reaches the mountain in the end. You can come back and try the other way from the Kingdom map.</div><button data-act="exitgo">Take the side path ▶</button><br><button class="alt" data-act="exitstay">Stay on the road</button></div>`)}
 function exitGo(){const p=EXITP;EXITP=null;if(!p)return;bankGems();stick('secret');sfx('clear');webGo(p.to)}
 function exitStay(){EXITP=null;hideMenu();state='play'}
@@ -3156,7 +3239,7 @@ function paintHeat(){menu.querySelectorAll('canvas[data-heat]').forEach(c=>{cons
 // ---------- campfire saves: quit any time, resume from the last campfire ----------
 function bankGems(){if(L&&L.gp){save.gems=(save.gems||0)+L.gp;L.gp=0}}
 const LVV={1:2,2:2,3:2,4:2,5:2,6:2,7:2,8:2,9:2,10:2};
-function saveCamp(){if(!P||!L.cpActive||state!=='play'&&state!=='countdown'||L.n>10&&L.n<21||L.replay)return;bankGems();const ci=L.cps.findIndex(c=>c.x===L.cpActive.x);if(ci<0)return;
+function saveCamp(){if(!P||!L.cpActive||state!=='play'&&state!=='countdown'||isSide(L.n)||L.replay)return;bankGems();const ci=L.cps.findIndex(c=>c.x===L.cpActive.x);if(ci<0)return;
   save.resume={lv:LVV[L.n]||1,n:L.n,cp:ci,hero:P.hero,score,lss:levelStartScore,rt:runTime,t:L.t||0,hurt:L.hurt||0,falls:L.falls,crest:!!L.crestGot,np:L.np,dead:L.mons.map((m,i)=>m.dead&&!m.boss?i:-1).filter(i=>i>=0),ig:!!L.itemGot,pg:!!L.pipGot,dm:!!L.dogMet,jn:L.joined||null,lit:L.picks.map((p,i)=>p.lit?i:-1).filter(i=>i>=0),got:L.picks.slice(0,L.np).map((p,i)=>p.got?i:-1).filter(i=>i>=0)};persist()}
 function resumeCamp(){const R=save.resume;if(!R)return;if((R.lv||1)!==(LVV[R.n]||1)){delete save.resume;persist();startLevel(R.n);return}levelStartScore=R.lss;startLevel(R.n,true);save.hero=R.hero;noPot=true;act('go');
   score=R.score;runTime=R.rt;L.t=R.t;L.hurt=R.hurt;L.falls=R.falls;L.crestGot=R.crest;const c=L.cps[R.cp];if(!c)return;
@@ -4374,7 +4457,7 @@ function musicTick(){if(!AC||!MG||!curTrack)return;const T=TRACKS[curTrack.split
     if(T.drums){if(i%4===0)mdrum(t,1);if(i%4===2)mdrum(t,0)}
     mNext+=sd;mStep++}}
 function musicWant(){if(storyQ&&!menu.classList.contains('hide')){const S=STORY[storyQ.id];if(S&&S.mus){let m=S.mus;for(const k in S.musAt||{})if(storyQ.i>=+k)m=S.musAt[k];return m}}if(state==='title'||state==='lab')return'title';if(state==='ending')return'win';if(!L)return'title';
-  if(L.bossOn&&L.boss&&!L.boss.dead)return'boss';if(L.n>10&&L.n<21)return L.lv.mus||'bonus';if(L.chases&&L.chases.some(c=>c.on&&!c.done))return'chase';return L.n>20?L.lv.mus:(L.n<=3?'forest':L.n<=6?'castle':'mountain')+':'+L.n}
+  if(L.bossOn&&L.boss&&!L.boss.dead)return'boss';if(isSide(L.n))return L.lv.mus||'bonus';if(L.chases&&L.chases.some(c=>c.on&&!c.done))return'chase';return L.n>20?L.lv.mus:(L.n<=3?'forest':L.n<=6?'castle':'mountain')+':'+L.n}
 function musicUpdate(){if(!AC)return;if(!MG){MG=AC.createGain();MG.gain.value=0;MG.connect(MASTER||AC.destination);mTimer=setInterval(musicTick,60)}
   const want=OPT.music===false||muted?null:musicWant(),vol=want?(state==='paused'||state==='intro'||state==='clear'?.45:1)*.65*(OPT.musv!=null?OPT.musv:1):0;
   MG.gain.setTargetAtTime(vol,AC.currentTime,.25);
