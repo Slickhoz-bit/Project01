@@ -90,7 +90,7 @@ body.touch.landscape #controls{position:absolute;left:0;right:0;bottom:0;pointer
 .btn.jump{--s:var(--bj)}
 body:not(.landscape) #menu button{min-height:44px}body:not(.landscape) .grid button{min-height:44px}body:not(.landscape) button.tg{padding:10px 14px}
 #menu button.gpf{outline:3px solid #7cc8ff;outline-offset:2px}
-.btn.hint,#movezone.hint{opacity:1!important;border-color:#ffe28a;animation:hintp 1s ease-out infinite}
+.btn.hint{opacity:1!important;border-color:#ffe28a;animation:hintp 1s ease-out infinite}
 @keyframes hintp{0%{box-shadow:0 0 0 0 rgba(255,226,138,.95)}100%{box-shadow:0 0 0 18px rgba(255,226,138,0)}}
 .heat{width:100%;height:26px;display:block;margin:2px 0 6px;border-radius:6px;background:rgba(255,255,255,.06)}
 .hrow{display:grid;grid-template-columns:28px 1fr;gap:6px;align-items:center;font-size:12px}
@@ -103,13 +103,7 @@ body.simple [data-k=throw]{display:none}
 body.simple [data-k=magic]{grid-column:1;grid-row:1}body.simple [data-k=swing]{grid-column:1;grid-row:2}body.simple [data-k=jump]{grid-column:2;grid-row:2}
 #menu{align-items:safe center}#menu .card{margin:auto}
 body.landscape .set h2{font-size:22px}body.landscape .set .row{margin:2px 0 4px}body.landscape button.tg{padding:5px 10px;font-size:12px}
-body.slide .pad.move{visibility:hidden}
-body.auto .pad.move,body.auto #movezone{display:none!important}body.auto .pad.act .btn:not(.jump){display:none}body.auto .pad.act .btn.jump{transform:scale(1.3);transform-origin:bottom right}
-#movezone{display:none;position:fixed;left:0;bottom:0;width:46vw;height:58vh;z-index:5;touch-action:none}
-body.touch.slide:not(.menuopen) #movezone{display:block}
-body.lefty #movezone{left:auto;right:0}
-#movezone .hint{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);color:#fff;opacity:.35;font-weight:900;font-size:13px;white-space:nowrap;pointer-events:none}
-#knob{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);display:none;pointer-events:none}
+body.auto .pad.move{display:none!important}body.auto .pad.act .btn:not(.jump){display:none}body.auto .pad.act .btn.jump{transform:scale(1.3);transform-origin:bottom right}
 #skipBtn{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:none;z-index:6}
 #campBtn{position:absolute;left:50%;top:34%;transform:translateX(-50%);display:none;z-index:6}
 #helpBtn{position:absolute;left:50%;top:46%;transform:translateX(-50%);display:none;z-index:6}
@@ -189,7 +183,6 @@ body.touch:not(.landscape) #rot{display:block}
       <div class="btn jump" data-k="jump">▲<small>JUMP</small></div>
     </div>
   </div>
-  <div id="movezone"><div class="hint">◀ slide here to move ▶</div><div id="knob"></div></div>
   <div id="rot">Plays upright or sideways · sideways shows more of the level</div>
 </div>
 <script>
@@ -293,7 +286,7 @@ const PRESETS={storybook:{name:'Storybook',desc:'Gentle: extra hearts, slower ga
 const OPTDEF={voice:false,music:true,tips:true,preset:'adventure',hearts:1,speed:1,bubble:true,skip:5,tough:1,shake:true,flash:true,size:'L',opacity:.55,move:'buttons',lefty:false,simple:false,haptics:true,auto:false,lite:false};
 save.opt=Object.assign({},OPTDEF,save.opt||{});const OPT=save.opt;
 function buzz(ms){if(!OPT.haptics)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
-function applyControls(){const b=document.body.classList;['M','L','XL'].forEach(z=>b.toggle('sz-'+z,OPT.size===z));b.toggle('lefty',!!OPT.lefty);b.toggle('simple',!!OPT.simple);b.toggle('slide',OPT.move==='slide');b.toggle('auto',!!OPT.auto);document.body.style.setProperty('--op',OPT.opacity);if(typeof P!=='undefined'&&P)setButtons(P.hero)}
+function applyControls(){const b=document.body.classList;['M','L','XL'].forEach(z=>b.toggle('sz-'+z,OPT.size===z));b.toggle('lefty',!!OPT.lefty);b.toggle('simple',!!OPT.simple);b.toggle('auto',!!OPT.auto);document.body.style.setProperty('--op',OPT.opacity);if(typeof P!=='undefined'&&P)setButtons(P.hero)}
 
 // ---------- audio ----------
 let AC=null,muted=false;
@@ -1938,7 +1931,7 @@ function act(a,n,h){if(typeof mpAct==='function'&&mpAct(a,n,h))return;
   else if(a==='keyreset'){save.keymap={};save.gpmap={};buildKeys();persist();remap=null;document.getElementById('ctlRows').innerHTML=controlsRows()}
   else if(a==='spotclr'){save.spots={};persist();settingsScreen(setFrom)}
   else if(a==='opt'){OPT[n]=!OPT[n];if(n==='bubble')OPT.preset='custom';optChanged(n==='bubble');settingsScreen(setFrom)}
-  else if(a==='cyc'){const C={hearts:[0,1,3,-1],speed:[1,.9,.8,.7],skip:[0,3,5],tough:[.7,1,1.5],size:['M','L','XL'],move:['buttons','slide']}[n];OPT[n]=C[(C.indexOf(OPT[n])+1)%C.length];if(['hearts','speed','skip','tough'].includes(n))OPT.preset='custom';optChanged(n==='hearts');settingsScreen(setFrom)}
+  else if(a==='cyc'){const C={hearts:[0,1,3,-1],speed:[1,.9,.8,.7],skip:[0,3,5],tough:[.7,1,1.5],size:['M','L','XL']}[n];OPT[n]=C[(C.indexOf(OPT[n])+1)%C.length];if(['hearts','speed','skip','tough'].includes(n))OPT.preset='custom';optChanged(n==='hearts');settingsScreen(setFrom)}
   else if(a==='art'){save.art=nextArt();persist();if(save.art!=='sheet')needSprites();if(save.art==='paint')needPaint();titleScreen()}
   else if(a==='artp'){save.art=nextArt();persist();state='play';pause()}
   else if(a==='labsave'){if(lab.pending){SPR[lab.hero][lab.anim]=lab.pending;lab.pending=null}const s2=SPR[lab.hero][lab.anim];if(s2){spSave(lab.hero,lab.anim);sfx('pick')}labScreen()}
@@ -1994,7 +1987,7 @@ function settingsScreen(from){setFrom=from;const tg=(k,label)=>`<button class="t
   <button class="tg" data-act="cyc" data-n="tough">👹 Enemies: ${{0.7:'gentle',1:'normal',1.5:'tough'}[OPT.tough]}</button></div>
  <div class="kick">Touch controls</div><div class="row">
   <button class="tg" data-act="cyc" data-n="size">Button size: ${{M:'medium',L:'large',XL:'extra large'}[OPT.size]}</button>
-  <button class="tg" data-act="cyc" data-n="move">Move with: ${OPT.move==='slide'?'slide anywhere':'◀ ▶ buttons'}</button>
+
   ${tg('simple','Simple buttons (tap = attack, hold = throw)')}${tg('lefty','Left-handed')}${tg('haptics','Vibration')}
   <label class="op">See-through <input type="range" id="opR" min="20" max="95" value="${Math.round(OPT.opacity*100)}"></label></div>
  <div class="kick">Comfort</div><div class="row">${tg('lite','🐢 Simple graphics (older devices)')}${tg('shake','Screen shake')}${tg('flash','Flash effects')}${tg('tips','Tutorial prompts')}${tg('music','🎵 Music')}${tg('voice','🔊 Read words aloud')}</div><div class="row"><label class="small">🎵 Music volume <input type="range" min="0" max="1" step=".1" value="${OPT.musv!=null?OPT.musv:1}" oninput="OPT.musv=+this.value;persist()"></label><label class="small">🔔 Sound volume <input type="range" min="0" max="1" step=".1" value="${OPT.sfxv!=null?OPT.sfxv:1}" oninput="OPT.sfxv=+this.value;if(SFXBUS)SFXBUS.gain.value=OPT.sfxv*1.1;persist();sfx('pick')"></label><button class="tg" data-act="tutreset">↺ Replay tutorial</button></div>
@@ -2045,11 +2038,6 @@ document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;let ht=nul
 });
 addEventListener('touchstart',()=>{if(!document.body.classList.contains('touch')){isTouch=true;fit()}},{passive:true});
 addEventListener('contextmenu',e=>e.preventDefault());
-(()=>{const z=document.getElementById('movezone'),kn=document.getElementById('knob');let id=null,ax=0;
-  z.addEventListener('pointerdown',e=>{e.preventDefault();id=e.pointerId;ax=e.clientX;try{z.setPointerCapture(id)}catch(_){}const r=z.getBoundingClientRect();kn.style.display='block';kn.style.left=(e.clientX-r.left)+'px';kn.style.top=(e.clientY-r.top)+'px';initAudio()});
-  z.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const dx=e.clientX-ax;if(dx>12){inp.right=true;inp.left=false;if(dx>50)ax=e.clientX-50}else if(dx<-12){inp.left=true;inp.right=false;if(dx<-50)ax=e.clientX+50}else{inp.left=inp.right=false}
-    const r=z.getBoundingClientRect();kn.style.left=(e.clientX-r.left)+'px';kn.style.top=(e.clientY-r.top)+'px'});
-  const up=e=>{if(e.pointerId!==id)return;id=null;inp.left=inp.right=false;kn.style.display='none'};['pointerup','pointercancel'].forEach(v=>z.addEventListener(v,up))})();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in inp)inp[k]=false;pause()}});
 applyControls();
 addEventListener('blur',()=>{for(const k in inp)inp[k]=false;pause()});
@@ -2929,7 +2917,7 @@ function tutStep(){thinkStep();
   if(h==='spark'&&P.flip>0)tutDone('djump');
   if(OPT.tips!==false&&!CUT){
     const foe=foeAhead(300),seg=L.segs.find(q=>P.x>=q.x&&P.x<q.x+q.w),edge=seg&&seg.x+seg.w-(P.x+P.w);
-    if(!T.move)want={id:'move',k:'move',ic:isTouch&&OPT.move==='slide'?'👆 ⇆':'◀ ▶'};
+    if(!T.move)want={id:'move',k:'move',ic:'◀ ▶'};
     else if(!T.jump&&(edge!=null&&edge<200&&P.face>0||P.moved>240))want={id:'jump',k:'jump',ic:'▲'};
     else if(T.jump&&!T[h+'swing']&&foe)want={id:h+'swing',k:'swing',ic:H.btn[0][0],w:H.btn[0][1],tg:foe};
     else if(T[h+'swing']&&!T[h+'throw']&&(foe||foeAhead(450)))want={id:h+'throw',k:'throw',ic:H.btn[1][0],w:H.btn[1][1]+(h==='guardian'?' (hold)':''),tg:foe||foeAhead(450)};
@@ -2944,7 +2932,7 @@ function tutStep(){thinkStep();
   if(L.crestGot)tutDone(h+'crest');
   if(want&&(!TUT||TUT.id!==want.id)&&!want.only)say({move:'Move!',jump:'Jump!'}[want.k]||((want.w||'').replace(/\(.*\)/,'').trim().toLowerCase()+'!'));
   TUT=want;
-  const el=want&&want.k?want.k==='move'?(OPT.move==='slide'?document.getElementById('movezone'):document.querySelector('[data-k='+(OPT.lefty?'left':'right')+']')):document.querySelector('[data-k='+(want.k==='throw'&&OPT.simple?'swing':want.k)+']'):null;
+  const el=want&&want.k?want.k==='move'?document.querySelector('[data-k='+(OPT.lefty?'left':'right')+']'):document.querySelector('[data-k='+(want.k==='throw'&&OPT.simple?'swing':want.k)+']'):null;
   if(el!==tutEl){if(tutEl)tutEl.classList.remove('hint');if(el)el.classList.add('hint');tutEl=el}
 }
 function drawTut(){drawThink();if(!TUT||!P||state!=='play')return;const t=TUT,x=P.x+P.w/2-camX,y=P.y-26-Math.abs(Math.sin(frame*.12))*5;
