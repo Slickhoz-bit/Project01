@@ -371,7 +371,7 @@ const HPROF={1:{2:[120,3],8:[120,3],12:[-132,3],15:[-108,3]},      // woods: dow
  7:{2:[-132,3],5:[-132,3],8:[-132,3],12:[-132,3],13:[-88,2]},     // the cliffs keep climbing
  10:{1:[-132,3],4:[-132,3],6:[-132,3],11:[198,3],16:[198,3]}};    // over the last ridge to the summit arena
 function gen(n){
-  const r=mulberry32(n*9341+7),d=n>20?(n-21)*.03:Math.max(0,(n-1)/9),lv=n===0?Object.assign({},LV[0],TRAINLV):n===40?GBLV:n>20?PROLV[n-21]:n>10?BONUSLV[n-11]:LV[n-1],th=BG[lv.bg];
+  const r=mulberry32(n*9341+7),lv=n===0?Object.assign({},LV[0],TRAINLV):n===40?GBLV:n>20?PROLV[n-21]:n>10?BONUSLV[n-11]:LV[n-1],d=lv.d!=null?lv.d:n>20?(n-21)*.03:Math.max(0,(n-1)/9),th=BG[lv.bg];
   const L={n,lv,th,d,segs:[],solids:[],plats:[],spikes:[],mons:[],picks:[],decor:[],haz:[],waves:[],icicles:[],boss:null,arena:null,cp:null,cps:[],cpActive:null,bossOn:false,gateL:null,gateR:null,crown:false,
     springs:[],levers:[],gates:{},bombs:[],chases:[],cuts:[],water:[],notes:[],props:[],talks:[],petSpots:[],race:null,deaths:[],crestGot:false,rooms:[],winds:[],traps:[],iceTraps:[],slip:false,falls:0};
   const SPEC={goblin:[24,34,2,.9+d*.8],wolf:[48,28,3,.8+d*.6],knight:[34,58,4,.6+d*.5],archer:[28,54,2,0],troll:[58,76,7,.5+d*.4],wyrm:[38,22,2,1+d*.6],bat:[24,16,1,1.1+d*.5],bomber:[26,38,2,0],shaman:[28,50,3,.45],boar:[48,32,3,.7+d*.4]};
@@ -413,6 +413,7 @@ function gen(n){
     wind:(dx,w,f,per)=>L.winds.push({x:s.x+dx,w,f,base:f,per:per||0,y:s.y}),
     trap:(dx,w,per,off,beat)=>L.traps.push({x:s.x+dx,y:s.y-16,w,h:16,per:per||150,off:off||0,beat:!!beat}),
     door:(dx,dy)=>L.picks.push({k:'door',x:s.x+dx-16,y:s.y-(dy||0)-46,ph:0}),
+    exit:(dx,dy,to,txt)=>L.picks.push({k:'exit',to,txt,x:s.x+dx-16,y:s.y-(dy||0)-46,ph:0}),
     dig:(dx)=>L.petSpots.push({k:'dig',x:s.x+dx,y:s.y,t:0}),
     nest:(dx,h)=>L.petSpots.push({k:'nest',x:s.x+dx,y:s.y-(h||190),t:0}),
     prop:(dx,k,o)=>L.props.push(Object.assign({k,x:s.x+dx,y:s.y},o||{})),
@@ -426,6 +427,8 @@ function gen(n){
   });
   const B={
     at(){return X},
+    exit(dx,to,txt){L.picks.push({k:'exit',to,txt,x:X+dx-16,y:lastY-46,ph:0})},   // a side-path archway standing on the ground just laid (dx<0) 
+
     note(dx,t,sub){L.notes.push({x:X+dx,t,s:sub,done:false})},
     talk(dx,lines){L.talks.push({x:X+dx,lines,done:false})},
     // shallow pond: a dip in the ground covered by water. Falling in only wets your boots.
@@ -501,7 +504,7 @@ const LEVELS=[
    B.g(560,370,s=>{s.mon('goblin',300,{r:80});s.reward(470,0);s.prop(120,'glitter')});
    B.talk(0,[['guardian','The real river. Wide and fast.'],['princess','We know how rafts work now. Together!']]);
    FIN[1](B,370);
-   B.g(360,370,s=>{s.prop(150,'cart');s.prop(300,'paws')});
+   B.g(360,370,s=>{s.prop(150,'cart');s.prop(300,'paws')});B.exit(-40,14,'The river bends away from the road here, and a raft is tied to the bank!');
    B.talk(-260,[['scholar','The Regent’s cart, broken down! The crown was here...'],['guardian','Wolf tracks lead into the hollow. Stay close.']]);
    B.finish(560,370)},
   // 2 · Wolfden Hollow — SPRINGS. Show (bounce for gems) → build (spring stairs) → twist (spring leap + Moonrise) → finale (the wolf chase)
@@ -598,7 +601,7 @@ const LEVELS=[
   B.g(560,350,s=>{s.room(240,170,'reward');s.mon('bomber',500)});
   B.g(460,350,s=>{s.spring(110);s.plat(190,185,110);s.door(245,185);s.prop(380,'chain')});
   B.talk(0,[['princess','Do you hear that drum? The spikes are dancing to it!']]);
-  FIN[5](B,350);
+  FIN[5](B,350);B.exit(-90,17,'Ivy climbs the wall to the rooftops. Nobody guards the roofs!');
   B.talk(0,[['princess','Stairs up to the Throne Hall. The Regent is close.']]);
   B.finish(560,350)},
  // 6 · The Throne Hall — TIMED LEVERS. Show (gate a few steps away) → build (longer runs, spikes) → twist (lever relay) → finale (the gate race) → boss
@@ -646,7 +649,7 @@ const LEVELS=[
   B.g(520,330,s=>{s.cp(60);s.crestSc(40);s.mon('boar',400,{r:120})});
   B.g(540,330,s=>{s.plat(120,100,110);s.plat(280,190,110);s.reward(335,190);s.mon('troll',470,{r:60})});
   B.talk(0,[['princess','Storm clouds! Hold on tight, everyone.']]);
-  FIN[7](B,330);
+  FIN[7](B,330);B.exit(-90,13,'A crack in the cliff, glittering with crystals.');
   B.talk(0,[['princess','A cave mouth... something glitters inside.']]);
   B.finish(560,330)},
  // 8 · Wyrm Caves — SLIPPERY ICE. Show (ice floor ending at a rock) → build (ice before a gap, slippery lift) → twist (a short ice slope) → finale (the ice slide)
@@ -679,7 +682,7 @@ const LEVELS=[
   for(let i=0;i<4;i++){B.g(300,370,s=>{s.spring(215);s.pick('gem',215,120);if(i===2)s.cp(60)});B.ramp(-130,1,60)}
   B.g(260,370,s=>s.pick('gem',130,34));B.ramp(-110,3,150);
   B.talk(0,[['spark','A giant ice slide! Wheee!']]);
-  FIN[8](B,370);
+  FIN[8](B,370);B.exit(-120,19,'The cave opens onto a frozen lake. A shortcut… a slippery one!');
   B.talk(0,[['guardian','Daylight ahead... and it’s freezing.']]);
   B.finish(560,380)},
  // 9 · The Frozen Ascent — FALLING ICICLES. Show (one icicle) → build (rows of icicles, on ice) → twist (lifts, then icicles at the landing) → finale (the avalanche)
@@ -768,7 +771,7 @@ const FIN={
  // 3 · collapsing bridge right before the Forest Guardian
  3:(B,y)=>{B.g(520,y,s=>{s.cp(60);s.pick('heart',160,30);s.pick('gem',230,34)});
   const trig=B.at()+20;const bx=B.bridge(1500,y);
-  B.under(bx,bx+1500,y,300,s=>{s.pick('heart',260,30);for(let i=0;i<6;i++)s.pick('gem',420+i*70,34);s.mon('goblin',700,{r:120});s.mon('wolf',1000,{r:110});s.prop(180,'rune');s.prop(860,'stump')});
+  B.under(bx,bx+1500,y,300,s=>{s.pick('heart',260,30);for(let i=0;i<6;i++)s.pick('gem',420+i*70,34);s.mon('goblin',700,{r:120});s.mon('wolf',1000,{r:110});s.prop(180,'rune');s.prop(860,'stump');s.exit(540,0,15,'A tunnel between the roots, sloping down into the dark. Where does it go?')});
   B.g(380,y,s=>s.pick('gem',150,34));
   B.chase('collapse',trig,B.at()-200,2.7)},
  // 4 · lever puzzle: each lever flips the gates of its colours
@@ -1129,7 +1132,7 @@ function updPets(){
     if(pt.task&&(pt.task.done||!pt.task.pt))pt.task=null;let hx=pt.task?pt.task.x:P.x+P.w/2-P.face*(26+i*20),hy=pt.task&&!pt.task.done?(pt.task.k==='dig'?pt.task.y-6:pt.task.y-10):S.shape==='critter'?P.y+P.h-8:P.y-6-(i%2)*10+Math.sin(pt.t*2)*4;
     if(S.job==='strike'){pt.cd--;if(pt.cd<=0&&!pt.act){let tg=null,b=300;for(const m of L.mons){if(m.dead)continue;const d=Math.hypot(m.x+m.w/2-pt.x,m.y+m.h/2-pt.y);if(d<b){b=d;tg=m}}if(tg){pt.act=1;pt.tg=tg}else pt.cd=30}
       if(pt.act){const m=pt.tg;if(!m||m.dead){pt.act=0;pt.cd=60}else{hx=m.x+m.w/2;hy=m.y+m.h*.4;if(Math.hypot(hx-pt.x,hy-pt.y)<16){hitMon(m,1,'bird',sgn(m.x-P.x));burst(pt.x,pt.y,S.a,8,2);pt.act=0;pt.cd=150}}}}
-    if(S.job==='fetch'){pt.fetch=null;for(const p of L.picks){if(p.got||p.k==='reward'||p.k==='crest'||p.k==='door'||p.k==='wonder')continue;const dx=P.x+P.w/2-(p.x+11),dy=P.y+P.h/2-(p.y+11),d=Math.hypot(dx,dy);if(d<170&&d>4){p.x+=dx/d*3;p.y+=dy/d*3;pt.fetch=p;if(frame%4===0)parts.push({x:p.x+11,y:p.y+11,vx:0,vy:-.3,life:14,c:S.a,s:2,g:0})}}}
+    if(S.job==='fetch'){pt.fetch=null;for(const p of L.picks){if(p.got||p.k==='reward'||p.k==='crest'||p.k==='door'||p.k==='exit'||p.k==='wonder')continue;const dx=P.x+P.w/2-(p.x+11),dy=P.y+P.h/2-(p.y+11),d=Math.hypot(dx,dy);if(d<170&&d>4){p.x+=dx/d*3;p.y+=dy/d*3;pt.fetch=p;if(frame%4===0)parts.push({x:p.x+11,y:p.y+11,vx:0,vy:-.3,life:14,c:S.a,s:2,g:0})}}}
     if(S.job==='heal'){pt.cd--;pt.charge=P.hearts<P.max&&pt.cd<90;if(pt.cd<=0){pt.cd=1100;if(P.hearts<P.max)for(let k=0;k<6;k++)parts.push({x:pt.x,y:pt.y,vx:(P.x+P.w/2-pt.x)/20+(Math.random()-.5),vy:(P.y+20-pt.y)/20-1,life:20,c:'#ff9ecb',s:3,g:0});if(P.hearts<P.max){P.hearts++;popText(P.x+P.w/2,P.y-8,'♥ healed');burst(P.x+P.w/2,P.y+20,'#ff9ecb',12,2);sfx('pick')}}}
     if(S.job==='guard'){if(!pt.ward){if(--pt.cd<=0){pt.ward=1}}}
     const sp=pt.act?7:Math.min(6,Math.hypot(hx-pt.x,hy-pt.y)*.12);const d=Math.hypot(hx-pt.x,hy-pt.y);if(d>1){pt.x+=(hx-pt.x)/d*sp;pt.y+=(hy-pt.y)/d*sp}
@@ -1184,7 +1187,7 @@ const SHEET={},PORT={};HORDER.forEach(h=>SHEET[h]={});
 // images: try the small WebP copy first, fall back to the PNG
 const FXI={};
 function fxImg(k,x,y,o){if(!FXI[k]||OPT.lite&&k!=='pillar')return;FX.push(Object.assign({k:'img',im:k,x,y,t:0,life:20,sc:1,dir:1,rise:0},o||{}))}
-const BUILD='41';
+const BUILD='42';
 const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
 function imgSrc(img,png){let alt=false;const w=png.replace(/\.png$/,'.webp');const prev=img.onerror;img.onerror=e=>{if(!alt&&/\.webp(\?|$)/.test(img.src)){alt=true;img.src=png+'?v='+BUILD}else if(prev)prev(e)};img.src=(WEBP&&w!==png?w:png)+'?v='+BUILD}
 ['slash','star','dust','pillar'].forEach(k=>{const i=new Image();i.onload=()=>FXI[k]=i;imgSrc(i,'fx/'+k+'.png')});
@@ -1440,7 +1443,9 @@ function mapScreen(){const u=save.unlocked,cur=Math.min(u,10),hero=save.hero,tri
     <text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="900" fill="${lk?'#bbb':'#3a2a1a'}">${lk?'🔒':n}</text>
     ${(save.heroicDone||{})[n]?`<text x="${x+17}" y="${y-13}" text-anchor="middle" font-size="15">👑</text>`:''}${m?`<text x="${x}" y="${y+36}" text-anchor="middle" font-size="12">${(m&2?'🎁':'')+(m&4?'⭐':'')+(m&8?'🔑':'')}</text>`:''}
     ${tri&&t?`<text x="${x}" y="${y-26}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">⏱ ${fmtT(t)}</text>`:''}</g>`}).join('');
-  const BN={11:[205,250],12:[455,350],13:[640,150]},bon=Object.entries(BN).filter(([n])=>(save.bonus||{})[n]).map(([n,[x,y]])=>`<g data-act="level" data-n="${n}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="26" fill="transparent"/><circle cx="${x}" cy="${y}" r="15" fill="#fff3c4" stroke="#e6b84a" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="16">⭐</text></g>`).join('');
+  const bz=save.bonus||{},pt=n=>n<=10?MAPN[n-1]:WEB.pos[n],seen=n=>n<=10?n<=u:!!bz[n];
+  const web=WEB.edge.map(([a,b])=>{const A=pt(a),B=pt(b),on=seen(a)&&seen(b);return `<path d="M${A[0]} ${A[1]} L${B[0]} ${B[1]}" fill="none" stroke="${on?'#fff8e0':'#5a4a3a'}" stroke-width="${on?4:2.5}" stroke-dasharray="${on?'2 7':'1 8'}" stroke-linecap="round" opacity="${on?.95:.45}"/>`}).join('');
+  const bon=Object.entries(WEB.pos).map(([n,[x,y]])=>bz[n]?`<g data-act="level" data-n="${n}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="26" fill="transparent"/><circle cx="${x}" cy="${y}" r="15" fill="#fff3c4" stroke="#e6b84a" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="16">${WEB.ic[n]}</text><text x="${x}" y="${y+28}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" stroke="#2a2018" stroke-width="3" paint-order="stroke">${lvName(+n)}</text></g>`:`<g opacity=".7"><circle cx="${x}" cy="${y}" r="11" fill="#6a6258" stroke="#3a322a" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="900" fill="#d8cdb8">?</text></g>`).join('');
   const [hx,hy]=MAPN[cur-1];
   showMenu(`<div class="txt mapw"><h2>${tri?'⏱ Time Trials':'The Kingdom'}</h2>${tri?'<div class="small">Pick a level and beat your best time.</div>':''}
   <svg class="kmap" viewBox="0 0 800 450"><defs><linearGradient id="ksky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc6e8"/><stop offset=".6" stop-color="#e8d6a8"/><stop offset="1" stop-color="#cdb57c"/></linearGradient></defs>
@@ -1452,7 +1457,7 @@ function mapScreen(){const u=save.unlocked,cur=Math.min(u,10),hero=save.hero,tri
   <text x="735" y="40" text-anchor="middle" font-size="26">👑</text>
   <text x="140" y="440" font-size="15" font-weight="900" fill="#1d3a22" opacity=".8">Enchanted Forest</text><text x="390" y="440" font-size="15" font-weight="900" fill="#3a2a2a" opacity=".8">The Lost Castle</text><text x="590" y="440" font-size="15" font-weight="900" fill="#2a3050" opacity=".8">Perilous Mountain</text>
   <path d="${path}" fill="none" stroke="#fff8e0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><path d="${path}" fill="none" stroke="#8a5a2a" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round"/>
-  ${nodes}${bon}
+  ${web}${bon}${nodes}
   ${PORT[hero]?`<image class="mapme" href="sheet/portrait_${hero}.png" x="${hx-24}" y="${hy-82}" width="48" height="58"/>`:''}</svg>
   <button data-act="level" data-n="${cur}">${u>10?'Play again':'Play '+cur+'. '+LV[cur-1].name}</button>${tri?'':'<button class="alt" data-act="promap">📖 Prologue</button>'}<button class="alt" data-act="${tri?'extras':'title'}">Back</button></div>`)}
 // ---------- sticker book ----------
@@ -1824,7 +1829,14 @@ PROB.push(
 
 const BONUSLV=[{name:'Fairy Glade',part:'Secret bonus level',bg:'grove',pool:[],tip:'A secret glade full of treasure. Grab every gem you can!',wonder:'float',bonus:1},
  {name:'The Royal Treasury',part:'Secret bonus level',bg:'throne',pool:[],tip:'The old queen’s treasure room. Bounce high for the top shelves!',wonder:'fanfare',bonus:1},
- {name:'Crystal Cavern',part:'Secret bonus level',bg:'cave',pool:[],tip:'A cave of glittering crystals. Slide and leap for gems!',wonder:'crystal',bonus:1}];
+ {name:'Crystal Cavern',part:'Secret bonus level',bg:'cave',pool:[],tip:'A cave of glittering crystals. Slide and leap for gems!',wonder:'crystal',bonus:1},
+ {name:'Riverbend',part:'Side path · The Enchanted Forest',bg:'forest',pool:[],tip:'Ride the rafts down the river. It bends round to the <b>Fairy Glade</b>.',wonder:'float',d:.1,mus:'forest:1'},
+ {name:'The Rootways',part:'Side path · The Enchanted Forest',bg:'cave',pool:[],tip:'Tunnels under the grove. Climb back out to reach the castle road… or look for an <b>old drain</b> at the very bottom.',wonder:'moon',d:.25,mus:'forest:3'},
+ {name:'Sewer Tunnels',part:'Side path · The Lost Castle',bg:'dungeon',pool:[],tip:'Grates snap shut on a rhythm and levers open the sluice gates. The tunnels come up inside the <b>Royal Treasury</b>.',wonder:'fanfare',d:.4,mus:'castle:4'},
+ {name:'Castle Rooftops',part:'Side path · The Lost Castle',bg:'castle',pool:[],tip:'Over the roofs to the Throne Hall. Watch the wind between the towers, and look for the <b>sky-lift</b> on the tallest one.',wonder:'fanfare',d:.5,mus:'castle:5'},
+ {name:'Echo Depths',part:'Side path · The Perilous Mountain',bg:'cave',pool:[],tip:'Deep under the mountain. Slide, bounce and climb back out… or find the <b>ice chimney</b> at the bottom.',wonder:'crystal',d:.7,mus:'mountain:8'},
+ {name:'The Frozen Lake',part:'Side path · The Perilous Mountain',bg:'snow',pool:[],tip:'The ice is slippery and thin in places. Keep moving on the cracked ice, and watch for icicles!',wonder:'melt',d:.8,mus:'mountain:9'},
+ {name:'Eagle’s Roost',part:'Side path · The Perilous Mountain',bg:'cliffs',pool:[],tip:'A windy climb to the eagles’ crag. Ask them nicely and they will carry you to the <b>summit</b>.',wonder:'star',d:.9,mus:'mountain:10'}];
 const BONUSB=[
  B=>{B.g(520,370,s=>{s.cp(60);s.wonder(300,0,'float')});B.talk(-460,[['*','A secret glade! The fairies must hide their treasure here.']]);
   B.pond(700,370,s=>{for(let i=0;i<9;i++)s.pick('gem',50+i*75,150+Math.sin(i/8*Math.PI)*140)});
@@ -1835,7 +1847,7 @@ const BONUSB=[
  B=>{B.g(520,370,s=>{s.cp(60);s.prop(300,'flag');for(let i=0;i<4;i++)s.pick('gem',150+i*80,34)});B.talk(-460,[['*','Grandmother’s treasure room! It’s still here!']]);
   B.g(700,370,s=>{s.spring(150);s.plat(220,200,120);for(let i=0;i<3;i++)s.pick('gem',250+i*30,230);s.spring(450);s.plat(520,220,120);s.chest(580,220)});
   B.g(640,370,s=>{for(let i=0;i<8;i++)s.pick('gem',60+i*70,34+Math.sin(i)*20);s.plat(200,100,100);s.plat(360,180,100);s.chest(410,180)});
-  B.g(600,370,s=>{s.lever(100,'tv');s.gate(300,'tv');for(let i=0;i<5;i++)s.pick('gem',360+i*45,34)});
+  B.g(600,370,s=>{s.lever(100,'tv');s.gate(300,'tv');for(let i=0;i<5;i++)s.pick('gem',360+i*45,34);s.exit(560,0,6,'A hidden stair behind the treasure shelves. It climbs straight to the Throne Hall!')});
   B.g(640,370,s=>{s.chest(200,0);s.chest(320,0);s.chest(440,0);for(let i=0;i<6;i++)s.pick('gem',120+i*70,80)});
   B.finish(480,370)},
  B=>{B.g(520,340,s=>{s.cp(60);s.prop(300,'glitter');s.spring(440)});B.talk(-460,[['*','Crystals everywhere! Let’s slide!']]);
@@ -1845,7 +1857,153 @@ const BONUSB=[
   B.g(360,290,s=>{s.rock(220,26,28);for(let i=0;i<4;i++)s.pick('gem',60+i*80,70)},{slide:1});
   B.g(360,320,s=>{for(let i=0;i<4;i++)s.pick('gem',60+i*80,60)},{slide:1});
   B.g(640,340,s=>{s.chest(200,0);s.chest(320,0);s.chest(440,0);for(let i=0;i<6;i++)s.pick('gem',120+i*70,80)});
-  B.finish(480,340)}];
+  B.finish(480,340)},
+ // 14 · Riverbend — a raft ride down the river, round to the Fairy Glade
+ B=>{B.g(560,370,s=>{s.cp(60);s.prop(300,'sign');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(-480,[['spark','A river! I bet it runs right past the fairy glade.'],['guardian','Rafts, then. Everybody hold on.']]);
+  B.pond(620,370,s=>{s.plat(90,50,120,{move:{ax:170,spd:.016},raft:1});for(let i=0;i<5;i++)s.pick('gem',120+i*90,110)});
+  B.g(420,370,s=>{s.mon('goblin',260,{r:90});s.pick('gem',120,34)});
+  B.ramp(150,3,150);
+  B.water(460,398,G=>{G.plat(170,364,120,{move:{ax:130,spd:.016},raft:1});G.pick('gem',230,300)});
+  B.g(560,370,s=>{s.cp(60);s.mon('goblin',300,{r:90});s.mon('goblin',470,{r:60});s.pick('heart',160,30)});
+  B.pond(560,370,s=>{s.plat(180,32,110,{croc:1,per:420,up:300,off:0});s.pick('gem',235,80)});
+  B.g(300,370,s=>s.pick('gem',150,34));
+  B.ramp(150,3,150);
+  B.water(820,398,G=>{G.plat(130,364,110,{move:{ax:90,spd:.016},raft:1});G.croc(355,372,{off:60});G.plat(600,364,110,{move:{ax:90,spd:.016,ph:Math.PI},raft:1});G.pick('gem',410,300)});
+  B.g(560,370,s=>{s.cp(60);s.mon('wolf',380,{r:100});for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});
+  C.mov(B,370);
+  B.g(520,370,s=>{s.spring(110);s.plat(190,185,110);s.chest(245,185);s.mon('goblin',400,{r:70})});
+  B.ramp(-120,3,150);
+  B.g(480,370,s=>{s.prop(240,'glitter');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(0,[['scholar','Listen... tiny bells. The Fairy Glade is just ahead.']]);
+  B.finish(520,370)},
+ // 15 · The Rootways — down under the grove and back up; the old drain at the bottom leads to the sewers
+ B=>{B.g(520,370,s=>{s.cp(60);s.prop(280,'stump');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(-440,[['scholar','We are under the grove. These roots are older than the kingdom.'],['spark','It goes down... and down!']]);
+  B.ramp(180,3,160);
+  B.g(520,370,s=>{s.mon('bats',260,{n:2,h:150});for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});
+  C.crum(B,370);
+  B.g(460,370,s=>{s.mon('goblin',260,{r:90});s.pick('gem',120,34)});
+  B.ramp(180,3,160);
+  B.g(560,370,s=>{s.cp(60);s.mon('wolf',360,{r:110});s.pick('heart',160,30)});
+  C.lift(B,370);
+  B.g(520,370,s=>{s.spring(110);s.plat(190,185,110);s.chest(245,185);s.mon('bats',380,{n:3,h:170})});
+  B.ramp(150,3,160);
+  B.g(640,370,s=>{s.prop(120,'rune');s.exit(330,0,16,'An old stone drain. It must run right under the castle walls!');s.mon('goblin',520,{r:70})});
+  B.ramp(-170,4,150);
+  B.g(520,370,s=>{s.cp(60);s.mon('wolf',340,{r:100});for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});
+  C.mov(B,370);
+  B.ramp(-170,4,150);
+  B.g(480,370,s=>{s.mon('goblin',240,{r:80});s.pick('gem',380,34)});
+  C.crumMov(B,370);
+  B.ramp(-170,4,150);
+  B.g(420,370,s=>{for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(0,[['guardian','Fresh air. And castle walls!']]);
+  B.finish(520,370)},
+ // 16 · Sewer Tunnels — snapping grates, sluice gates and a crocodile; comes up in the Royal Treasury
+ B=>{B.g(520,370,s=>{s.cp(60);s.prop(300,'chain');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(-440,[['spark','Pee-yew! But nobody guards a sewer.'],['scholar','Mind the grates. They snap shut on a rhythm.']]);
+  B.ramp(150,3,150);
+  B.g(600,370,s=>{s.trap(300,70,170,0);s.pick('gem',240,34);s.pick('gem',420,34)});
+  B.water(460,398,G=>{G.plat(170,364,120,{move:{ax:130,spd:.016},raft:1});G.pick('gem',230,300)});
+  B.g(560,370,s=>{s.cp(60);s.mon('bats',300,{n:3,h:150});s.pick('heart',160,30)});
+  B.g(520,370,s=>{s.lever(150,'s1');s.gate(330,'s1');s.pick('gem',420,34)});
+  B.ramp(120,3,150);
+  B.g(600,370,s=>{s.trap(110,70,150,0);s.trap(310,70,150,75);s.mon('bomber',520)});
+  B.water(820,398,G=>{G.plat(130,364,110,{move:{ax:90,spd:.016},raft:1});G.croc(355,372,{off:60});G.plat(600,364,110,{move:{ax:90,spd:.016,ph:Math.PI},raft:1});G.pick('gem',410,300)});
+  B.g(560,370,s=>{s.cp(60);s.mon('knight',340,{r:90});for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});
+  B.g(620,370,s=>{s.plat(170,95,100);s.plat(300,185,100);s.lever(350,'s2',0,185);s.gate(520,'s2');s.pick('gem',220,125)});
+  B.ramp(-135,3,150);
+  B.g(580,370,s=>{s.spike(60,300);s.plat(75,95,90,{move:{ax:55,spd:.025}});s.plat(250,95,90,{move:{ax:45,spd:.025,ph:2}});s.pick('gem',210,150)});
+  B.ramp(-135,3,150);
+  B.g(460,370,s=>{s.mon('goblin',260,{r:80});s.prop(380,'chain')});B.talk(0,[['princess','A ladder, and gold light above. Grandmother’s treasury!']]);
+  B.finish(520,370)},
+ // 17 · Castle Rooftops — up and over the towers; the sky-lift on the tallest one crosses to the frozen lake
+ B=>{B.g(520,370,s=>{s.cp(60);s.prop(300,'flag');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(-440,[['spark','Up the ivy and over the roofs! The guards never look up.'],['guardian','Mind the wind between the towers.']]);
+  B.ramp(-132,3,150);
+  B.g(560,370,s=>{s.wind(60,420,-.7);for(let i=0;i<4;i++)s.pick('gem',140+i*80,34)});
+  C.hop(B);
+  B.g(600,370,s=>{const w=s.plat(260,110,150);s.mon('archer',0,{on:w});s.mon('knight',150,{r:80});s.pick('gem',500,34)});
+  B.ramp(-132,3,150);
+  C.mov(B,370);
+  B.g(560,370,s=>{s.cp(60);s.mon('bats',300,{n:3,h:150});s.pick('heart',160,30)});
+  C.mov2(B,370);
+  B.g(520,370,s=>{s.spring(110);s.plat(190,185,110);s.chest(245,185);s.mon('knight',400,{r:70})});
+  B.ramp(-132,3,150);
+  B.g(680,370,s=>{s.prop(140,'flag');s.exit(360,0,19,'The old royal sky-lift! Its cable runs all the way to the frozen lake on the mountain.');s.mon('archer',600)});
+  B.ramp(198,3,150);
+  B.g(560,370,s=>{s.cp(60);s.wind(0,560,1,300);s.mon('knight',360,{r:70});s.pick('gem',200,34)});
+  C.lift(B,370);
+  B.ramp(198,3,150);
+  B.g(520,370,s=>{s.mon('bomber',420);for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(0,[['princess','There: the Throne Hall skylight. Down we go.']]);
+  B.finish(520,370)},
+ // 18 · Echo Depths — deep under the mountain: a crystal slide, then climb out; the ice chimney at the bottom shoots up to level 9
+ B=>{B.g(520,370,s=>{s.cp(60);s.prop(300,'glitter');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(-440,[['scholar','Listen to the echo... this cave goes deep under the mountain.'],['spark','Echo! ...echo! ...echo!']]);
+  B.ramp(180,3,160);
+  B.g(560,370,s=>{s.mon('bats',280,{n:3,h:150});for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});
+  C.crum(B,370);
+  B.g(520,370,s=>{s.cp(60);s.mon('troll',340,{r:60});s.pick('heart',160,30)});
+  B.g(460,370,s=>{s.spring(380)});
+  B.g(300,240,s=>s.pick('gem',150,30));
+  B.g(360,260,null,{slide:1});B.g(360,280,s=>s.rock(250,26,28),{slide:1});B.gap(120);
+  B.g(360,300,s=>s.pick('gem',120,60),{slide:1});B.g(360,320,s=>s.rock(200,26,28),{slide:1});B.g(360,340,s=>s.pick('gem',180,60),{slide:1});
+  B.g(560,370,s=>{s.cp(60);s.mon('shaman',420,{r:50});s.pick('gem',200,34)});
+  B.ramp(180,3,160);
+  B.g(640,370,s=>{s.prop(120,'rune');s.exit(330,0,9,'A chimney of blue ice with a warm draught blowing up it. A shortcut straight to the Frozen Ascent!');s.mon('bats',520,{n:2,h:160})});
+  C.lift(B,370);
+  B.ramp(-180,4,150);
+  B.g(520,370,s=>{s.mon('boar',300,{r:120});s.pick('gem',420,34)});
+  C.crumMov(B,370);
+  B.ramp(-180,4,150);
+  B.g(460,370,s=>{s.spring(110);s.plat(190,185,110);s.chest(245,185)});B.talk(0,[['guardian','Cold air. This comes out by the ice caves.']]);
+  B.finish(520,370)},
+ // 19 · The Frozen Lake — slippery ice, thin ice over the water, icicles
+ B=>{B.g(520,370,s=>{s.cp(60);s.prop(300,'sign');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(-440,[['guardian','The lake is frozen solid... mostly.'],['spark','Skating! Watch me glide!']]);
+  B.g(520,370,s=>{for(let i=0;i<4;i++)s.pick('gem',100+i*80,34);s.rock(460,40,60)},{slip:1});
+  B.g(420,370,s=>{s.mon('goblin',260,{r:80})},{slip:1});
+  B.water(300,398,G=>{G.plat(30,350,80,{crumble:1});G.plat(125,340,80,{crumble:1});G.plat(220,350,70,{crumble:1})});
+  B.g(560,370,s=>{s.cp(60);s.ice(280);for(let i=0;i<3;i++)s.pick('gem',380+i*50,34)});
+  B.ramp(-120,3,150);
+  B.g(600,370,s=>{s.ice(160);s.ice(300);s.ice(440);s.pick('gem',300,34)});
+  C.slipMov(B,370);
+  B.g(520,370,s=>{s.mon('troll',430,{r:50});s.pick('heart',160,30)},{slip:1});
+  B.ramp(120,3,150);
+  B.g(560,370,s=>{s.cp(60);s.wind(60,420,-.7);for(let i=0;i<4;i++)s.pick('gem',140+i*80,34)});
+  B.water(820,398,G=>{G.plat(130,364,110,{move:{ax:90,spd:.016},raft:1});G.plat(355,366,110);G.plat(600,364,110,{move:{ax:90,spd:.016,ph:Math.PI},raft:1});G.pick('gem',410,300)});
+  B.g(700,370,s=>{s.mon('boar',300,{r:200});s.mon('wyrm',540,{h:150});s.pick('gem',150,34);s.pick('gem',450,34)},{slip:1});
+  B.ramp(-132,3,150);
+  B.g(520,370,s=>{s.spring(110);s.plat(190,185,110);s.chest(245,185)});B.talk(0,[['scholar','The far shore! The Frozen Ascent starts just above us.']]);
+  B.finish(520,370)},
+ // 20 · Eagle's Roost — a windy climb to the eagles, who carry the sisters to the summit
+ B=>{B.g(520,370,s=>{s.cp(60);s.prop(300,'flag');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(-440,[['scholar','Great eagles nest on this crag. They once carried the queen’s messengers.'],['princess','Then we climb, and ask politely.']]);
+  B.ramp(-132,3,150);
+  B.g(560,370,s=>{s.wind(60,420,-.7);for(let i=0;i<4;i++)s.pick('gem',140+i*80,34)});
+  C.lift(B,370);
+  B.ramp(-132,3,150);
+  B.g(560,370,s=>{s.cp(60);s.mon('wyrm',340,{h:150});s.pick('heart',160,30)});
+  C.mov2(B,370);
+  B.ramp(-132,3,150);
+  B.g(600,370,s=>{s.mon('troll',380,{r:60});for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});
+  C.crumMov(B,370);
+  B.ramp(-132,3,150);
+  B.g(560,370,s=>{s.cp(60);s.wind(0,560,1,300);s.mon('wolf',360,{r:70});s.pick('gem',200,34)});
+  C.mov(B,370);
+  B.ramp(-132,3,150);
+  B.g(520,370,s=>{s.spring(110);s.plat(190,185,110);s.chest(245,185);s.mon('wyrm',420,{h:170})});
+  B.ramp(-88,2,150);
+  B.g(480,370,s=>{s.prop(160,'bigprint');s.prop(330,'bigprint')});B.talk(0,[['spark','EAGLES! They’re huge! Can we really ride one?'],['princess','Hold tight, sisters. Next stop: the summit.']]);
+  B.finish(520,370)}];
+// ---------- the world web: side paths that leave the main road and rejoin it further on ----------
+const WEB={next:{11:3,12:5,13:18,14:11,15:4,16:12,17:6,18:8,19:9,20:10},
+ vote:{4:{to:16,line:'<b>Spark:</b> “The front gate is that way… but I found a grate. We could sneak in through the sewers!”',btn:'🕳️ Sewer Tunnels'},
+       9:{to:20,line:'<b>Scholar:</b> “The stair leads to the summit. Or we could ask the great eagles for a ride from their roost…”',btn:'🦅 Eagle’s Roost'}},
+ ic:{11:'🧚',12:'💰',13:'💎',14:'🛶',15:'🌱',16:'🕳️',17:'🏯',18:'🦇',19:'⛸️',20:'🦅'},
+ pos:{14:[112,300],11:[205,250],15:[300,388],16:[378,398],12:[455,350],17:[372,238],13:[625,335],18:[705,300],19:[588,168],20:[648,98]},
+ edge:[[1,14],[14,11],[11,3],[2,11],[3,15],[15,4],[15,16],[4,16],[16,12],[12,5],[12,6],[5,17],[17,6],[17,19],[7,13],[13,18],[18,8],[18,9],[8,19],[19,9],[9,20],[20,10]]};
+function lvName(n){return n>10&&n<21?BONUSLV[n-11].name:n>=1&&n<=10?LV[n-1].name:''}
+function exitOK(){return MODE==='normal'&&!STASH&&!NET.on&&!P2&&!(L&&L.replay)}
+function webOpen(n){if(n>10&&n<21){save.bonus=save.bonus||{};save.bonus[n]=1}else if(n>=1&&n<=10)save.unlocked=Math.max(save.unlocked,n)}
+let EXITP=null;
+function exitAsk(p){EXITP=p;p.wait=1;state='paused';campBtn.style.display='none';for(const k in inp)inp[k]=false;sfx('check');const m=BONUSLV[p.to-11]||LV[p.to-1];
+  showMenu(`<div class="txt"><div class="kick">A fork in the road</div><h2>${WEB.ic[p.to]||'🧭'} ${m.name}</h2><div class="sub">${p.txt||'A side path! It winds another way toward the summit.'}</div><div class="small" style="margin:0 0 8px">Every path reaches the mountain in the end. You can come back and try the other way from the Kingdom map.</div><button data-act="exitgo">Take the side path ▶</button><br><button class="alt" data-act="exitstay">Stay on the road</button></div>`)}
+function exitGo(){const p=EXITP;EXITP=null;if(!p)return;bankGems();stick('secret');sfx('clear');webGo(p.to)}
+function exitStay(){EXITP=null;hideMenu();state='play'}
+function webGo(n){webOpen(n);persist();if(n>=7&&n<=10&&MODE==='normal'&&proDone()&&!save.sunnyGone){sunnyPass(n);return}const go=()=>startLevel(n);if(STORYAT[n]&&!(save.story||{})[STORYAT[n]])story(STORYAT[n],go);else go()}
 // secret door: visit the bonus level, then come back out of the same door into the main level
 let STASH=null;
 function clearTransient(){THINK=null;BQ=[];curB=null;FX=[];TALK=[];curT=null;FREED=null;pshots=[];eshots=[];parts=[];RINGS=[];TS=null;BIRD=null;FOX=null;if(P)P.swordOut=false}
@@ -1927,6 +2085,7 @@ function act(a,n,h){if(typeof mpAct==='function'&&mpAct(a,n,h))return;
   else if(a==='hero'){save.hero=h;persist();{const c=menu.querySelector('.chl span');if(c)c.innerHTML='⏱ Swift · under '+fmtT(parFor(L,h))}menu.querySelectorAll('.hc').forEach(b=>b.classList.toggle('sel',b.dataset.h===h));const t=document.getElementById('htip');if(t)t.innerHTML=HEROES[h].desc+'<div class="rw">🎁 Treasure here: '+rewardLine(h,L.n)+'</div>'+secretLine(h,L.n);sfx('pick')}
   else if(a==='go'){P=newPlayer(L.lv.hero||save.hero);if(L.lv.pro)P.pets=[];else spawnP2();dogStart();L.heroes=[P.hero];setButtons(P.hero);if(!noPot)applyPotions();noPot=false;hideMenu();state='play';pauseBtn.style.display='flex';banner={t:L.lv.name,s:L.lv.pro?L.lv.part:HEROES[P.hero].name+' · '+L.lv.part,life:150}}
   else if(a==='resume'){hideMenu();state='countdown';cdT=90}
+  else if(a==='exitgo')exitGo();else if(a==='exitstay')exitStay();else if(a==='goto')webGo(+n);
   else if(a==='rescamp')resumeCamp();
   else if(a==='install'){if(installEv){installEv.prompt();installEv=null}}
   else if(a==='swap')doSwap(h);
@@ -2734,6 +2893,7 @@ function collect(p){
   if(p.k==='item'&&p.it==='pip'){if(P.p2)return;p.got=true;L.pipGot=true;const I=ITEMS.pip;sfx('clear');jingle();burst(p.x+14,p.y+14,'#ffd9a0',30,4);banner={t:I.t,s:I.s,ic:I.ic,life:260};TALK.push(...I.lines.map(([h,t])=>({h,t})));stick('pip');return}
   if(p.k==='item'){if(P.p2)return;p.got=true;L.itemGot=true;const I=ITEMS[p.it];sfx('clear');jingle();flash=.4;shake=6;burst(p.x+14,p.y+14,'#fff3a0',40,5);banner={t:I.t,s:I.s,ic:I.ic,life:280};TALK.push(...I.lines.map(([h,t])=>({h,t})));stick('it_'+p.it);P.mp=P.res;return}
   if(p.k==='door'){if(P.p2||MODE!=='normal'||STASH)return;p.got=true;secretExit(p);return}
+  if(p.k==='exit'){if(p.wait||state!=='play'||!exitOK()||!ov(P,{x:p.x,y:p.y,w:32,h:46})||!P.onGround)return;exitAsk(p);return}
   if(p.k==='wonder'){if(P.p2)return;p.got=true;doWonder(p.w);return}
   if(p.k==='crest'){if(p.hang)return;if(p.hero!==P.hero){if(!p.told||frame-p.told>120){p.told=frame;popText(p.x+14,p.y-12,'🔒 Only '+HEROES[p.hero].name+' can open this')}return}
     p.got=true;L.crestGot=true;burst(p.x+14,p.y+10,HEROES[p.hero].rc,36,4);flash=.3;const h=p.hero,nm=KEEPS[h][L.n-1];
@@ -3257,15 +3417,15 @@ function makePostcard(){const c=document.createElement('canvas');c.width=960;c.h
 function postcardScreen(){pcURL=makePostcard();const sh=!!(navigator.share&&navigator.canShare);
   showMenu(`<div class="txt"><h2>Your postcard</h2><img class="pcard" src="${pcURL}" alt="Postcard"><div class="small" id="pcMsg">${isTouch?'Press and hold the picture to save it.':'Right-click the picture to copy or save it.'}</div>
   <button data-act="pcsave">💾 Save picture</button>${sh?'<button class="alt" data-act="pcshare">📤 Share</button>':''}<br><button class="alt" data-act="pcback">Back</button></div>`)}
-function levelClearMenu(){const c=lastClear,nx=LV[L.n];const partChange=nx.part!==L.lv.part;
-  showMenu(`<div class="txt"><div class="kick">${L.lv.part}</div><h2>${L.lv.name} cleared!</h2>${L.rec?`<div class="small">⏱ ${fmtT(L.t||0)} · 🏆 New best time!</div>`:''}${medalLine(c.med)}${chlLine(c.ch.b,L.n,parFor(L))}<div class="tip">Bonus +${c.bonus}${L.falls===0?' (includes +1000 for no falls)':''} · Time ${fmtT(L.t||0)} · Score ${score.toLocaleString()}<br>💎 ${L.gems||0} gems collected${c.ch.g?' · +'+c.ch.g+' for new badges':''} · ${save.gems||0} total</div>${partChange?`<div class="sub">The road leads on to <b>${nx.part.split('· ')[1]}</b>…</div>`:''}<button data-act="next">Next: ${nx.name}</button><br><button class="alt" data-act="postcard">📸 Postcard</button><button class="alt" data-act="map">🗺️ Map</button><button class="alt" data-act="shopc">💎 Shop</button><button class="alt" data-act="title">Menu</button></div>`)}
+function levelClearMenu(){const c=lastClear,nx=LV[L.n];const partChange=nx.part!==L.lv.part,v=exitOK()&&WEB.vote[L.n];
+  showMenu(`<div class="txt"><div class="kick">${L.lv.part}</div><h2>${L.lv.name} cleared!</h2>${L.rec?`<div class="small">⏱ ${fmtT(L.t||0)} · 🏆 New best time!</div>`:''}${medalLine(c.med)}${chlLine(c.ch.b,L.n,parFor(L))}<div class="tip">Bonus +${c.bonus}${L.falls===0?' (includes +1000 for no falls)':''} · Time ${fmtT(L.t||0)} · Score ${score.toLocaleString()}<br>💎 ${L.gems||0} gems collected${c.ch.g?' · +'+c.ch.g+' for new badges':''} · ${save.gems||0} total</div>${partChange?`<div class="sub">The road leads on to <b>${nx.part.split('· ')[1]}</b>…</div>`:''}${v?`<div class="sub">${v.line}</div>`:''}<button data-act="next">${v?'Road: ':'Next: '}${nx.name}</button>${v?`<button data-act="goto" data-n="${v.to}">${v.btn}</button>`:''}<br><button class="alt" data-act="postcard">📸 Postcard</button><button class="alt" data-act="map">🗺️ Map</button><button class="alt" data-act="shopc">💎 Shop</button><button class="alt" data-act="title">Menu</button></div>`)}
 function levelClear(){
   if(NET.on&&state==='play'){if(NET.role==='host')netSend({t:'clear',n:L.n});else netSend({t:'goal',n:L.n})}
   if(L.lv.pro){proClear();return}
   if(L.lv.gb){gbClear();return}
   if(L.n>10&&STASH){secretReturn();return}
-  if(L.n>10){state='clear';pauseBtn.style.display='none';campBtn.style.display='none';bankGems();persist();sfx('clear');const nx=Math.min(10,L.retN||(L.n===11?3:L.n===12?6:9));
-    showMenu(`<div class="txt"><div class="kick">Secret bonus level</div><h2>${L.lv.name} cleared!</h2><div class="sub">You can play it again any time from the Kingdom map (look for the ⭐).</div><button data-act="level" data-n="${nx}">Continue to ${nx}. ${LV[nx-1].name} ▶</button><br><button class="alt" data-act="map">🗺️ Map</button></div>`);return}
+  if(L.n>10){state='clear';pauseBtn.style.display='none';campBtn.style.display='none';bankGems();const nx=WEB.next[L.n]||3;webOpen(L.n);webOpen(nx);persist();sfx('clear');
+    showMenu(`<div class="txt"><div class="kick">${L.lv.part}</div><h2>${L.lv.name} cleared!</h2><div class="tip">💎 ${L.gems||0} gems collected · ${save.gems||0} total</div><div class="sub">${nx>10?'The side path winds on…':'The path rejoins the main road.'} You can play this again any time from the Kingdom map.</div><button data-act="goto" data-n="${nx}">Continue to ${nx<=10?nx+'. ':''}${lvName(nx)} ▶</button><br><button class="alt" data-act="map">🗺️ Map</button><button class="alt" data-act="title">Menu</button></div>`);return}
   if(L.n===0){state='clear';pauseBtn.style.display='none';campBtn.style.display='none';stick('train');persist();sfx('clear');
     showMenu(`<div class="txt"><h2>Training complete!</h2><div class="sub">You're ready for anything. Try another sister any time from Extras or the title screen.</div><button data-act="level" data-n="1">Start the journey</button><br><button class="alt" data-act="title">Menu</button></div>`);return}
   if(MODE!=='rush'){save.times=save.times||{};const t=L.t||0,had=save.times[L.n];L.rec=(had||MODE==='trial')&&(!had||t<had);L.hadT=had;if(!had)save.times[L.n]=t;if(L.rec&&MODE!=='rush')save.times[L.n]=t;
@@ -4011,6 +4171,12 @@ function drawWorld(){
     if(p.k==='flower'){emo('🌼',x+11,p.y+14+Math.sin(frame*.05+p.ph)*2,20);continue}
     if(p.k==='mem'){glow(x+11,p.y+11,40,'255,230,140',.5);emo('🐾',x+11,p.y+12+Math.sin(frame*.06)*4,22);continue}
     if(p.k==='item'){glow(x+14,p.y+16,60,'255,236,150',.55);emo(ITEMS[p.it].ic,x+14,p.y+18+Math.sin(frame*.06)*4,32);continue}
+    if(p.k==='exit'){if(p.wait&&P&&Math.abs(p.x-P.x)>110)p.wait=0;if(!exitOK())continue;const cx=x+16,by=p.y+46;ctx.save();glow(cx,p.y+20,64,'150,230,255',.35+Math.sin(frame*.07)*.1);
+      ctx.fillStyle='#8a8478';ctx.strokeStyle='#3a342c';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx-30,by);ctx.lineTo(cx-30,by-44);ctx.quadraticCurveTo(cx,by-92,cx+30,by-44);ctx.lineTo(cx+30,by);ctx.lineTo(cx+19,by);ctx.lineTo(cx+19,by-42);ctx.quadraticCurveTo(cx,by-72,cx-19,by-42);ctx.lineTo(cx-19,by);ctx.closePath();ctx.fill();ctx.stroke();
+      const g=ctx.createLinearGradient(0,by-70,0,by);g.addColorStop(0,'rgba(120,220,255,.85)');g.addColorStop(1,'rgba(60,90,200,.55)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(cx-19,by);ctx.lineTo(cx-19,by-42);ctx.quadraticCurveTo(cx,by-72,cx+19,by-42);ctx.lineTo(cx+19,by);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;for(let i=0;i<3;i++){const a=frame*.05+i*2.1;ctx.beginPath();ctx.arc(cx,by-30,6+i*4,a,a+1.6);ctx.stroke()}
+      const nm=lvName(p.to);ctx.font='800 13px Nunito, system-ui';ctx.textAlign='center';const tw=ctx.measureText(nm).width+34,ty=by-108+Math.sin(frame*.05)*2;ctx.fillStyle='#6a4628';ctx.fillRect(cx-2,ty+10,4,22);ctx.fillStyle='#f3e2b4';ctx.strokeStyle='#6a4628';ctx.lineWidth=2;rr(cx-tw/2,ty-12,tw,24,7);ctx.fill();ctx.stroke();ctx.fillStyle='#3a2a1a';ctx.fillText('🧭 '+nm,cx,ty+5);ctx.restore();
+      if(frame%9===0)parts.push({x:p.x+Math.random()*32,y:p.y+Math.random()*40,vx:0,vy:-.6,life:30,c:'#bfe9ff',s:2,g:0});continue}
     if(p.k==='door'){const d=Math.abs(p.x-(P?P.x:0)),a=Math.max(.15,Math.min(1,1.4-d/260));ctx.save();ctx.globalAlpha=a;glow(x+16,p.y+24,50,'255,220,140',.4);ctx.fillStyle='#6a4628';ctx.beginPath();ctx.moveTo(x,p.y+46);ctx.lineTo(x,p.y+14);ctx.quadraticCurveTo(x+16,p.y-4,x+32,p.y+14);ctx.lineTo(x+32,p.y+46);ctx.closePath();ctx.fill();ctx.strokeStyle='#e6b84a';ctx.lineWidth=2.5;ctx.stroke();
       ctx.strokeStyle='rgba(40,25,10,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+11,p.y+8);ctx.lineTo(x+11,p.y+46);ctx.moveTo(x+21,p.y+8);ctx.lineTo(x+21,p.y+46);ctx.stroke();ctx.fillStyle='#ffd94a';ctx.beginPath();ctx.arc(x+25,p.y+30,2.5,0,7);ctx.fill();ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('⭐',x+16,p.y-6+Math.sin(frame*.08)*2);ctx.restore();if(frame%10===0&&a>.5)parts.push({x:p.x+Math.random()*32,y:p.y+Math.random()*40,vx:0,vy:-.5,life:30,c:'#ffe08a',s:2,g:0});continue}
     if(p.k==='wonder'){const cx=x+11,cy=p.y+11+Math.sin(frame*.06)*4;glow(cx,cy,46,'255,240,160',.5+Math.sin(frame*.1)*.15);ctx.save();ctx.translate(cx,cy);ctx.rotate(frame*.02);
@@ -4208,7 +4374,7 @@ function musicTick(){if(!AC||!MG||!curTrack)return;const T=TRACKS[curTrack.split
     if(T.drums){if(i%4===0)mdrum(t,1);if(i%4===2)mdrum(t,0)}
     mNext+=sd;mStep++}}
 function musicWant(){if(storyQ&&!menu.classList.contains('hide')){const S=STORY[storyQ.id];if(S&&S.mus){let m=S.mus;for(const k in S.musAt||{})if(storyQ.i>=+k)m=S.musAt[k];return m}}if(state==='title'||state==='lab')return'title';if(state==='ending')return'win';if(!L)return'title';
-  if(L.bossOn&&L.boss&&!L.boss.dead)return'boss';if(L.n>10&&L.n<21)return'bonus';if(L.chases&&L.chases.some(c=>c.on&&!c.done))return'chase';return L.n>20?L.lv.mus:(L.n<=3?'forest':L.n<=6?'castle':'mountain')+':'+L.n}
+  if(L.bossOn&&L.boss&&!L.boss.dead)return'boss';if(L.n>10&&L.n<21)return L.lv.mus||'bonus';if(L.chases&&L.chases.some(c=>c.on&&!c.done))return'chase';return L.n>20?L.lv.mus:(L.n<=3?'forest':L.n<=6?'castle':'mountain')+':'+L.n}
 function musicUpdate(){if(!AC)return;if(!MG){MG=AC.createGain();MG.gain.value=0;MG.connect(MASTER||AC.destination);mTimer=setInterval(musicTick,60)}
   const want=OPT.music===false||muted?null:musicWant(),vol=want?(state==='paused'||state==='intro'||state==='clear'?.45:1)*.65*(OPT.musv!=null?OPT.musv:1):0;
   MG.gain.setTargetAtTime(vol,AC.currentTime,.25);
@@ -4276,7 +4442,7 @@ const APK_LATEST='2.4',APK_URL='https://raw.githubusercontent.com/Slickhoz-bit/P
   const el=document.createElement('a');el.href=APK_URL;el.id='apkUpd';el.textContent='⬆ App update available · tap to download';
   el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;background:#d5aa43;color:#2a1c08;font:800 14px Nunito,system-ui;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px #0008;display:none';
   document.body.appendChild(el);setInterval(()=>{el.style.display=state==='title'&&document.querySelector('#menu [data-act=update]')?'block':'none'},400)})();
-window.__LC={camY0:()=>camY0(),inviteURL:()=>inviteURL(),get TALK(){return TALK},get HINT(){return HINT},updHint:()=>updHint(),bkAll:()=>bkAll(),SHEET,hitWorld:(a,b,c,d)=>hitWorld(a,b,c,d),NET,netTick:()=>netTick(),story:(i,d)=>story(i,d),careMenu:()=>careMenu(),careAvail:()=>careAvail(),proStart:n=>proStart(n),get DOG(){return DOG},abLock:()=>abLock(),proDone:()=>proDone(),teamUp:()=>teamUp(),get TEAMCD(){return TEAMCD},set TEAMCD(v){TEAMCD=v},get PEEK(){return PEEK},get camX(){return camX},INP1,shopScreen,extrasMenu,upOf,heroStats:h=>heroStats(h),sfx:k=>sfx(k),get meter(){return METER},get music(){return [curTrack,!!MG,AC&&AC.state]},inp,tap,_render:()=>render(),setCam:v=>{camX=v},_stop2:()=>{state='paused'},PIMG,_dp:drawHero,H:HEROES,guideStrip,ANIMS,spSet,SPR,get save(){return save},_ctx:ctx,_stop:()=>{state="paused"},get L(){return L},get P(){return P},get P2(){return P2},get MODE(){return MODE},gen:n=>gen(n),get VIEW(){return [W,VH,TOPX]},step:n=>{for(let i=0;i<n;i++)update()},dbgW:()=>[wallAhead(),groundAhead(),OPT.auto,TAP1.jump,P.fhop],killMon:m=>killMon(m),get PROF(){return PROF},INP2,TAP2,mapScreen,stick,get state(){return state},startLevel,act,killMon,_ending:()=>startEnding(),get CUT(){return CUT},get MODE(){return MODE},_drawHero:(h,x,y,o)=>drawHero(h,x,y,o),_withCtx:(g,fn)=>{const old=ctx;ctx=g;try{return fn()}finally{ctx=old}},_spPick:(h,o)=>spPick(h,o),_state:v=>{state=v},get END(){return END},get et(){return et},get score(){return score}};
+window.__LC={camY0:()=>camY0(),levelClear:()=>levelClear(),mapScreen:()=>mapScreen(),WEB,inviteURL:()=>inviteURL(),get TALK(){return TALK},get HINT(){return HINT},updHint:()=>updHint(),bkAll:()=>bkAll(),SHEET,hitWorld:(a,b,c,d)=>hitWorld(a,b,c,d),NET,netTick:()=>netTick(),story:(i,d)=>story(i,d),careMenu:()=>careMenu(),careAvail:()=>careAvail(),proStart:n=>proStart(n),get DOG(){return DOG},abLock:()=>abLock(),proDone:()=>proDone(),teamUp:()=>teamUp(),get TEAMCD(){return TEAMCD},set TEAMCD(v){TEAMCD=v},get PEEK(){return PEEK},get camX(){return camX},INP1,shopScreen,extrasMenu,upOf,heroStats:h=>heroStats(h),sfx:k=>sfx(k),get meter(){return METER},get music(){return [curTrack,!!MG,AC&&AC.state]},inp,tap,_render:()=>render(),setCam:v=>{camX=v},_stop2:()=>{state='paused'},PIMG,_dp:drawHero,H:HEROES,guideStrip,ANIMS,spSet,SPR,get save(){return save},_ctx:ctx,_stop:()=>{state="paused"},get L(){return L},get P(){return P},get P2(){return P2},get MODE(){return MODE},gen:n=>gen(n),get VIEW(){return [W,VH,TOPX]},step:n=>{for(let i=0;i<n;i++)update()},dbgW:()=>[wallAhead(),groundAhead(),OPT.auto,TAP1.jump,P.fhop],killMon:m=>killMon(m),get PROF(){return PROF},INP2,TAP2,mapScreen,stick,get state(){return state},startLevel,act,killMon,_ending:()=>startEnding(),get CUT(){return CUT},get MODE(){return MODE},_drawHero:(h,x,y,o)=>drawHero(h,x,y,o),_withCtx:(g,fn)=>{const old=ctx;ctx=g;try{return fn()}finally{ctx=old}},_spPick:(h,o)=>spPick(h,o),_state:v=>{state=v},get END(){return END},get et(){return et},get score(){return score}};
 titleScreen();requestAnimationFrame(loop);
 })();
 </script>
