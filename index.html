@@ -397,6 +397,7 @@ function gen(n){
     spring:dx=>L.springs.push({x:s.x+dx-14,y:s.y,w:28,t:0}),
     cp:dx=>{const c={x:s.x+dx,y:s.y,on:false};L.cps.push(c);if(!L.cp)L.cp=c},
     lever:(dx,id,timed,dy,tog)=>L.levers.push({x:s.x+dx,y:s.y-(dy||0),id,timed:timed||0,on:false,t:0,ls:-1,tog:tog||null}),
+    bell:(dx,id,k,dy)=>L.levers.push({x:s.x+dx,y:s.y-(dy||0),id,timed:0,on:false,t:0,ls:-1,tog:null,bell:k}),
     gate:(dx,id,h,grp,pz)=>{const g={x:s.x+dx,y:s.y-(h||280),w:16,h:h||280,type:'gate2',id,grp:grp||null,pz:pz!=null?pz:null,open:0,timer:0};L.gates[id]=g;L.solids.push(g)},
     hang:(dx,w)=>{S(s).spike(dx,w);L.picks.push({k:'hang',x:s.x+dx+w/2-14,y:s.y-50,gy:s.y-26,ph:0})},
     room:(dx,w,inside,strong)=>{const x0=s.x+dx,top=s.y-132;// cracked wall on the left, stone room, step to climb over
@@ -427,7 +428,7 @@ function gen(n){
   });
   const B={
     at(){return X},
-    exit(dx,to,txt){L.picks.push({k:'exit',to,txt,x:X+dx-16,y:lastY-46,ph:0})},   // a side-path archway standing on the ground just laid (dx<0) 
+    exit(dx,to,txt){L.picks.push({k:'exit',end:1,to,txt,x:X+dx-16,y:lastY-46,ph:0})},   // a side-path archway standing on the ground just laid (dx<0) 
 
     note(dx,t,sub){L.notes.push({x:X+dx,t,s:sub,done:false})},
     talk(dx,lines){L.talks.push({x:X+dx,lines,done:false})},
@@ -443,7 +444,7 @@ function gen(n){
     // stairs: n short ground steps that raise (d<0) or lower (d>0) the level by d in total
     ramp(d,k,w){const raw=lastY-OY,o0=OY,ir=inRamp;inRamp=1;for(let i=1;i<=k;i++){OY=Math.round(o0+d*i/k);B.g(w||150,raw)}inRamp=ir},
     g(w,y,f,o){if(!inRamp){const pr=HPROF[n]&&HPROF[n][gi];gi++;if(pr){inRamp=1;B.ramp(pr[0],pr[1],pr[2]||160);inRamp=0}}y+=OY;if(OY)L.tall=1;L.bot=Math.max(L.bot||0,y);const s={x:X,w,y,slip:o&&(o.slip||o.slide),slide:o&&o.slide};L.segs.push(s);L.solids.push({x:X,y,w,h:900,type:'g',slip:s.slip,slide:s.slide});X+=w;lastY=y;if(f)f(S(s));return s},
-    gap(w,f){const gx=X;X+=w;if(f)f({croc:(dx,y,o)=>plat(gx+dx,y+OY,110,Object.assign({croc:1,per:420,up:300,off:0},o||{})),plat:(dx,y,w2,o)=>plat(gx+dx,y+OY,w2,o),mon:(t,dx,h)=>L.mons.push(mk('wyrm',0,0,h+OY,gx+dx)),pick:(k,dx,y)=>L.picks.push({k,x:gx+dx-11,y:y+OY-11,ph:0})})},
+    gap(w,f){const gx=X;X+=w;if(f)f({rock:(dx,y,w2,h)=>L.solids.push({x:gx+dx,y:y+OY-h,w:w2,h,type:'o'}),croc:(dx,y,o)=>plat(gx+dx,y+OY,110,Object.assign({croc:1,per:420,up:300,off:0},o||{})),plat:(dx,y,w2,o)=>plat(gx+dx,y+OY,w2,o),mon:(t,dx,h)=>L.mons.push(mk('wyrm',0,0,h+OY,gx+dx)),pick:(k,dx,y)=>L.picks.push({k,x:gx+dx-11,y:y+OY-11,ph:0})})},
     finish(w,y){const s=B.g(w||560,y!=null?y:lastY-OY);L.end=X;L.goal={x:L.end-150,y:s.y}},
     arena(){OY=0;const AY=360;let y=lastY;while(y!==AY){y+=sgn(AY-y)*Math.min(40,Math.abs(AY-y));B.g(170,y)}
       const pre=B.g(260,AY);S(pre).cp(40);S(pre).pick('heart',60,30);S(pre).pick('gem',120,30);
@@ -857,6 +858,7 @@ function updLevel(){
   // moving & crumbling platforms
   for(const p of L.plats){
     const ox=p.x,oy=p.y;
+    if(p.ride){const r=p.ride,on=(P&&P.ground===p&&!P.down)||(P2&&P2.ground===p);if(on)r.idle=0;else r.idle=(r.idle||0)+1;const pc=P&&!P.down&&P.y+P.h<=p.y+40?P.x+P.w/2:null,ahead=pc!=null&&pc>p.x+p.w-30&&pc<p.x+p.w+520&&r.t>0,over=pc!=null&&pc>=p.x-50&&pc<=p.x+p.w-30;r.t=Math.max(0,Math.min(1,(r.t||0)+(on||ahead&&r.idle>10?r.spd:r.idle>40&&!over&&!ahead?-r.spd*3:0)));const e=r.t*r.t*(3-2*r.t);p.x=p.x0+r.dx*e;p.y=p.y0+(r.dy||0)*e}
     if(p.move&&!p.fall){const t=frame*p.move.spd+p.move.ph;p.x=p.x0+Math.sin(t)*p.move.ax;p.y=p.y0+Math.sin(t)*p.move.ay}
     if(p.croc){const k=(frame+p.off)%p.per,gentle=OPT.auto;p.warn=!gentle&&k>=p.up-80&&k<p.up;p.hid=!gentle&&k>=p.up?1:0;p.mouth=!p.hid&&!p.warn&&(k%110)<40;
       if(p.warn&&frame%6===0)parts.push({x:p.x+20+Math.random()*(p.w-40),y:p.y+8,vx:0,vy:-.8,life:22,c:'rgba(220,245,255,.8)',s:2.5,g:0});
@@ -868,7 +870,7 @@ function updLevel(){
     }
     p.dx=p.x-ox;p.dy=p.y-oy;
   }
-  if(P&&P.ground&&P.ground.move&&!P.down){P.x+=P.ground.dx;P.y=P.ground.y-P.h}
+  if(P&&P.ground&&(P.ground.move||P.ground.ride)&&!P.down){P.x+=P.ground.dx;P.y=P.ground.y-P.h}
   if(P&&P.ground&&P.ground.crumble&&!P.ground.cr&&!P.ground.fall&&!(OPT.auto&&P.ground.log))P.ground.cr=P.ground.log?55:38;
   if(L.growT!=null){L.growT++;for(const p of L.plats)if(p.hid&&p.grow!=null&&L.growT>p.grow*14+4){p.hid=0;p.sprout=24;sfx('pick');burst(p.x+p.w/2,p.y+4,'#7fd06a',14,2.5)}}
   if(P&&P.floatT>0){P.floatT--;if(frame%3===0)parts.push({x:P.x+Math.random()*P.w,y:P.y+P.h-4,vx:(Math.random()-.5),vy:.4,life:34,c:'#fff3a0',s:2,g:0});if(P.floatT===90)popText(P.x+P.w/2,P.y-12,'The fireflies are getting tired...')}
@@ -918,8 +920,10 @@ function hitWorld(box,dmg,src,key){let hit=false;
       for(const gid of l.tog){const g=L.gates[gid];if(!g)continue;if(g.open){if(!(P&&ov(P,g))){g.open=0;if(!L.solids.includes(g))L.solids.push(g);sfx('slam')}}else{g.open=1;g.anim=g.anim||0;L.solids=L.solids.filter(q=>q!==g)}}
       const pzg=Object.values(L.gates).filter(g=>g.pz!=null);if(pzg.length&&pzg.every(g=>g.open)&&!L.pzDone){L.pzDone=1;banner={t:'Puzzle solved!',s:'All three gates are open.',life:120};sfx('clear')}
       continue}
-    l.ls=key;l.on=true;hit=true;sfx('check');tone(500,250,.12,'square',.05);
-    const all=L.levers.filter(q=>q.id===l.id);if(all.some(q=>!q.on)){popText(l.x,l.y-40,(all.filter(q=>q.on).length)+' of '+all.length+' levers');continue}
+    if(l.bell){l.sw=frame;const f=880/Math.pow(1.26,l.bell-1);tone(f,f*.995,.9,'triangle',.09);tone(f*2,f*2,.5,'sine',.04);
+      if(L.levers.some(q=>q.id===l.id&&q.bell<l.bell&&!q.on)){L.levers.forEach(q=>{if(q.id===l.id)q.on=false});l.ls=key;l.cd=frame+30;hit=true;popText(l.x,l.y-64,'Wrong bell! Start with the smallest');continue}}
+    l.ls=key;l.on=true;hit=true;if(!l.bell){sfx('check');tone(500,250,.12,'square',.05)}
+    const all=L.levers.filter(q=>q.id===l.id);if(all.some(q=>!q.on)){popText(l.x,l.y-(l.bell?64:40),(l.bell?'🔔 ':'')+(all.filter(q=>q.on).length)+' of '+all.length+(l.bell?' bells':' levers'));continue}
     const gs=Object.values(L.gates).filter(g=>g.id===l.id||g.grp===l.id);for(const g of gs){g.open=1;g.anim=g.anim||0;L.solids=L.solids.filter(s=>s!==g);g.timer=l.timed||0}if(gs.length){if(l.timed)L.race={t:l.timed,max:l.timed};banner={t:l.timed?(gs.length>1?'All the gates are open… race!':'The gate opens… hurry!'):'A gate opens!',s:'',life:90}}}}
   for(const w of L.solids){if(w.type!=='wall'||w.ls===key)continue;if(ov(box,w)){w.ls=key;if(w.strong&&(src!=='heavy'||abLock())){hit=true;sfx('clang');if(!w.told||frame-w.told>90){w.told=frame;popText(w.x+w.w/2,w.y-6,'Too strong! Only a heavy blow breaks it')}continue}w.hp-=src==='heavy'?3:1;hit=true;shake=Math.max(shake,3);sfx('hit');burst(w.x+w.w/2,w.y+w.h*.5,'#a89a88',8,3);
     if(w.hp<=0){L.solids=L.solids.filter(s=>s!==w);w.broken=true;sfx('slam');shake=8;for(let i=0;i<20;i++)parts.push({x:w.x+Math.random()*w.w,y:w.y+Math.random()*w.h,vx:(Math.random()-.5)*4,vy:-Math.random()*4,life:40,c:['#8a7c6c','#6a5e52','#b0a290'][i%3],s:4});banner={t:'Secret room!',s:'',life:90};score+=100}}}
@@ -987,10 +991,10 @@ function drawCroc(p,x){if(p.hid){if(frame%14===0)parts.push({x:p.x+Math.random()
   ctx.fillStyle='#e8f0c0';ctx.beginPath();ctx.arc(w-22,-7,4.5,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#1a1a10';ctx.beginPath();ctx.ellipse(w-21,-7,1.4,3,0,0,7);ctx.fill();
   ctx.fillStyle='rgba(70,140,200,.55)';ctx.fillRect(-20,6,w+30,10);ctx.strokeStyle='rgba(225,248,255,.8)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-20,6);ctx.lineTo(w+10,6);ctx.stroke();
   if(p.warn){ctx.fillStyle='#fff';ctx.font='900 16px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('💦',w/2,-16)}ctx.restore()}
-function drawShallow(){for(const w of L.water){if(!w.shallow)continue;const x0=w.x0-camX,x1=w.x1-camX;if(x1<0||x0>W)continue;ctx.fillStyle='rgba(90,160,210,.55)';ctx.fillRect(x0,w.y,x1-x0,H-w.y);ctx.strokeStyle='rgba(225,248,255,.8)';ctx.lineWidth=2;ctx.beginPath();for(let xx=x0;xx<=x1;xx+=8)ctx.lineTo(xx,w.y+Math.sin(xx*.08+frame*.08)*1.6);ctx.stroke()}}
+function drawShallow(){for(const w of L.water){if(!w.shallow)continue;const x0=w.x0-camX,x1=w.x1-camX;if(x1<0||x0>W)continue;ctx.fillStyle='rgba(90,160,210,.55)';ctx.fillRect(x0,w.y,x1-x0,Math.max(80,H+camY-w.y+20));ctx.strokeStyle='rgba(225,248,255,.8)';ctx.lineWidth=2;ctx.beginPath();for(let xx=x0;xx<=x1;xx+=8)ctx.lineTo(xx,w.y+Math.sin(xx*.08+frame*.08)*1.6);ctx.stroke()}}
 function drawLevelBack(){const th=L.th;
   // rivers
-  for(const w of L.water){if(w.shallow)continue;const x0=w.x0-camX,x1=w.x1-camX;if(x1<0||x0>W)continue;const g=ctx.createLinearGradient(0,w.y,0,H);g.addColorStop(0,'rgba(70,140,190,.85)');g.addColorStop(1,'rgba(20,50,80,.95)');ctx.fillStyle=g;ctx.fillRect(x0,w.y,x1-x0,H-w.y);
+  for(const w of L.water){if(w.shallow)continue;const x0=w.x0-camX,x1=w.x1-camX;if(x1<0||x0>W)continue;const wh=Math.max(120,H+camY-w.y+20),g=ctx.createLinearGradient(0,w.y,0,w.y+wh);g.addColorStop(0,'rgba(70,140,190,.85)');g.addColorStop(1,'rgba(20,50,80,.95)');ctx.fillStyle=g;ctx.fillRect(x0,w.y,x1-x0,wh);
     ctx.strokeStyle='rgba(220,245,255,.7)';ctx.lineWidth=2;ctx.beginPath();for(let xx=x0;xx<=x1;xx+=8)ctx.lineTo(xx,w.y+Math.sin((xx+camX)*.05+frame*.08)*2.5);ctx.stroke();ctx.lineWidth=1.3;ctx.strokeStyle=INK}
   // secret rooms: interior first
   for(const rm of L.rooms){const x=rm.x-camX;if(x>W+20||x+rm.w<-20)continue;ctx.fillStyle='rgba(10,8,16,.75)';ctx.fillRect(x,rm.y+22,rm.w-22,110);
@@ -1040,6 +1044,10 @@ function drawLevelFront(){const th=L.th;ctx.lineWidth=1.3;ctx.strokeStyle=INK;
     if(g.timer>0){ctx.fillStyle='#ffe38a';ctx.font='900 12px Nunito';ctx.textAlign='center';ctx.fillText(Math.ceil(g.timer/60),x+g.w/2,g.y-22);ctx.textAlign='left'}}
   // levers
   for(const l of L.levers){const x=l.x-camX;if(x>W+30||x<-30)continue;const crystal=L.th.layer==='cave';
+    if(l.bell){const r=7+4*l.bell,top=l.y-22-r*1.6,sw=l.sw?Math.sin((frame-l.sw)*.35)*Math.max(0,1-(frame-l.sw)/70)*.45:0;if(l.on)glow(x,top+r,r*2.4,'255,226,138',.35);
+      ctx.strokeStyle='#5a3a22';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-r-7,l.y);ctx.lineTo(x-r-7,top-6);ctx.lineTo(x+r+7,top-6);ctx.lineTo(x+r+7,l.y);ctx.stroke();
+      ctx.save();ctx.translate(x,top-4);ctx.rotate(sw);ctx.fillStyle=l.on?'#ffe08a':'#c8913a';ctx.strokeStyle=INK;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-r,r*1.7);ctx.quadraticCurveTo(-r*.9,r*.2,-r*.35,2);ctx.lineTo(r*.35,2);ctx.quadraticCurveTo(r*.9,r*.2,r,r*1.7);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#6a4a22';ctx.beginPath();ctx.arc(0,r*1.7+2,3,0,7);ctx.fill();ctx.restore();ctx.lineWidth=1.3;
+      if(!l.on&&P&&Math.abs(P.x-l.x)<170){ctx.fillStyle='rgba(255,255,255,.8)';ctx.font='800 10px Nunito';ctx.textAlign='center';ctx.fillText('ring the bell',x,top-12);ctx.textAlign='left'}continue}
     if(!l.on){glow(x,l.y-18,26,'255,226,138',.18+.1*Math.sin(frame*.1))}
     ctx.fillStyle='#3a3036';rr(x-8,l.y-8,16,8,2);ctx.fill();ctx.stroke();
     ctx.save();ctx.translate(x,l.y-6);ctx.rotate(l.on?.7:-.7);ctx.strokeStyle='#5a3a22';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-20);ctx.stroke();
@@ -1061,6 +1069,8 @@ function drawLevelFront(){const th=L.th;ctx.lineWidth=1.3;ctx.strokeStyle=INK;
     else{ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=1;for(let yy=rm.y+34;yy<rm.y+132;yy+=12){ctx.beginPath();ctx.moveTo(x+22,yy);ctx.lineTo(x+rm.w-22,yy);ctx.stroke()}}}
 }
 // crumbling/moving platform look
+function drawEaglePlat(p,x){const cx=x+p.w/2,mv=p.ride&&p.ride.t>0&&p.ride.t<1;ctx.save();ctx.translate(cx+30,p.y+20);ctx.scale(2,2);drawEagle(0,0,1,frame*(mv?.45:.14));ctx.restore();ctx.strokeStyle=INK;ctx.lineWidth=1.3;
+  if(p.ride&&!p.ride.t&&P&&Math.abs(P.x-p.x)<260){ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='800 11px Nunito';ctx.textAlign='center';ctx.fillText('hop on!',cx,p.y-40);ctx.textAlign='left'}}
 function drawPlatExtra(p,x){if(p.slip){ctx.fillStyle='rgba(205,240,255,.8)';ctx.fillRect(x+2,p.y,p.w-4,4)}if(p.crumble){const sh=p.cr>0?(Math.random()-.5)*2:0;ctx.strokeStyle='rgba(20,12,8,.7)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+p.w*.3+sh,p.y);ctx.lineTo(x+p.w*.35+sh,p.y+12);ctx.moveTo(x+p.w*.7+sh,p.y);ctx.lineTo(x+p.w*.62+sh,p.y+12);ctx.stroke();ctx.strokeStyle=INK;ctx.lineWidth=1.3}
   if(p.move){ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(x+p.w/2-(p.x-p.x0)-p.move.ax,p.y+6-(p.y-p.y0)-p.move.ay);ctx.lineTo(x+p.w/2-(p.x-p.x0)+p.move.ax,p.y+6-(p.y-p.y0)+p.move.ay);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle=INK;ctx.lineWidth=1.3}}
 
@@ -1187,7 +1197,7 @@ const SHEET={},PORT={};HORDER.forEach(h=>SHEET[h]={});
 // images: try the small WebP copy first, fall back to the PNG
 const FXI={};
 function fxImg(k,x,y,o){if(!FXI[k]||OPT.lite&&k!=='pillar')return;FX.push(Object.assign({k:'img',im:k,x,y,t:0,life:20,sc:1,dir:1,rise:0},o||{}))}
-const BUILD='43';
+const BUILD='44';
 const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
 function imgSrc(img,png){let alt=false;const w=png.replace(/\.png$/,'.webp');const prev=img.onerror;img.onerror=e=>{if(!alt&&/\.webp(\?|$)/.test(img.src)){alt=true;img.src=png+'?v='+BUILD}else if(prev)prev(e)};img.src=(WEBP&&w!==png?w:png)+'?v='+BUILD}
 ['slash','star','dust','pillar'].forEach(k=>{const i=new Image();i.onload=()=>FXI[k]=i;imgSrc(i,'fx/'+k+'.png')});
@@ -1831,9 +1841,9 @@ const BONUSLV=[{name:'Fairy Glade',part:'Secret bonus level',bg:'grove',pool:[],
  {name:'The Royal Treasury',part:'Secret bonus level',bg:'throne',pool:[],tip:'The old queen’s treasure room. Bounce high for the top shelves!',wonder:'fanfare',bonus:1},
  {name:'Crystal Cavern',part:'Secret bonus level',bg:'cave',pool:[],tip:'A cave of glittering crystals. Slide and leap for gems!',wonder:'crystal',bonus:1},
  {name:'Riverbend',part:'Side path · The Enchanted Forest',bg:'forest',pool:[],tip:'Ride the rafts down the river. It bends round to the <b>Fairy Glade</b>.',wonder:'float',d:.1,mus:'forest:1'},
- {name:'The Rootways',part:'Side path · The Enchanted Forest',bg:'cave',pool:[],tip:'Tunnels under the grove. Climb back out to the Mushroom Hollow… or look for an <b>old drain</b> at the very bottom.',wonder:'moon',d:.25,mus:'forest:3'},
+ {name:'The Rootways',part:'Side path · The Enchanted Forest',bg:'cave',pool:[],tip:'Tunnels under the grove, and <b>Old Tusker</b> the giant boar lives down here. Climb back out to the Mushroom Hollow… or look for an <b>old drain</b> at the very bottom.',wonder:'moon',d:.25,mus:'forest:3',champ:['boar','Old Tusker',10,.3,['guardian','A boar the size of a cart! It guards these tunnels.']]},
  {name:'Sewer Tunnels',part:'Side path · The Lost Castle',bg:'dungeon',pool:[],tip:'Grates snap shut on a rhythm and levers open the sluice gates. The tunnels come up inside the <b>Royal Treasury</b>.',wonder:'fanfare',d:.4,mus:'castle:4'},
- {name:'Castle Rooftops',part:'Side path · The Lost Castle',bg:'castle',pool:[],tip:'Over the roofs to the Bell Tower. Watch the wind between the towers, and look for the <b>sky-lift</b> on the tallest one.',wonder:'fanfare',d:.5,mus:'castle:5'},
+ {name:'Castle Rooftops',part:'Side path · The Lost Castle',bg:'castle',pool:[],tip:'Over the roofs to the Bell Tower. Watch the wind between the towers, and look for the <b>sky-lift</b> on the tallest one. The <b>Rooftop Captain</b> stands in the way!',wonder:'fanfare',d:.5,mus:'castle:5',champ:['knight','Rooftop Captain',12,.42,['spark','Uh oh. The captain of the roof guard!']]},
  {name:'Echo Depths',part:'Side path · The Perilous Mountain',bg:'cave',pool:[],tip:'Deep under the mountain. Slide, bounce and climb back out… or find the <b>ice chimney</b> at the bottom.',wonder:'crystal',d:.7,mus:'mountain:8'},
  {name:'The Frozen Lake',part:'Side path · The Perilous Mountain',bg:'snow',pool:[],tip:'The ice is slippery and thin in places. Keep moving on the cracked ice, and watch for icicles!',wonder:'melt',d:.8,mus:'mountain:9'},
  {name:'Eagle’s Roost',part:'Side path · The Perilous Mountain',bg:'cliffs',pool:[],tip:'A windy climb to the eagles’ crag. Ask them nicely and they will carry you up into the <b>Cloud Sea</b>.',wonder:'star',d:.9,mus:'mountain:10'}];
@@ -1868,7 +1878,8 @@ const BONUSB=[
   B.pond(560,370,s=>{s.plat(180,32,110,{croc:1,per:420,up:300,off:0});s.pick('gem',235,80)});
   B.g(300,370,s=>s.pick('gem',150,34));
   B.ramp(150,3,150);
-  B.water(820,398,G=>{G.plat(130,364,110,{move:{ax:90,spd:.016},raft:1});G.croc(355,372,{off:60});G.plat(600,364,110,{move:{ax:90,spd:.016,ph:Math.PI},raft:1});G.pick('gem',410,300)});
+  B.g(420,370,s=>{s.cp(60);s.prop(250,'sign')});B.note(-300,'The long ride','Hop on the raft and stay on it. Jump over the rocks!');
+  B.water(1700,398,G=>{G.plat(8,370,244,{ride:{dx:1432,spd:.0014},raft:1});G.rock(520,398,34,66);G.rock(900,398,34,66);G.rock(1270,398,34,66);for(const rx of[520,900,1270])for(let i=-1;i<2;i++)G.pick('gem',rx+17+i*46,270-(i?0:26))});
   B.g(560,370,s=>{s.cp(60);s.mon('wolf',380,{r:100});for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});
   C.mov(B,370);
   B.g(520,370,s=>{s.spring(110);s.plat(190,185,110);s.chest(245,185);s.mon('goblin',400,{r:70})});
@@ -1880,7 +1891,7 @@ const BONUSB=[
   B.ramp(180,3,160);
   B.g(520,370,s=>{s.mon('bats',260,{n:2,h:150});for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});
   C.crum(B,370);
-  B.g(460,370,s=>{s.mon('goblin',260,{r:90});s.pick('gem',120,34)});
+  B.g(640,370,s=>{s.mon('goblin',300,{r:90});s.pick('gem',120,34);s.pick('gem',520,34)});
   B.ramp(180,3,160);
   B.g(560,370,s=>{s.cp(60);s.mon('wolf',360,{r:110});s.pick('heart',160,30)});
   C.lift(B,370);
@@ -1956,7 +1967,8 @@ const BONUSB=[
  B=>{B.g(520,370,s=>{s.cp(60);s.prop(300,'sign');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(-440,[['guardian','The lake is frozen solid... mostly.'],['spark','Skating! Watch me glide!']]);
   B.g(520,370,s=>{for(let i=0;i<4;i++)s.pick('gem',100+i*80,34);s.rock(460,40,60)},{slip:1});
   B.g(420,370,s=>{s.mon('goblin',260,{r:80})},{slip:1});
-  B.water(300,398,G=>{G.plat(30,350,80,{crumble:1});G.plat(125,340,80,{crumble:1});G.plat(220,350,70,{crumble:1})});
+  B.g(360,370,s=>{s.cp(60)});B.note(-200,'Thin ice','The ice cracks behind you. Run and don’t stop!');
+  B.water(900,398,G=>{for(let i=0;i<11;i++){G.plat(10+i*80,352,80,{crumble:1,slip:1});if(i%2)G.pick('gem',50+i*80,300)}});
   B.g(560,370,s=>{s.cp(60);s.ice(280);for(let i=0;i<3;i++)s.pick('gem',380+i*50,34)});
   B.ramp(-120,3,150);
   B.g(600,370,s=>{s.ice(160);s.ice(300);s.ice(440);s.pick('gem',300,34)});
@@ -1991,9 +2003,9 @@ const BONUSB=[
 // ---------- second legs of the side paths (ids 51+) ----------
 const XLV=[
  {name:'Mushroom Hollow',part:'Side path · The Enchanted Forest',bg:'deepforest',pool:[],tip:'The giant mushrooms are as bouncy as springs. Bounce up the ledges, then take the steps down to the castle road.',wonder:'moon',d:.28,mus:'forest:2'},
- {name:'The Bell Tower',part:'Side path · The Lost Castle',bg:'castle',pool:[],tip:'A long climb past snapping grates and sluice levers. The Throne Hall is right across from the top.',wonder:'fanfare',d:.55,mus:'castle:6'},
+ {name:'The Bell Tower',part:'Side path · The Lost Castle',bg:'castle',pool:[],tip:'A long climb past snapping grates. Ring the bells from the <b>smallest to the biggest</b> to open the gates.',wonder:'fanfare',d:.55,mus:'castle:6'},
  {name:'Aurora Ridge',part:'Side path · The Perilous Mountain',bg:'snow',pool:[],tip:'Wind, icicles and one long ice slide. Follow the lights in the sky to the Frozen Ascent.',wonder:'melt',d:.85,mus:'mountain:9'},
- {name:'The Cloud Sea',part:'Side path · The Perilous Mountain',bg:'summit',pool:[],tip:'Crags poke up through the clouds. Ride the drifting ledges between them, all the way to the <b>summit</b>.',wonder:'star',d:.95,mus:'mountain:10'}];
+ {name:'The Cloud Sea',part:'Side path · The Perilous Mountain',bg:'summit',pool:[],tip:'Crags poke up through the clouds. Fly on the eagle, then ride the drifting ledges, all the way to the <b>summit</b>.',wonder:'star',d:.95,mus:'mountain:10'}];
 const XB=[
  // 51 · Mushroom Hollow — bounce up two ledges, cross, then steps down and one last bounce
  B=>{B.g(520,370,s=>{s.cp(60);s.prop(280,'stump');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(-440,[['spark','Mushrooms as big as houses! And they’re BOUNCY!'],['scholar','Bounce on the spotted ones to reach the ledges.']]);
@@ -2019,7 +2031,7 @@ const XB=[
   C.lift(B,370);
   B.ramp(-132,3,150);
   B.g(560,370,s=>{s.cp(60);s.mon('knight',340,{r:90});s.pick('heart',160,30)});
-  B.g(620,370,s=>{s.plat(170,95,100);s.plat(300,185,100);s.lever(350,'b1',0,185);s.gate(520,'b1');s.pick('gem',220,125)});
+  B.g(760,370,s=>{s.bell(150,'b1',2);s.bell(310,'b1',1);s.bell(470,'b1',3);s.gate(640,'b1');s.pick('gem',700,34)});B.note(-700,'The bell puzzle','Ring the bells from the smallest to the biggest to open the gate.');
   B.ramp(-132,3,150);
   B.g(580,370,s=>{s.spike(60,300);s.plat(75,95,90,{move:{ax:55,spd:.025}});s.plat(250,95,90,{move:{ax:45,spd:.025,ph:2}});s.pick('gem',210,150)});
   B.ramp(-132,3,150);
@@ -2029,6 +2041,7 @@ const XB=[
   B.g(700,370,s=>{s.trap(120,70,120,0);s.trap(260,70,120,40);s.trap(400,70,120,80);s.trap(540,70,120,0);s.pick('gem',190,60);s.pick('gem',470,60)});
   B.g(520,370,s=>{s.spring(110);s.plat(190,185,110);s.chest(245,185);s.mon('knight',400,{r:70})});
   B.ramp(-132,3,150);
+  B.g(860,370,s=>{s.plat(120,95,90);s.bell(165,'b2',3,95);s.bell(300,'b2',1);s.plat(410,95,90);s.bell(455,'b2',4,95);s.bell(590,'b2',2);s.gate(720,'b2');s.pick('gem',790,34)});
   B.g(480,370,s=>{s.prop(160,'flag');s.prop(330,'chain');for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});B.talk(0,[['princess','The great bell! Grab the rope, sisters. We swing across to the Throne Hall!']]);
   B.finish(520,370)},
  // 53 · Aurora Ridge — wind, icicles, the long slide
@@ -2056,20 +2069,21 @@ const XB=[
   B.g(560,370,s=>{s.wind(60,420,-.7);for(let i=0;i<4;i++)s.pick('gem',140+i*80,34)});
   C.mov(B,370);
   B.g(520,370,s=>{s.cp(60);s.mon('wyrm',340,{h:150});s.pick('heart',160,30)});
-  B.gap(800,G=>{G.plat(110,345,110,{move:{ax:35,spd:.016}});G.plat(320,345,110);G.plat(540,345,120,{move:{ax:35,spd:.016,ph:Math.PI}});G.pick('gem',375,290);G.pick('gem',165,290);G.pick('gem',600,290)});
+  B.note(-300,'Eagle flight','Hop on the eagle’s back and hold on. She will wait for you.');B.gap(1260,G=>{G.plat(30,350,120,{ride:{dx:1090,dy:-170,spd:.003},eagle:1});for(let i=0;i<9;i++)G.pick('gem',200+i*110,300-i*19)});
+  B.g(320,200,s=>{s.cp(60)});
   B.ramp(-132,3,150);
-  B.g(560,370,s=>{s.mon('bats',300,{n:3,h:150});for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});
-  C.mov2(B,370);
-  B.g(560,370,s=>{s.cp(60);s.wind(0,560,1,300);s.pick('gem',200,34)});
-  C.crumMov(B,370);
+  B.g(560,200,s=>{s.mon('bats',300,{n:3,h:150});for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});
+  C.mov2(B,200);
+  B.g(560,200,s=>{s.cp(60);s.wind(0,560,1,300);s.pick('gem',200,34)});
+  C.crumMov(B,200);
   B.ramp(-132,3,150);
-  B.g(520,370,s=>{s.spring(110);s.plat(190,185,110);s.chest(245,185);s.mon('wyrm',420,{h:170})});
-  B.gap(800,G=>{G.plat(110,345,110,{move:{ax:35,spd:.016}});G.plat(320,345,110);G.plat(540,345,120,{move:{ax:35,spd:.016,ph:Math.PI}});G.pick('gem',375,290);G.pick('gem',165,290);G.pick('gem',600,290)});
-  B.g(560,370,s=>{s.cp(60);s.mon('troll',380,{r:60});for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});
-  C.lift(B,370);
+  B.g(520,200,s=>{s.spring(110);s.plat(190,185,110);s.chest(245,185);s.mon('wyrm',420,{h:170})});
+  B.gap(800,G=>{G.plat(110,175,110,{move:{ax:35,spd:.016}});G.plat(320,175,110);G.plat(540,175,120,{move:{ax:35,spd:.016,ph:Math.PI}});G.pick('gem',375,120);G.pick('gem',165,120);G.pick('gem',600,120)});
+  B.g(560,200,s=>{s.cp(60);s.mon('troll',380,{r:60});for(let i=0;i<4;i++)s.pick('gem',150+i*75,34)});
+  C.lift(B,200);
   B.ramp(-88,2,150);
-  B.g(480,370,s=>{s.prop(160,'bigprint');s.prop(330,'bigprint')});B.talk(0,[['princess','Dragon tracks in the snow. The summit is right there.'],['guardian','Together, then.']]);
-  B.finish(520,370)}];
+  B.g(480,200,s=>{s.prop(160,'bigprint');s.prop(330,'bigprint')});B.talk(0,[['princess','Dragon tracks in the snow. The summit is right there.'],['guardian','Together, then.']]);
+  B.finish(520,200)}];
 // ---------- the world web: side paths that leave the main road and rejoin it further on ----------
 const WEB={next:{11:3,12:5,13:18,14:11,15:51,16:12,17:52,18:8,19:53,20:54,51:4,52:6,53:9,54:10},
  vote:{4:{to:16,line:'<b>Spark:</b> “The front gate is that way… but I found a grate. We could sneak in through the sewers!”',btn:'🕳️ Sewer Tunnels'},
@@ -2079,12 +2093,12 @@ const WEB={next:{11:3,12:5,13:18,14:11,15:51,16:12,17:52,18:8,19:53,20:54,51:4,5
  edge:[[1,14],[14,11],[11,3],[2,11],[3,15],[15,51],[51,4],[15,16],[4,16],[16,12],[12,5],[12,6],[5,17],[17,52],[52,6],[17,19],[7,13],[13,18],[18,8],[18,9],[8,19],[19,53],[53,9],[9,20],[20,54],[54,10]]};
 function isSide(n){return n>10&&n<21||n>50&&n<70}
 function lvName(n){return n>50&&n<70?XLV[n-51].name:n>10&&n<21?BONUSLV[n-11].name:n>=1&&n<=10?LV[n-1].name:''}
-function exitOK(){return MODE==='normal'&&!STASH&&!NET.on&&!P2&&!(L&&L.replay)}
+function exitOK(){return MODE==='normal'&&!STASH&&!NET.on&&!(L&&L.replay)}
 function webOpen(n){if(isSide(n)){save.bonus=save.bonus||{};save.bonus[n]=1}else if(n>=1&&n<=10)save.unlocked=Math.max(save.unlocked,n)}
 let EXITP=null;
 function exitAsk(p){EXITP=p;p.wait=1;state='paused';campBtn.style.display='none';for(const k in inp)inp[k]=false;sfx('check');const m={name:lvName(p.to)};
   showMenu(`<div class="txt"><div class="kick">A fork in the road</div><h2>${WEB.ic[p.to]||'🧭'} ${m.name}</h2><div class="sub">${p.txt||'A side path! It winds another way toward the summit.'}</div><div class="small" style="margin:0 0 8px">Every path reaches the mountain in the end. You can come back and try the other way from the Kingdom map.</div><button data-act="exitgo">Take the side path ▶</button><br><button class="alt" data-act="exitstay">Stay on the road</button></div>`)}
-function exitGo(){const p=EXITP;EXITP=null;if(!p)return;bankGems();stick('secret');sfx('clear');webGo(p.to)}
+function exitGo(){const p=EXITP;EXITP=null;if(!p)return;stick('secret');if(p.end&&L.n>=1&&L.n<=10){L.exitTo=p.to;webOpen(p.to);hideMenu();levelClear();return}if(isSide(L.n))webOpen(L.n);bankGems();sfx('clear');webGo(p.to)}
 function exitStay(){EXITP=null;hideMenu();state='play'}
 function webGo(n){webOpen(n);persist();if(n>=7&&n<=10&&MODE==='normal'&&proDone()&&!save.sunnyGone){sunnyPass(n);return}const go=()=>startLevel(n);if(STORYAT[n]&&!(save.story||{})[STORYAT[n]])story(STORYAT[n],go);else go()}
 // secret door: visit the bonus level, then come back out of the same door into the main level
@@ -2394,7 +2408,7 @@ function cleanSeg(L,s,used){if(s.slide||s.slip||used.includes(s))return false;co
   if(L.chases.some(c=>x0<c.end&&x1>c.trig))return false;
   if(L.traps.some(q=>q.x>x0-20&&q.x<x1)||L.iceTraps.some(q=>q.x>x0-20&&q.x<x1))return false;
   if(L.arena&&x1>L.arena.x-300)return false;if(L.goal&&x1>L.goal.x-250)return false;if(x0<500)return false;return true}
-function placeExtras(L,mk){const n=L.n;{const dogLv=L.lv.dog||(n>=1&&n<=6&&!save.sunnyGone),pipLv=n===28||n===29||(n===1&&!save.reunited);let gi=0;for(const p of L.picks){if(p.k!=='gem')continue;gi++;if(pipLv&&gi%3===0)p.k='seed';else if(dogLv&&gi%7===3)p.k='treat'}}const CHAMPS={2:['wolf','Alpha Wolf',11],5:['knight','Jailer Knight',12],8:['troll','Frost Troll',15]},RIDES={3:'deer',5:'cart',9:'eagle'};L.mounts=[];L.champ=null;L.revealT=0;if(n<1||n>10)return;const used=[];
+function placeExtras(L,mk){const n=L.n;{const dogLv=L.lv.dog||(n>=1&&n<=6&&!save.sunnyGone),pipLv=n===28||n===29||(n===1&&!save.reunited);let gi=0;for(const p of L.picks){if(p.k!=='gem')continue;gi++;if(pipLv&&gi%3===0)p.k='seed';else if(dogLv&&gi%7===3)p.k='treat'}}const CHAMPS={2:['wolf','Alpha Wolf',11],5:['knight','Jailer Knight',12],8:['troll','Frost Troll',15]},RIDES={3:'deer',5:'cart',9:'eagle'};L.mounts=[];L.champ=null;L.revealT=0;if(L.lv.champ&&!OPT.auto)sideChamp(L,mk);if(n<1||n>10)return;const used=[];
   if(heroicOn(n)){const add=[];for(const m of L.mons){if(m.boss)continue;m.hp=m.max=Math.ceil(m.max*1.5);m.sp*=1.15;
       if(['goblin','wolf','knight','boar'].includes(m.t)&&m.hi-m.lo>=160){const c=mk(m.t,m.lo,m.hi,m.gy);if(L.cps.some(q=>Math.abs(q.x-(c.x+c.w/2))<260))continue;c.hp=c.max=Math.ceil(c.max*1.5);c.sp*=1.15;add.push(c)}}
     L.mons.push(...add)}
@@ -2415,6 +2429,10 @@ function placeExtras(L,mk){const n=L.n;{const dogLv=L.lv.dog||(n>=1&&n<=6&&!save
     else if(rk==='eagle'){let best=null;for(let i=0;i+1<L.segs.length;i++){const a=L.segs[i],b=L.segs[i+1],gw=b.x-(a.x+a.w);if(gw<120||a.w<220||a.x<400)continue;if(L.arena&&b.x>L.arena.x-200)continue;if(L.cps.some(c=>c.x>a.x+a.w-160&&c.x<a.x+a.w))continue;if(!best||gw>best.gw)best={a,b,gw}}
       if(best){M={k:'eagle',x:best.a.x+best.a.w-110,y:best.a.y,gx1:best.b.x}}}
     if(M){M.hx=M.x;M.hy=M.y;M.used=false;M.done=false;M.cool=0;L.mounts.push(M)}}}
+function sideChamp(L,mk){const[t,name,hp,f,say]=L.lv.champ,c=L.segs.filter(s=>s.w>=560&&cleanSeg(L,s,[])&&!L.cps.some(q=>q.x>s.x&&q.x<s.x+s.w)&&!L.picks.some(q=>q.k==='exit'&&q.x>s.x&&q.x<s.x+s.w));c.sort((a,b)=>Math.abs(a.x+a.w/2-f*L.end)-Math.abs(b.x+b.w/2-f*L.end));const s=c[0];if(!s)return;const big=1.6;
+  L.mons=L.mons.filter(m=>m.boss||!(m.x+m.w>s.x-30&&m.x<s.x+s.w+30));const m=mk(t,s.x+50,s.x+s.w-50,s.y,s.x+s.w*.62);m.w=Math.round(m.w*big);m.h=Math.round(m.h*big);m.y=s.y-m.h;m.big=big;m.champ=name;
+  m.hp=m.max=Math.max(4,Math.round(hp*OPT.tough));m.sp*=1.1;m.x=Math.min(m.x,m.hi-m.w);L.mons.push(m);L.champ={m,s,x0:s.x+16,x1:s.x+s.w-30,on:false,hx:m.x};
+  L.talks.push({x:s.x-260,lines:[['*','Something big is waiting up ahead…'],say],done:false})}
 function champReset(){const C=L.champ;if(!C)return;C.on=false;L.solids=L.solids.filter(q=>q!==C.wl&&q!==C.wr);const m=C.m;if(!m.dead){m.hp=m.max;m.x=C.hx;m.y=C.s.y-m.h;m.vx=0;m.vy=0;m.st='adv';m.stun=0;m.hit=0}}
 function champBar(){const C=L&&L.champ;if(!C||!C.on||C.m.dead)return;const m=C.m;ctx.fillStyle='rgba(15,12,22,.6)';rr(W/2-160,H-36,320,24,8);ctx.fill();ctx.fillStyle='#ffb347';ctx.fillRect(W/2-154,H-28,308*Math.max(0,m.hp)/m.max,8);
   ctx.font='900 12px Nunito, system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText('🏅 '+m.champ,W/2,H-42);ctx.fillStyle='#fff';ctx.fillText('🏅 '+m.champ,W/2,H-42)}
@@ -2562,7 +2580,7 @@ function proAfter(){const nx=L.n+1;if(PROB[nx-21]){proStart(nx);return}if(proDon
 ITEMS.pip={t:'Pip the hamster!',s:'Stand still near a high lever, and Pip will scurry up and pull it.',ic:'🐹',lines:[['*','A tiny hamster is stuffing his cheeks in a grain sack.'],['guardian','Hello, little one. Are you lost too?'],['*','He climbs up onto her shoulder and squeaks. The Guardian names him Pip.']]};
 function pipOn(){return !!(L&&L.lv&&(L.lv.pip||L.pipGot)&&P&&P.hero==='guardian'&&!P.p2)}
 function updPip(){if(!pipOn())return;const Q=L.pipQ||(L.pipQ={st:'ride',t:0,x:0,y:0});const hx=P.x+P.w/2-P.face*7,hy=P.y+6;
-  if(Q.st==='ride'){Q.x=hx;Q.y=hy;if((P.still||0)>20){const lv=L.levers.find(l=>!l.on&&Math.abs(l.x-(P.x+P.w/2))<260&&l.y<P.y+P.h-60);if(lv){Q.st='run';Q.t=0;Q.lev=lv;Q.x0=hx;Q.y0=hy;popText(P.x+P.w/2,P.y-14,'Go, Pip!');sfx('pick')}}}
+  if(Q.st==='ride'){Q.x=hx;Q.y=hy;if((P.still||0)>20){const lv=L.levers.find(l=>!l.on&&!l.bell&&Math.abs(l.x-(P.x+P.w/2))<260&&l.y<P.y+P.h-60);if(lv){Q.st='run';Q.t=0;Q.lev=lv;Q.x0=hx;Q.y0=hy;popText(P.x+P.w/2,P.y-14,'Go, Pip!');sfx('pick')}}}
   else if(Q.st==='run'){Q.t++;const k=Math.min(1,Q.t/50);Q.x=Q.x0+(Q.lev.x-Q.x0)*k;Q.y=Q.y0+(Q.lev.y-26-Q.y0)*k-Math.sin(k*Math.PI)*40;if(k>=1){hitWorld({x:Q.lev.x-10,y:Q.lev.y-30,w:20,h:30},1,'swing','pip'+frame);burst(Q.lev.x,Q.lev.y-20,'#ffe38a',12,2);Q.st='back';Q.t=0}}
   else{Q.t++;Q.x+=(hx-Q.x)*.12;Q.y+=(hy-Q.y)*.12;if(Q.t>40){Q.st='ride'}}}
 function drawPip(){if(!pipOn()||!L.pipQ&&!L.lv.pip&&!L.pipGot)return;const Q=L.pipQ;const x=(Q?Q.x:P.x+P.w/2)-camX,y=Q?Q.y:P.y+6;
@@ -3500,8 +3518,8 @@ function makePostcard(){const c=document.createElement('canvas');c.width=960;c.h
 function postcardScreen(){pcURL=makePostcard();const sh=!!(navigator.share&&navigator.canShare);
   showMenu(`<div class="txt"><h2>Your postcard</h2><img class="pcard" src="${pcURL}" alt="Postcard"><div class="small" id="pcMsg">${isTouch?'Press and hold the picture to save it.':'Right-click the picture to copy or save it.'}</div>
   <button data-act="pcsave">💾 Save picture</button>${sh?'<button class="alt" data-act="pcshare">📤 Share</button>':''}<br><button class="alt" data-act="pcback">Back</button></div>`)}
-function levelClearMenu(){const c=lastClear,nx=LV[L.n];const partChange=nx.part!==L.lv.part,v=exitOK()&&WEB.vote[L.n];
-  showMenu(`<div class="txt"><div class="kick">${L.lv.part}</div><h2>${L.lv.name} cleared!</h2>${L.rec?`<div class="small">⏱ ${fmtT(L.t||0)} · 🏆 New best time!</div>`:''}${medalLine(c.med)}${chlLine(c.ch.b,L.n,parFor(L))}<div class="tip">Bonus +${c.bonus}${L.falls===0?' (includes +1000 for no falls)':''} · Time ${fmtT(L.t||0)} · Score ${score.toLocaleString()}<br>💎 ${L.gems||0} gems collected${c.ch.g?' · +'+c.ch.g+' for new badges':''} · ${save.gems||0} total</div>${partChange?`<div class="sub">The road leads on to <b>${nx.part.split('· ')[1]}</b>…</div>`:''}${v?`<div class="sub">${v.line}</div>`:''}<button data-act="next">${v?'Road: ':'Next: '}${nx.name}</button>${v?`<button data-act="goto" data-n="${v.to}">${v.btn}</button>`:''}<br><button class="alt" data-act="postcard">📸 Postcard</button><button class="alt" data-act="map">🗺️ Map</button><button class="alt" data-act="shopc">💎 Shop</button><button class="alt" data-act="title">Menu</button></div>`)}
+function levelClearMenu(){const c=lastClear,nx=LV[L.n];const xt=L.exitTo,partChange=!xt&&nx.part!==L.lv.part,v=!xt&&exitOK()&&WEB.vote[L.n];
+  showMenu(`<div class="txt"><div class="kick">${L.lv.part}</div><h2>${L.lv.name} cleared!</h2>${L.rec?`<div class="small">⏱ ${fmtT(L.t||0)} · 🏆 New best time!</div>`:''}${medalLine(c.med)}${chlLine(c.ch.b,L.n,parFor(L))}<div class="tip">Bonus +${c.bonus}${L.falls===0?' (includes +1000 for no falls)':''} · Time ${fmtT(L.t||0)} · Score ${score.toLocaleString()}<br>💎 ${L.gems||0} gems collected${c.ch.g?' · +'+c.ch.g+' for new badges':''} · ${save.gems||0} total</div>${partChange?`<div class="sub">The road leads on to <b>${nx.part.split('· ')[1]}</b>…</div>`:''}${v?`<div class="sub">${v.line}</div>`:''}${xt?`<div class="sub">You took the side path!</div><button data-act="goto" data-n="${xt}">Next: ${WEB.ic[xt]||''} ${lvName(xt)}</button>`:`<button data-act="next">${v?'Road: ':'Next: '}${nx.name}</button>`}${v?`<button data-act="goto" data-n="${v.to}">${v.btn}</button>`:''}<br><button class="alt" data-act="postcard">📸 Postcard</button><button class="alt" data-act="map">🗺️ Map</button><button class="alt" data-act="shopc">💎 Shop</button><button class="alt" data-act="title">Menu</button></div>`)}
 function levelClear(){
   if(NET.on&&state==='play'){if(NET.role==='host')netSend({t:'clear',n:L.n});else netSend({t:'goal',n:L.n})}
   if(L.lv.pro){proClear();return}
@@ -3573,7 +3591,7 @@ function updCut(){const C=CUT;C.t++;C.st++;
 let camY=0;function camY0(){return camY}
 // a level may have ONE lower route (L.under): a floor below the normal screen, reached by falling. The camera follows down only there.
 function inUnder(e){const u=L.under;return !!(u&&e&&e.x+e.w>u.x0&&e.x<u.x1)}
-function fallY(e){if(L.tall&&!inUnder(e)){let m=-1e9;const cx=e.x+e.w/2;for(const q of L.segs)if(q.x<cx+700&&q.x+q.w>cx-700&&q.y>m)m=q.y;return Math.max(m,-1e8)+170}return H+60+(inUnder(e)?L.under.deep+300:0)}
+function fallY(e){if(L.tall&&!inUnder(e)){let m=-1e9;const cx=e.x+e.w/2;for(const q of L.segs)if(q.x<cx+700&&q.x+q.w>cx-700&&q.y>m)m=q.y;if(m<-1e8)for(const q of L.segs)if(q.x<cx+2200&&q.x+q.w>cx-2200&&q.y>m)m=q.y;for(const w of L.water)if(w.x0<cx&&w.x1>cx&&w.y>m)m=w.y;return Math.max(m,-1e8)+170}return H+60+(inUnder(e)?L.under.deep+300:0)}
 function cutTap(){if(!CUT||CUT.i<0)return;const st=CUT.steps[CUT.i];if(st&&st.say){if(frame-(cutTap.t||-99)<15)return;cutTap.t=frame;cutNext()}}
 function drawCutCast(){if(!CUT||!P)return;for(const c of CUT.cast){const x=c.x-camX;if(x<-80||x>W+80)continue;ctx.save();drawHero(c.hero,x,c.y,{face:c.face,vx:c.vx,vy:0,onG:true,swingT:0,castT:0,throwT:0,sph:c.sph,rp:c.rp,still:!c.vx,talk:!!(CUT.say&&CUT.say[0]===c.hero),act2:1});ctx.restore();if(c.alert>0)emo('❗',x,c.y-HEROES[c.hero].h-12-Math.abs(Math.sin(c.alert*.3))*4,18)}
   if(P.alertT>0)emo('❗',P.x+P.w/2-camX,P.y-12-Math.abs(Math.sin(P.alertT*.3))*4,18)}
@@ -4221,7 +4239,7 @@ function drawWorld(){
   drawLevelBack();
   ctx.strokeStyle=INK;ctx.lineWidth=1.3;
   // platforms
-  for(const p of L.plats){const x=p.x-camX;if(x>W||x+p.w<0)continue;if(p.croc){drawCroc(p,x);continue}if(p.fairyH){if(!P||P.hero!==p.fairyH)continue;const c=HEROES[p.fairyH].rc,a=.75+.25*Math.sin(frame*.1+p.x*.01),gi=p.glowIn>0?p.glowIn--:0;glow(x+p.w/2,p.y+4,40,'255,210,240',.35);ctx.save();ctx.globalAlpha=a*(1-gi/40);ctx.fillStyle='rgba(255,236,250,.9)';rr(x,p.y,p.w,9,5);ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=2;rr(x,p.y,p.w,9,5);ctx.stroke();ctx.fillStyle=c;ctx.font='10px sans-serif';ctx.textAlign='center';ctx.fillText('✦',x+p.w/2,p.y+8);ctx.restore();continue}if(p.hid){if(frame%20===0&&L.growT==null)parts.push({x:p.x+Math.random()*p.w,y:p.y+4,vx:0,vy:-.25,life:26,c:'rgba(150,230,120,.5)',s:2,g:0});continue}
+  for(const p of L.plats){const x=p.x-camX;if(x>W||x+p.w<0)continue;if(p.croc){drawCroc(p,x);continue}if(p.eagle){drawEaglePlat(p,x);continue}if(p.fairyH){if(!P||P.hero!==p.fairyH)continue;const c=HEROES[p.fairyH].rc,a=.75+.25*Math.sin(frame*.1+p.x*.01),gi=p.glowIn>0?p.glowIn--:0;glow(x+p.w/2,p.y+4,40,'255,210,240',.35);ctx.save();ctx.globalAlpha=a*(1-gi/40);ctx.fillStyle='rgba(255,236,250,.9)';rr(x,p.y,p.w,9,5);ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=2;rr(x,p.y,p.w,9,5);ctx.stroke();ctx.fillStyle=c;ctx.font='10px sans-serif';ctx.textAlign='center';ctx.fillText('✦',x+p.w/2,p.y+8);ctx.restore();continue}if(p.hid){if(frame%20===0&&L.growT==null)parts.push({x:p.x+Math.random()*p.w,y:p.y+4,vx:0,vy:-.25,life:26,c:'rgba(150,230,120,.5)',s:2,g:0});continue}
     if(p.secret){if(!canSecret()){if(frame%14===0)parts.push({x:p.x+Math.random()*p.w,y:p.y+4,vx:0,vy:-.3,life:30,c:'rgba(190,255,240,.6)',s:2,g:0});continue}
       glow(x+p.w/2,p.y+6,p.w*.7,'150,255,230',.25);ctx.fillStyle='rgba(150,255,230,.35)';ctx.strokeStyle='rgba(200,255,245,.9)';rr(x,p.y,p.w,10,4);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(220,255,250,.9)';ctx.font='9px serif';for(let i=x+14;i<x+p.w-8;i+=22)ctx.fillText('✦',i,p.y+8.5);ctx.strokeStyle=INK;continue}
     const c=th.plat==='wood'?['#4a3626','#7a5a3a']:th.plat==='stone'?['#4a4652','#7a7486']:['#7fa8c8','#d6ecfa'];
