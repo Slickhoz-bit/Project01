@@ -225,8 +225,8 @@ const NEWFOE={bat:['Cave Bats','Their eyes flash red just before they swoop. Duc
 const BOSSNAME={guardian:'THE FOREST GUARDIAN',regent:'THE IRON REGENT',dragon:'THE FROST DRAGON'};
 const HEROES={
  princess:{name:'The Princess',sub:'The Hidden Heir',w:24,h:50,hearts:5,speed:4.2,jump:12.2,res:5,regen:420,rc:'#D5AA43',swT:16,swCd:22,reach:44,dmg:2,hold:2.0,btn:[['⚔️','SWING'],['🗡️','THROW'],['✨','MAGIC']],desc:'<b>Balanced.</b> Swing her sword, throw it like a boomerang, and cast pendant magic that breaks any shield.'},
- spark:{name:'The Spark',sub:'The Youngest',w:22,h:44,hearts:4,speed:5.2,jump:12,res:4,regen:240,rc:'#7cc8ff',swT:10,swCd:12,reach:34,dmg:2,hold:2.3,btn:[['⚔️','SLASH'],['🗡️','KNIVES'],['💨','DASH']],desc:'<b>Fast and fearless.</b> Double jump, quick dagger slashes, throwing knives, and a dash that zips right through enemies.'},
- scholar:{name:'The Scholar',sub:'The Middle Sister',w:24,h:52,hearts:5,speed:4.0,jump:12.2,res:6,regen:300,rc:'#7fe6d4',swT:16,swCd:20,reach:42,dmg:1,hold:.35,btn:[['🪄','STAFF'],['🐦','BIRD'],['🦊','FOX']],desc:'<b>Clever and kind.</b> Her bluebird pecks foes and fetches treasure, her spirit fox hunts enemies, and only she can walk the glowing hidden paths.'},
+ spark:{name:'The Spark',sub:'The Youngest',w:22,h:44,hearts:4,speed:5.2,jump:12,res:4,regen:240,rc:'#7cc8ff',swT:10,swCd:12,reach:34,dmg:2,hold:2.3,btn:[['⚔️','SLASH'],['🗡️','KNIVES'],['💨','DASH']],desc:'<b>Fast, and braver than she feels.</b> Double jump, quick dagger slashes, throwing knives, and a dash that zips right through enemies.'},
+ scholar:{name:'The Scholar',sub:'The Thoughtful One',w:24,h:52,hearts:5,speed:4.0,jump:12.2,res:6,regen:300,rc:'#7fe6d4',swT:16,swCd:20,reach:42,dmg:1,hold:.35,btn:[['🪄','STAFF'],['🐦','BIRD'],['🦊','FOX']],desc:'<b>Clever and kind.</b> Her bluebird pecks foes and fetches treasure, her spirit fox hunts enemies, and only she can walk the glowing hidden paths.'},
  guardian:{name:'The Guardian',sub:'The Eldest',w:28,h:58,hearts:7,speed:3.9,jump:12,res:4,regen:480,rc:'#ffb45a',swT:20,swCd:30,reach:58,dmg:4,hold:2.1,btn:[['⚔️','CLEAVE'],['🛡️','BLOCK'],['📯','RALLY']],desc:'<b>Strong and steady.</b> A heavy cleave that smashes shields, a shield block for attacks from the front, and a rally cry that stuns foes and heals.'}
 };
 const HORDER=['princess','spark','scholar','guardian'];
@@ -508,7 +508,7 @@ const LEVELS=[
    B.talk(0,[['guardian','The real river. Wide and fast.'],['princess','We know how rafts work now. Together!']]);
    FIN[1](B,370);
    B.g(360,370,s=>{s.prop(150,'cart');s.prop(300,'paws')});B.exit(-40,14,'The river bends away from the road here, and a raft is tied to the bank!');
-   B.talk(-260,[['scholar','The Regent’s cart, broken down! The crown was here...'],['guardian','Wolf tracks lead into the hollow. Stay close.']]);
+   B.talk(-260,[['scholar','The Regent’s cart, broken down! The crown chest is here... and it’s empty.'],['guardian','Wolf tracks lead into the hollow. Stay close.']]);
    B.finish(560,370)},
   // 2 · Wolfden Hollow — SPRINGS. Show (bounce for gems) → build (spring stairs) → twist (spring leap + Moonrise) → finale (the wolf chase)
   B=>{B.g(640,370,s=>{s.prop(120,'paws');s.prop(300,'paws');s.prop(430,'flag');s.prop(560,'glitter');s.pick('gem',200,34);s.pick('gem',260,34)});
@@ -626,7 +626,7 @@ const LEVELS=[
   B.g(560,370,s=>{s.plat(150,100,110);s.plat(300,195,110);s.reward(355,195);s.mon('knight',480,{r:60})});
   B.talk(0,[['spark','One lever for four gates? Then we race!']]);
   FIN[6](B,370);
-  B.cut(B.at()-40,[{t:25},{look:'right'},{alert:1,dir:'ahead'},{say:['guardian','There he is. The Iron Regent.']},{say:['spark','That armour… is anyone even inside it?']},{say:['princess','Our crown is on that throne. Give it back!'],t:60},{exit:'ahead'}]);
+  B.cut(B.at()-40,[{t:25},{look:'right'},{alert:1,dir:'ahead'},{say:['guardian','There he is. The Iron Regent.']},{say:['spark','That armour… is anyone even inside it?']},{say:['princess','That is Father’s throne. Get off it!'],t:60},{exit:'ahead'}]);
   B.arena()},
  // 7 · Windy Cliffs — WIND. Show (gentle headwind) → build (tailwind leap, headwind hop) → twist (turning wind) → finale (the storm)
  B=>{B.g(640,370,s=>{s.prop(160,'claw');s.prop(420,'flag');s.pick('gem',260,34);s.pick('gem',330,34)});
@@ -1114,7 +1114,7 @@ const TYPEICON={armor:'🛡️',pet:'🐾',book:'📖'};
 const R=(name,type,x)=>Object.assign({name,type},x);
 const REWARDS={
  princess:[R('Pages of the Pendant','book',{fx:'res'}),R('Ember the Fox Kit','pet',{pet:'foxkit'}),R('Barkweave Cloak','armor'),R('Sir Hoot the Owl','pet',{pet:'owl'}),R('Grimoire of Light','book',{fx:'power'}),R('Royal Silver Circlet','armor'),R('Gale the Hawk','pet',{pet:'hawk'}),R('Crystal Codex','book',{fx:'regen'}),R('Frost the Snow Hare','pet',{pet:'hare'}),R("The Queen's Mantle",'armor')],
- spark:[R('Leaf-stitched Gloves','armor'),R('Pip the Firefly','pet',{pet:'firefly'}),R('Wind-Step Scroll','book',{fx:'power'}),R("Squire's Running Boots",'armor'),R('Nib the Mouse Thief','pet',{pet:'mouse'}),R("Acrobat's Almanac",'book',{fx:'regen'}),R('Cliffrunner Cape','armor'),R('Glim the Cave Bat','pet',{pet:'bat'}),R('Frostfire Scroll','book',{fx:'res'}),R('Skystone Vest','armor')],
+ spark:[R('Leaf-stitched Gloves','armor'),R('Glim the Firefly','pet',{pet:'firefly'}),R('Wind-Step Scroll','book',{fx:'power'}),R("Squire's Running Boots",'armor'),R('Nib the Mouse Thief','pet',{pet:'mouse'}),R("Acrobat's Almanac",'book',{fx:'regen'}),R('Cliffrunner Cape','armor'),R('Glim the Cave Bat','pet',{pet:'bat'}),R('Frostfire Scroll','book',{fx:'res'}),R('Skystone Vest','armor')],
  scholar:[R('Moss the Squirrel','pet',{pet:'squirrel'}),R('Book of Beasts','book',{fx:'power'}),R('Grove-blessed Shawl','armor'),R('Bramble the Hedgehog','pet',{pet:'hedgehog'}),R('Codex of Keys','book',{fx:'regen'}),R("Archivist's Robe",'armor'),R('Sky Atlas','book',{fx:'res'}),R('Lumen the Glow Moth','pet',{pet:'moth'}),R('Snowbear Fur Mantle','armor'),R('Starlight Lexicon','book',{fx:'power'})],
  guardian:[R('Oakheart Bracers','armor'),R('Shadow the Wolf Pup','pet',{pet:'wolfpup'}),R('Tome of the Old Oaks','book',{fx:'power'}),R("Knight's Pauldrons",'armor'),R('Iron the Badger','pet',{pet:'badger'}),R('Oath of the Royal Guard','book',{fx:'res'}),R('Brave the Eagle','pet',{pet:'eagle'}),R('Crystal-forged Gauntlets','armor'),R('Bjorn the Bear Cub','pet',{pet:'bearcub'}),R('Dragonscale Shield','armor')]
 };
@@ -1214,7 +1214,7 @@ const SHEET={},PORT={};HORDER.forEach(h=>SHEET[h]={});
 // images: try the small WebP copy first, fall back to the PNG
 const FXI={};
 function fxImg(k,x,y,o){if(!FXI[k]||OPT.lite&&k!=='pillar')return;FX.push(Object.assign({k:'img',im:k,x,y,t:0,life:20,sc:1,dir:1,rise:0},o||{}))}
-const BUILD='51';
+const BUILD='52';
 const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
 function imgSrc(img,png){let alt=false;const w=png.replace(/\.png$/,'.webp');const prev=img.onerror;img.onerror=e=>{if(!alt&&/\.webp(\?|$)/.test(img.src)){alt=true;img.src=png+'?v='+BUILD}else if(prev)prev(e)};img.src=(WEBP&&w!==png?w:png)+'?v='+BUILD}
 ['slash','star','dust','pillar'].forEach(k=>{const i=new Image();i.onload=()=>FXI[k]=i;imgSrc(i,'fx/'+k+'.png')});
@@ -1244,6 +1244,7 @@ function spPick(hero,o){
   else if(o.dash)a=has('dash')||has('run')||'idle';
   else if(o.blocking)a=has('block')||'idle';
   else if(o.queen&&S.queen)a='queen';
+  else if(o.queen)a='idle';
   else if(o.happy)a=has('victory')||'idle';
   else if(o.ride==='deer'||o.ride==='eagle'){a=has('jump')||'idle';prog=.55}
   else if(o.ride==='cart')a='idle';
@@ -1266,7 +1267,10 @@ function capeSkew(o){const spd=Math.abs(o.vx||0),air=!o.onG,t=frame+(o.hero?o.he
 function drawSprite(sp,o,H){const s=sp.s,fw=s.img.width/s.n,fh=s.img.height,m=spMeta(s);
   if(s.sway&&OPT&&!OPT.lite){const sk=capeSkew(o);if(Math.abs(sk)>.01){const ay=-m.base*m.k+fh*m.k*.14;ctx.save();ctx.translate(0,ay);ctx.transform(1,0,sk,1,0,0);ctx.translate(0,-ay);
     ctx.drawImage(s.sway,sp.fi*fw,0,fw,fh,-fw/2*m.k,-m.base*m.k,fw*m.k,fh*m.k);ctx.restore()}}
-  ctx.drawImage(s.img,sp.fi*fw,0,fw,fh,-fw/2*m.k,-m.base*m.k,fw*m.k,fh*m.k)}
+  ctx.drawImage(s.img,sp.fi*fw,0,fw,fh,-fw/2*m.k,-m.base*m.k,fw*m.k,fh*m.k);
+  if(o.queen&&sp.a!=='queen'){const t=spTop(s,sp.fi,fw,fh);ctx.save();ctx.translate((t.x-fw/2)*m.k,(t.y-m.base)*m.k+3);if(H===HEROES.spark)ctx.rotate(-.32);crownShape(.8);ctx.restore()}}
+// where the top of a sister's head is in a sprite frame (for a crown the art does not have)
+function spTop(s,fi,fw,fh){s.tops=s.tops||{};if(s.tops[fi])return s.tops[fi];let r={x:fw/2,y:fh*.3};try{const c=document.createElement('canvas'),W=Math.floor(fw);c.width=W;c.height=fh;const g=c.getContext('2d');g.drawImage(s.img,fi*fw,0,fw,fh,0,0,W,fh);const d=g.getImageData(0,0,W,fh).data,thr=Math.max(16,W*.14);const run=y=>{let best=0,bx=0,cur=0;for(let x=0;x<=W;x++){if(x<W&&d[(y*W+x)*4+3]>128)cur++;else{if(cur>best){best=cur;bx=x-cur/2}cur=0}}return[best,bx]};for(let y=0;y<fh;y++){if(run(y)[0]>=thr){const b=run(Math.min(fh-1,y+6));r={x:b[0]?b[1]:run(y)[1],y:y+2};break}}}catch(e){}return s.tops[fi]=r}
 // Guide frames rendered from the drawn heroes (used for the artist templates and as placeholder strips)
 function guideOpts(hero,anim,i,n){const H=HEROES[hero],b={face:1,vx:0,vy:0,onG:true,swingT:0,castT:0,throwT:0,still:1,act2:0};
   const f=(i+.5)/n;
@@ -1398,7 +1402,7 @@ function secretLine(h,n){if(!n)return '';return `<div class="rw">🔑 ${HEROES[h
 function heroCards(){return '<div class="heroes">'+HORDER.map(h=>`<button class="hc ${h===save.hero?'sel':''}" data-act="hero" data-h="${h}"><canvas data-hero="${h}"></canvas><b>${HEROES[h].name.replace('The ','')}</b><span>${HEROES[h].sub}</span><i>🏆 ${ownedCount(h)}/10 · 🔑 ${keepCount(h)}/10</i></button>`).join('')+'</div>'}
 function startLevel(n,retry){
   STASH=null;TEAMCD=0;TEAM=null;PEEK=0;DOG=null;HINT=null;
-  L=gen(n);reunionSetup(n);THINK=null;thinkCd=0;BQ=[];curB=null;banner=null;FX=[];TALK=[];curT=null;FREED=null;if(retry)score=levelStartScore;else levelStartScore=score;
+  L=gen(n);reunionSetup(n);storySetup(n);THINK=null;thinkCd=0;BQ=[];curB=null;banner=null;FX=[];TALK=[];curT=null;FREED=null;if(retry)score=levelStartScore;else levelStartScore=score;
   skipBtn.style.display='none';campBtn.style.display='none';helpOffer=false;P=null;TS=null;P2=null;TS2=BIRD2=FOX2=null;pshots=[];eshots=[];parts=[];BIRD=null;FOX=null;RINGS=[];camX=0;camY=0;banner=null;flash=0;vista=0;cast=null;state='intro';
   pauseBtn.style.display='none';
   if(L.lv.pro||L.reunion||L.lv.gb){showMenu(`<div class="txt"><div class="kick">${L.lv.part}</div><h2>${L.lv.name}</h2><div class="tip">${L.lv.tip}</div><button data-act="go">Begin</button><br><button class="alt" data-act="title">Menu</button></div>`);return}
@@ -1537,9 +1541,11 @@ STORY.bridge={title:'Prologue · The Bridge',bg:'#22303c',lines:[
  ['princess','What a wonderful day at the market! Spark, you’re covered in honey.'],
  ['spark','It was worth it!'],
  ['scholar','Hold on, everyone. The old stone bridge is just ahead.'],
- ['guardian','I’ll ask the driver to go slowly.'],
+ ['scholar','(Those stones look… wrong. No. I’m probably mistaken.)'],
+ ['guardian','Mother, Father, hold on to the little ones. I’ll ask the driver to go slowly.'],
  ['_','Halfway across, there was a CRACK… and a deep rumble. The old bridge gave way.'],
- ['_','The carriage splashed into the river, and the rushing water carried the four sisters apart.'],
+ ['_','The river took the carriage, and the rushing water carried the four sisters apart.'],
+ ['_','When they woke on the banks, far from one another, Mother and Father were gone.'],
  ['_','When the Spark opened her eyes, she was all alone, clinging to a rock in the river.']]};
 var PROLV=[
  {name:'The Riverbank',part:'Prologue · The Spark',bg:'forest',pool:[],tip:'Hop across the river on stones, rafts and crocodiles. Look for a friend at the end!',wonder:'float',pro:1,hero:'spark',mus:'forest:1',dog:'meet',
@@ -2405,7 +2411,7 @@ function hitMon(m,dmg,src,dir){
   if(m.hp<=0)killMon(m);return false;
 }
 function killMon(m){
-  m.dead=true;m.dieT=26;m.dieR=(Math.random()<.5?-1:1);sfx('kill');if(m.boss||m.champ)FREED={t:m.t,x:m.x+m.w/2,y:m.y+m.h,face:m.face||-1,tm:0,fly:MSP[m.t]&&MSP[m.t].fly};if(m.boss&&m.t==='regent'&&MODE==='normal')setTimeout(()=>{TALK.push({h:'_',t:'The Iron Regent’s armour falls apart. It was empty, moved by a spell!'},{h:'scholar',t:'The spell came from the mountain. The Frost Dragon has our crown!'})},1600);if(m.boss&&m.t==='guardian'&&MODE==='normal')setTimeout(()=>{TALK.push({h:'_',t:'The spell is broken! The Forest Guardian bows to the sisters.'},{h:'scholar',t:'The Regent’s castle is past the forest. That’s where the crown went.'})},1600);if(!m.dummy){stat('kills');quest('kills');quest('kill',m.t)}if(m.boss){stick({guardian:'tree',regent:'regent',dragon:'dragon'}[m.t]);if(!(L.hurt>0)||L.bossHurt0===L.hurt)stick('flawless')}FX.push({k:'ring',x:m.x+m.w/2,y:m.y+m.h/2,t:0,r:Math.max(m.w,m.h)*(m.boss?1.4:.9)});hitStop=Math.max(hitStop,m.boss?14:4);const pts={goblin:100,wolf:150,knight:300,archer:200,troll:400,wyrm:200,bat:80,bomber:200,shaman:250,boar:250,guardian:3000,regent:4000,dragon:6000}[m.t];score+=pts;
+  m.dead=true;m.dieT=26;m.dieR=(Math.random()<.5?-1:1);sfx('kill');if(m.boss||m.champ)FREED={t:m.t,x:m.x+m.w/2,y:m.y+m.h,face:m.face||-1,tm:0,fly:MSP[m.t]&&MSP[m.t].fly};if(m.boss&&m.t==='regent'&&MODE==='normal')setTimeout(()=>{TALK.push({h:'_',t:'The Iron Regent’s armour falls apart. It was empty, moved by a spell!'},{h:'scholar',t:'The spell came from the mountain. That is where our crown was taken!'})},1600);if(m.boss&&m.t==='guardian'&&MODE==='normal')setTimeout(()=>{TALK.push({h:'_',t:'The spell is broken! The Forest Guardian bows to the sisters.'},{h:'scholar',t:'The Regent’s castle is past the forest. That’s where the trail leads.'})},1600);if(!m.dummy){stat('kills');quest('kills');quest('kill',m.t)}if(m.boss){stick({guardian:'tree',regent:'regent',dragon:'dragon'}[m.t]);if(!(L.hurt>0)||L.bossHurt0===L.hurt)stick('flawless')}FX.push({k:'ring',x:m.x+m.w/2,y:m.y+m.h/2,t:0,r:Math.max(m.w,m.h)*(m.boss?1.4:.9)});hitStop=Math.max(hitStop,m.boss?14:4);const pts={goblin:100,wolf:150,knight:300,archer:200,troll:400,wyrm:200,bat:80,bomber:200,shaman:250,boar:250,guardian:3000,regent:4000,dragon:6000}[m.t];score+=pts;
   burst(m.x+m.w/2,m.y+m.h/2,m.boss?'#fff2c0':'#e9d9b8',m.boss?70:16,m.boss?7:4);popText(m.x+m.w/2,m.y,'+'+pts);
   if(!m.boss){const r=Math.random();if(r<.18)L.picks.push({k:'heart',x:m.x+m.w/2-11,y:m.gy-34,ph:0,drop:1});else if(r<.42)L.picks.push({k:'gem',x:m.x+m.w/2-11,y:(m.t==='wyrm'?m.y:m.gy-34),ph:0,drop:1})}
   if(m.boss){shake=22;sfx('win');L.bossOn=false;L.solids=L.solids.filter(s=>s!==L.gateL&&s!==L.gateR);L.gateL=null;L.gateR=null;L.haz=[];L.waves=[];L.icicles=[];eshots=[];
@@ -2680,7 +2686,7 @@ var CAREC=null;
 STORY.castle.lines.push(['princess','Grey banners everywhere. The same grey as the flag on the tower.'],['scholar','Grey… that’s the colour of Lord Greyholt’s house. Father’s Steward.'],['guardian','Father trusted him with everything. He’d never…'],['spark','Then why are his banners on our castle?']);
 STORY.mountain.lines.unshift(['princess','The Regent was only empty armour. But inside it, we found this.'],['scholar','A grey cloak pin with a little tower on it. Lord Greyholt’s crest.'],['guardian','The cloaked rider on the hill. It was him all along.']);
 STORY.mountain.lines.splice(STORY.mountain.lines.length-1,0,['spark','And his tracks lead up the mountain… right toward the crown!']);
-STORY.end.lines.unshift(['_','At the summit, the dragon lay down, gentle at last. Behind it stood a man in a grey cloak, clutching the crown.'],['_','He pulled back his hood. It was Lord Greyholt, Father’s Steward.'],['grey','It was me. I cut the bridge. I set the empty armour on the throne. I wanted the kingdom for myself.'],['grey','But the dragon would not let me keep the crown. It was waiting for the true heirs.'],['guardian','We could have been lost forever.'],['princess','You hurt our family. But we won’t be like you.'],['scholar','You’ll come home with us, and you’ll rebuild the bridge, stone by stone.'],['spark','And you have to say sorry. To everybody!'],['_','Lord Greyholt hung his head, said sorry, and handed back the crown.']);
+STORY.end.lines.unshift(['_','At the summit, the dragon lay down, gentle at last. Behind it stood a man in a grey cloak, clutching the crown.'],['_','He pulled back his hood. It was Lord Greyholt, Father’s Steward.'],['grey','It was me. I cut the bridge. I set the empty armour on the throne. I wanted the kingdom for myself.'],['grey','But the dragon would not let me leave with it. It was waiting for the true heirs.'],['guardian','We could have been lost forever.'],['princess','You hurt our family. But we won’t be like you.'],['scholar','You’ll come home with us, and you’ll rebuild the bridge, stone by stone.'],['spark','And you have to say sorry. To everybody!'],['_','Lord Greyholt hung his head, said sorry, and handed back the crown.']);
 STORY.end.lines.splice(STORY.end.lines.length-1,0,['_','That summer, Lord Greyholt rebuilt the old bridge, stone by stone. The sisters crossed it together, hand in hand.']);
 function careAvail(){return !!(state==='play'&&P&&!P.p2&&DOG&&!DOG.meet&&!DOG.stuck&&P.onGround&&L.cps.some(c=>c.on&&Math.abs(c.x-(P.x+P.w/2))<120))}
 function careMenu(){if(!careAvail())return;const c=L.cps.find(c=>c.on&&Math.abs(c.x-(P.x+P.w/2))<120);c.care=c.care||{};CAREC=c;state='paused';for(const k in inp)inp[k]=false;
@@ -2707,8 +2713,53 @@ function promap(){const u=save.pro||0,ch=[['spark','The Spark'],['scholar','The 
   showMenu(`<div class="txt"><div class="kick">Prologue</div><h2>Four paths to the forest</h2><div class="sub">Replay any part of the sisters’ journeys.</div>${ch.map(([h,t],i)=>`<div class="small" style="margin:8px 0 2px;color:${HEROES[h].rc}"><b>${t}</b></div><div class="shop">${[0,1,2].map(j=>{const n=21+i*3+j,ok=i*3+j<=u;return `<button class="alt" data-act="proplay" data-n="${n}" ${ok?'':'disabled'}>${ok?PROLV[n-21].name:'🔒'}<i>${i*3+j<u?'✓':ok?'next':''}</i></button>`}).join('')}</div>`).join('')}${save.sunnyGone?'<div class="small" style="margin:8px 0 2px"><b>A goodbye</b></div><div class="shop"><button class="alt" data-act="proplay" data-n="40">🌼 Sunny’s Hill<i>✓</i></button></div>':''}<button class="alt" data-act="map">Back to the map</button></div>`)}
 
 function lvMeta(n){return n===40?GBLV:n>20?PROLV[n-21]:n>=1&&n<=10?LV[n-1]:null}
-Object.assign(STORY.bridge,{mus:'gentle:1',musAt:{5:'sad:1'}});Object.assign(STORY.pro,{mus:'gentle:2'});Object.assign(STORY.celebrate,{mus:'gentle:3',musAt:{3:'sad:2'}});
+Object.assign(STORY.bridge,{mus:'gentle:1',musAt:{6:'sad:1'}});Object.assign(STORY.pro,{mus:'gentle:2'});Object.assign(STORY.celebrate,{mus:'gentle:3',musAt:{3:'sad:2'}});
 Object.assign(STORY.sunnybye,{mus:'sad:3'});Object.assign(STORY.bury,{mus:'sad:4',musAt:{6:'gentle:4'}});GBLV.mus='gentle:5';
+// ===== Story, second pass: the four struggles carried through the journey, the sisters' quarrels and repairs, the parents, four crowns =====
+(function(){
+  const E=STORY.end.lines,at=w=>E.findIndex(l=>l[1].indexOf(w)>=0),set=(w,l)=>{const i=at(w);if(i>=0)E[i]=l},after=(w,...ls)=>{const i=at(w);if(i>=0)E.splice(i+1,0,...ls)};
+  set('until its true owner came',['scholar','The dragon wasn’t evil. It was guarding the crown until its true owners came.']);
+  set('And she has.',['guardian','And we have. All four of us.']);
+  set('It was never mine alone',['princess','It was never meant for one head. Look… it’s coming apart.']);
+  after('coming apart',['_','The crown opened like a flower into four small crowns. Each sister put hers on. The Spark’s was crooked.']);
+  set('taught me to slow down',['spark','Sunny showed me how to slow down. Guardian waited until I could.']);
+  set('one step at a time',['scholar','Sunny showed me one step at a time. Spark walked behind me while I took it.']);
+  set('do everything alone',['guardian','Sunny showed me I don’t have to do everything alone. My sisters made me believe it.']);
+  set('take care of each other',['princess','She taught us to take care of each other. You three taught me to let you.']);
+  const last=E.length-1;E.splice(last,1,['_','In the great hall there are six seats. Four of them are filled.'],['spark','Is today the day they come home?'],['guardian','Not today, little one.'],['princess','Then we keep a lantern in the window. That is how you all found me.'],['_','The lantern is burning there still.'],['princess','We’re home, sisters. Together.']);
+  STORY.pro.lines.push(['princess','Wanted posters on the trees… “BY ORDER OF THE IRON REGENT.” Someone is sitting on Father’s throne.'],['princess','First my sisters. Then the crown. Then Mother and Father.']);
+})();
+// campfire beats: one plays the first time the sisters reach each lit campfire. Each sister meets loneliness, isolation, regret and fear in her own way.
+var CAMP2={
+ 1:[['s1',[['spark','Nobody wants to play. Everybody’s sad.'],['princess','…Tag. You’re it.'],['spark','HA! No fair! Come back!']]],
+    ['g1',[['guardian','One, two, three. One, two, three.'],['princess','We’re all here, Guardian.'],['guardian','I know. I just need to count.']]]],
+ 2:[['s2',[['spark','Is today the day we find Mother and Father?'],['guardian','Maybe tomorrow.'],['spark','You said that yesterday.'],['guardian','I’ll say it every day until it’s true.']]]],
+ 3:[['p1',[['scholar','You’re sitting all the way over there.'],['princess','I’m fine.'],['scholar','You always look after us. Who looks after you?'],['princess','…I cried in the cave. I didn’t want you to know.'],['scholar','Sit here. I’ll keep the light on.']]]],
+ 4:[['c1b',[['scholar','There are swallows nesting in the gatehouse. Nobody else looked up.'],['guardian','Show me.'],['guardian','…What else do you see that we don’t?']]]],
+ 5:[['g2',[['guardian','Mother would know which way. Father would know what to say.'],['guardian','There’s nobody older than me to ask.'],['princess','You’re doing it right.'],['spark','You’re doing it REALLY right.']]],
+    ['s3',[['spark','It’s too dark down here. I’m not scared. …I’m a bit scared.'],['guardian','Hum Mother’s song. I’ll hum it with you.'],['spark','Two is louder than one.']]]],
+ 6:[['c2b',[['spark','Scholar, you’re drawing maps all the way over there again.'],['scholar','I’m thinking.'],['spark','Come and think by the fire. You can bring the map.'],['scholar','…All right. I’ll bring the map.']]]],
+ 7:[['s4',[['spark','I told Sunny to hurry up. On the stairs. The day before.'],['princess','She knew you loved her.'],['spark','It’s still true that I said it.'],['princess','Yes. It is.']]]],
+ 8:[['p2',[['princess','I told you all “nobody did anything wrong.” I said it too fast.'],['guardian','You wanted us to stop hurting.'],['princess','I wanted ME to stop hurting. Tell me about her again. I’ll listen this time.']]],
+    ['s5',[['spark','I’m not going to ask if today is the day.'],['scholar','You can still ask.'],['spark','I know.']]]],
+ 9:[['c3b',[['scholar','That morning, the bridge stones looked wrong. I didn’t say anything. I wasn’t sure.'],['guardian','…I let go of your hands. In the water. I’ve never said it out loud.'],['scholar','I didn’t know you were carrying one too.'],['guardian','Neither of us can go back and fix it.'],['scholar','No. But now there are two of us carrying it.']]],
+    ['p3',[['princess','What if I’m not brave enough for it? For the crown?'],['scholar','You said that out loud.'],['princess','I did. I’m still scared.'],['guardian','Good. So are we.']]]],
+ 10:[['all1',[['spark','Sing it. Mother’s song.'],['guardian','I don’t remember all the words.'],['scholar','I remember the middle.'],['princess','I remember the end.'],['spark','And I know the tune! That’s all of it. That’s the whole song.']]]],
+ 15:[['s3',[['spark','It’s too dark down here. I’m not scared. …I’m a bit scared.'],['guardian','Hum Mother’s song. I’ll hum it with you.'],['spark','Two is louder than one.']]]],
+ 18:[['c4b',[['scholar','I can’t map this. I can’t see the end of it.'],['spark','Then don’t map it. One step.'],['scholar','…Then the next one.']]]]};
+function campStory(){if(!L||MODE!=='normal'||NET.on||state!=='play'||!P||L.reunion||TALK.length||curT)return;const pool=CAMP2[L.n];if(!pool)return;
+  const c=L.cps.find(c=>c.on&&!c.s2&&Math.abs(c.x-(P.x+P.w/2))<70);if(!c)return;c.s2=1;save.cs2=save.cs2||{};const pk=pool.find(([id])=>!save.cs2[id]);if(!pk)return;
+  save.cs2[pk[0]]=1;persist();TALK.push(...pk[1].map(([h,t])=>({h,t})))}
+// the three quarrels and how each is mended, placed in the levels where the sisters' wrong lessons collide
+function storySetup(n){if(!L||MODE!=='normal'||NET.on||L.reunion||(L.lv&&L.lv.pro))return;const end=L.end||(L.goal?L.goal.x:3000),X=f=>Math.round(end*f),T=(f,lines)=>L.talks.push({x:X(f),lines,done:false});
+  if(n===2){T(.3,[['spark','Last one there is a slowpoke!'],['guardian','Spark! Stay where I can see you!'],['spark','You’re not Mother!']]);T(.62,[['princess','Spark. She’s only frightened of losing you.'],['spark','…I only run so nobody can leave ME behind.']])}
+  if(n===3){T(.25,[['guardian','Spark. I shouted because I was scared. I’m sorry.'],['spark','I’m sorry I said you’re not Mother.'],['guardian','I’m not. I’m your sister. That’s enough.']]);T(.8,[['guardian','There’s a bridge ahead. Spark… you go first.'],['spark','Really?'],['guardian','Really. I’ll be right behind you.']])}
+  if(n===4){T(.86,[['spark','The sewers! Come on, it’ll be fun!'],['scholar','What if the tunnels flood? What if we get lost? What if…'],['spark','You ALWAYS say what if!'],['scholar','…Because nobody said it at the bridge.']])}
+  if(n===5||n===16){T(.08,[['spark','Scholar? I didn’t mean it. Your what-ifs keep us safe.'],['scholar','Some of them do. I’m learning which.'],['scholar','It’s dark ahead. I’ll go first this time.'],['spark','I’ll walk right behind you.']])}
+  if(n===6){T(.06,[['princess','Wait here. A princess is brave for others. I’ll face the Regent alone.'],['guardian','No.'],['princess','Stay. Please.']]);T(.4,[['princess','The hall is so big. And so quiet.'],['princess','…I don’t want to do this by myself.']]);T(.62,[['guardian','You don’t get to leave us behind either.'],['princess','Come in with me? All of you?'],['spark','We were already coming.'],['princess','Guardian… will you carry the lantern?']])}
+  if(n===8){T(.45,[['guardian','This wall needs breaking. …Will you help me?'],['scholar','You’ve never asked before.'],['guardian','I’m asking now.']])}
+  if(n===10){T(.1,[['guardian','Spark. You cross first.'],['spark','You’re not going to hold my hood?'],['guardian','No. I’m not looking away. I’m just not holding on so tight.']])}}
+(function(){const u0=updTalk;updTalk=function(){u0.apply(this,arguments);campStory()}})();
 // ---------- round 36: play together on separate devices (online join code via PeerJS, or same-room QR codes) ----------
 var NET={on:false,role:null,conns:[],host:null,me:0,code:'',peer:null,players:{},next:2,remote:{},hostOpts:null,tick:0,lv:[],wb:[],applying:false,mode:''};
 var NETCOL=['#ffd25a','#7ad0ff','#ff8fb8','#9be07a'];
@@ -3209,9 +3260,9 @@ function tutDone(id){save.tut=save.tut||{};if(!save.tut[id]){save.tut[id]=1;pers
 function foeAhead(r){for(const m of L.mons){if(m.dead||m.boss)continue;const d=(m.x+m.w/2)-(P.x+P.w/2);if(d*P.face>-40&&Math.abs(d)<r&&Math.abs(m.y+m.h-(P.y+P.h))<120)return m}return null}
 // thought bubbles: another hero's crest chest comes into view
 const THOUGHTS={spark:['I bet Spark could reach that!','Way up there? Spark could jump that.','Spark would make that look easy.'],
- guardian:['If only Guardian was here.','Only Guardian could break that wall.','That wall needs Guardian’s cleave.'],
+ guardian:['Guardian could break that.','Only Guardian could break that wall.','That wall needs Guardian’s cleave.'],
  scholar:['Scholar would know how to get up there.','A hidden path? Only Scholar could see it.','I bet Scholar knows the way up.'],
- princess:['The Princess could cut that rope down.','If only the Princess was here with her sword.','One sword throw would drop that… Princess!']};
+ princess:['The Princess could cut that rope down.','That rope is one for the Princess and her sword.','One sword throw would drop that… Princess!']};
 let THINK=null,thinkCd=0;
 function thinkStep(){if(thinkCd>0)thinkCd--;if(THINK&&--THINK.life<=0)THINK=null;if(THINK||thinkCd>0)return;
   let best=null,bd=1e9;for(const p of L.picks){if(p.k!=='crest'||p.got||p.hero===P.hero||p.thought)continue;const sx=p.x-camX;if(sx<60||sx>W-60||p.y<0||Math.abs(p.x-P.x)>460)continue;const d=Math.abs(p.x-P.x)+((p.x-P.x)*P.face<0?500:0);if(d<bd){bd=d;best=p}}
@@ -3680,14 +3731,14 @@ function updEnding(){
   if(END.hT>=0&&END.cT<0){const k=et-END.hT;
     if(k<30){const h3=greyHand(3);crownPos.x+=(END.gx+h3[0]-crownPos.x)*.2;crownPos.y+=(gy+h3[1]-2-crownPos.y)*.2}
     else{const t=Math.min(1,(k-30)/70),e=t*t*(3-2*t);const sx=END.gx+greyHand(3)[0],sy=gy+greyHand(3)[1]-2;crownPos.x=sx+(pr.x-sx)*e;crownPos.y=sy+((pr.y-62)-sy)*e-Math.sin(t*Math.PI)*70;if(k%5===0)burst(crownPos.x,crownPos.y,'#ffe38a',3,1.5);
-      if(t>=1){END.cT=et;pr.queen=true;flash=1;sfx('win');
+      if(t>=1){END.cT=et;for(const c4 of cast)c4.queen=true;flash=1;sfx('win');
         for(let i=0;i<160;i++)parts.push({x:pr.x+(Math.random()-.5)*120,y:pr.y-30,vx:(Math.random()-.5)*9,vy:-Math.random()*9-2,life:120+Math.random()*80,c:['#D5AA43','#E9D9B8','#476B42','#ffffff','#ff9ecb'][i%5],s:3+Math.random()*3})}}}
   const lo=Math.min(...cast.map(c=>c.x));
   if(END.cT<0){const tgt=clamp((lo+END.gx+150)/2-W/2,0,L.end-W);camX+=(tgt-camX)*.05}
   else{const k=et-END.cT;if(k>10)vista=Math.min(1,vista+.008);if(k>20)camX+=(L.end-W-camX)*.02;
     if(k>60&&k%40===0)for(let i=0;i<40;i++){const fx=camX+150+Math.random()*500,fy=60+Math.random()*120,a=Math.random()*6.28,v=Math.random()*3;parts.push({x:fx,y:fy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:60,c:['#D5AA43','#ff9ecb','#9fe0ff','#ffffff'][i%4],s:2.5,g:.03})}}
   if(et===110){END.on=true;const med=medalsFor();bankGems();const ch=challengesFor();delete save.resume;save.won=1;score+=5000+(L.falls===0?1000:0);save.unlocked=10;save.best=Math.max(save.best,score);persist();const secs=Math.round(runTime/60);
-    const results=()=>showMenu(`<div class="txt"><div class="kick">Courage · Wisdom · Strength</div><h1>Long live <b>the Queen!</b></h1><div class="sub">Together, they reclaimed the crown. The princess placed it upon her head and looked down on her kingdom, home at last.</div>${medalLine(med)}<div class="tip">Final score: <b>${score.toLocaleString()}</b> · Journey time: ${Math.floor(secs/60)}m ${secs%60}s</div><button data-act="title">Play again</button></div>`);story('end',()=>{END.over=true;stick('summit');credits(results)})}
+    const results=()=>showMenu(`<div class="txt"><div class="kick">Courage · Wisdom · Strength</div><h1>Four crowns, <b>one family</b></h1><div class="sub">Together, they reclaimed the crown, and it would not sit on one head alone. Four sisters wear it now. A lantern burns in the window for the two who are not home yet.</div>${medalLine(med)}<div class="tip">Final score: <b>${score.toLocaleString()}</b> · Journey time: ${Math.floor(secs/60)}m ${secs%60}s</div><button data-act="title">Play again</button></div>`);story('end',()=>{END.over=true;stick('summit');credits(results)})}
 }
 function drawEndCast(){if(!END)return;const gy=L.goal.y,x=END.gx-camX;
   // the dragon swoops down behind Greyholt and lies down, gentle at last
@@ -4597,7 +4648,7 @@ const APK_LATEST='2.4',APK_URL='https://raw.githubusercontent.com/Slickhoz-bit/P
   const el=document.createElement('a');el.href=APK_URL;el.id='apkUpd';el.textContent='⬆ App update available · tap to download';
   el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;background:#d5aa43;color:#2a1c08;font:800 14px Nunito,system-ui;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px #0008;display:none';
   document.body.appendChild(el);setInterval(()=>{el.style.display=state==='title'&&document.querySelector('#menu [data-act=update]')?'block':'none'},400)})();
-window.__LC={camY0:()=>camY0(),levelClear:()=>levelClear(),mapScreen:()=>mapScreen(),WEB,inviteURL:()=>inviteURL(),get TALK(){return TALK},get HINT(){return HINT},updHint:()=>updHint(),bkAll:()=>bkAll(),SHEET,hitWorld:(a,b,c,d)=>hitWorld(a,b,c,d),NET,netTick:()=>netTick(),story:(i,d)=>story(i,d),careMenu:()=>careMenu(),careAvail:()=>careAvail(),proStart:n=>proStart(n),get DOG(){return DOG},abLock:()=>abLock(),proDone:()=>proDone(),teamUp:()=>teamUp(),get TEAMCD(){return TEAMCD},set TEAMCD(v){TEAMCD=v},get PEEK(){return PEEK},get camX(){return camX},INP1,shopScreen,extrasMenu,upOf,heroStats:h=>heroStats(h),sfx:k=>sfx(k),get meter(){return METER},get music(){return [curTrack,!!MG,AC&&AC.state]},inp,tap,_render:()=>render(),setCam:v=>{camX=v},_stop2:()=>{state='paused'},PIMG,_dp:drawHero,H:HEROES,guideStrip,ANIMS,spSet,SPR,get save(){return save},_ctx:ctx,_stop:()=>{state="paused"},get L(){return L},get P(){return P},get P2(){return P2},get MODE(){return MODE},gen:n=>gen(n),get VIEW(){return [W,VH,TOPX]},step:n=>{for(let i=0;i<n;i++)update()},dbgW:()=>[wallAhead(),groundAhead(),OPT.auto,TAP1.jump,P.fhop],killMon:m=>killMon(m),get PROF(){return PROF},INP2,TAP2,mapScreen,stick,get state(){return state},startLevel,act,killMon,_ending:()=>startEnding(),get CUT(){return CUT},get MODE(){return MODE},_drawHero:(h,x,y,o)=>drawHero(h,x,y,o),_withCtx:(g,fn)=>{const old=ctx;ctx=g;try{return fn()}finally{ctx=old}},_spPick:(h,o)=>spPick(h,o),_state:v=>{state=v},get END(){return END},get et(){return et},get score(){return score}};
+window.__LC={STORY,CAMP2,HEROES,startEnding:()=>startEnding(),get cast(){return cast},get END(){return END},campStory:()=>campStory(),camY0:()=>camY0(),levelClear:()=>levelClear(),mapScreen:()=>mapScreen(),WEB,inviteURL:()=>inviteURL(),get TALK(){return TALK},get HINT(){return HINT},updHint:()=>updHint(),bkAll:()=>bkAll(),SHEET,hitWorld:(a,b,c,d)=>hitWorld(a,b,c,d),NET,netTick:()=>netTick(),story:(i,d)=>story(i,d),careMenu:()=>careMenu(),careAvail:()=>careAvail(),proStart:n=>proStart(n),get DOG(){return DOG},abLock:()=>abLock(),proDone:()=>proDone(),teamUp:()=>teamUp(),get TEAMCD(){return TEAMCD},set TEAMCD(v){TEAMCD=v},get PEEK(){return PEEK},get camX(){return camX},INP1,shopScreen,extrasMenu,upOf,heroStats:h=>heroStats(h),sfx:k=>sfx(k),get meter(){return METER},get music(){return [curTrack,!!MG,AC&&AC.state]},inp,tap,_render:()=>render(),setCam:v=>{camX=v},_stop2:()=>{state='paused'},PIMG,_dp:drawHero,H:HEROES,guideStrip,ANIMS,spSet,SPR,get save(){return save},_ctx:ctx,_stop:()=>{state="paused"},get L(){return L},get P(){return P},get P2(){return P2},get MODE(){return MODE},gen:n=>gen(n),get VIEW(){return [W,VH,TOPX]},step:n=>{for(let i=0;i<n;i++)update()},dbgW:()=>[wallAhead(),groundAhead(),OPT.auto,TAP1.jump,P.fhop],killMon:m=>killMon(m),get PROF(){return PROF},INP2,TAP2,mapScreen,stick,get state(){return state},startLevel,act,killMon,_ending:()=>startEnding(),get CUT(){return CUT},get MODE(){return MODE},_drawHero:(h,x,y,o)=>drawHero(h,x,y,o),_withCtx:(g,fn)=>{const old=ctx;ctx=g;try{return fn()}finally{ctx=old}},_spPick:(h,o)=>spPick(h,o),_state:v=>{state=v},get END(){return END},get et(){return et},get score(){return score}};
 titleScreen();requestAnimationFrame(loop);
 })();
 </script>
