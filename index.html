@@ -398,7 +398,7 @@ function gen(n){
     glow:dx=>(L.glows=L.glows||[]).push({x:s.x+dx,y:s.y,lit:0}),
     echo:(dx,id,dur)=>L.levers.push({x:s.x+dx,y:s.y,id,timed:0,on:false,t:0,ls:-1,tog:null,echo:dur||420}),
     cp:dx=>{const c={x:s.x+dx,y:s.y,on:false};L.cps.push(c);if(!L.cp)L.cp=c},
-    lever:(dx,id,timed,dy,tog)=>L.levers.push({x:s.x+dx,y:s.y-(dy||0),id,timed:timed||0,on:false,t:0,ls:-1,tog:tog||null}),
+    lever:(dx,id,timed,dy,tog)=>L.levers.push({x:s.x+dx,y:s.y-(dy||0),gy:s.y,id,timed:timed||0,on:false,t:0,ls:-1,tog:tog||null}),
     bell:(dx,id,k,dy)=>L.levers.push({x:s.x+dx,y:s.y-(dy||0),id,timed:0,on:false,t:0,ls:-1,tog:null,bell:k}),
     gate:(dx,id,h,grp,pz)=>{const g={x:s.x+dx,y:s.y-(h||280),w:16,h:h||280,type:'gate2',id,grp:grp||null,pz:pz!=null?pz:null,open:0,timer:0};L.gates[id]=g;L.solids.push(g)},
     hang:(dx,w)=>{S(s).spike(dx,w);L.picks.push({k:'hang',x:s.x+dx+w/2-14,y:s.y-50,gy:s.y-26,ph:0})},
@@ -1214,7 +1214,7 @@ const SHEET={},PORT={};HORDER.forEach(h=>SHEET[h]={});
 // images: try the small WebP copy first, fall back to the PNG
 const FXI={};
 function fxImg(k,x,y,o){if(!FXI[k]||OPT.lite&&k!=='pillar')return;FX.push(Object.assign({k:'img',im:k,x,y,t:0,life:20,sc:1,dir:1,rise:0},o||{}))}
-const BUILD='52';
+const BUILD='53';
 const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
 function imgSrc(img,png){let alt=false;const w=png.replace(/\.png$/,'.webp');const prev=img.onerror;img.onerror=e=>{if(!alt&&/\.webp(\?|$)/.test(img.src)){alt=true;img.src=png+'?v='+BUILD}else if(prev)prev(e)};img.src=(WEBP&&w!==png?w:png)+'?v='+BUILD}
 ['slash','star','dust','pillar'].forEach(k=>{const i=new Image();i.onload=()=>FXI[k]=i;imgSrc(i,'fx/'+k+'.png')});
@@ -1416,7 +1416,9 @@ const STORY={
  end:{title:'Epilogue',bg:'#3a3020',lines:[['spark','We did it! We actually did it!'],['scholar','The dragon wasn’t evil. It was guarding the crown until its true owner came.'],['guardian','And she has.'],['princess','It was never mine alone. It belongs to all four of us, and to everyone we love.'],['princess','Let’s go home, sisters.']]}};
 const STORYAT={1:'pro',4:'castle',7:'mountain'};
 let storyQ=null;
-function story(id,done){const S=STORY[id];if(!S){done&&done();return}storyQ={id,i:0,done};save.story=save.story||{};save.story[id]=1;persist();storyPage()}
+var PROIN={spark:'Sunny leads the Spark into Whispering Woods. She still has pine needles in her hair from the great oak.',scholar:'Sunny leads the Scholar into Whispering Woods. The marsh mist thins behind them.',guardian:'Sunny leads the Guardian into Whispering Woods. Pip rides on her shoulder, watching the trees.',princess:null};
+function proFix(){const S=STORY.pro;if(!S._o)S._o=S.lines.map(l=>l.slice());const h=save.proHero||'princess';S.lines=S._o.map(([sp,t],i)=>i===0&&PROIN[h]?['_',PROIN[h]]:[sp==='princess'?h:sp,t])}
+function story(id,done){if(id==='pro')proFix();const S=STORY[id];if(!S){done&&done();return}storyQ={id,i:0,done};save.story=save.story||{};save.story[id]=1;persist();storyPage()}
 function storyPage(){const q=storyQ,S=STORY[q.id],[h,txt]=S.lines[q.i],H=HEROES[h]||{name:'',rc:'#e8d9b0'};const scn=!!(L&&(state==='ending'||state==='clear'));if(scn)banner=null;
   const img=!HEROES[h]?'<div class="stp" style="display:flex;align-items:center;justify-content:center;font-size:40px">📖</div>':PORT[h]?`<img class="stp" src="sheet/portrait_${h}.png" alt="">`:`<canvas data-hero="${h}" class="stp"></canvas>`;
   if(scn){sceneSetup(q.id);showMenu(`<div class="txt story scene" style="--rc:${H.rc}"><span class="small" style="opacity:.8">${S.title} · ${q.i+1}/${S.lines.length}</span> <button data-act="stnext">${q.i<S.lines.length-1?'Next ▶':'Continue ▶'}</button><button class="alt" data-act="stskip">Skip</button></div>`);say(txt,h);return}
@@ -1535,7 +1537,7 @@ function extrasMenu(){const rb=save.rushBest,tt=Object.keys(save.times||{}).leng
 function rushNext(){const n=[3,6,10][RUSH.i];startLevel(n);MODE='rush';const pre=L.cps[L.cps.length-1];act('go');P.x=pre.x+20;P.y=pre.y-P.h-2;if(P2){P2.x=P.x-36;P2.y=P.y+P.h-P2.h}camX=clamp(P.x-W*.36,0,L.end-W);for(const c of L.cps)c.on=true;L.cpActive={x:pre.x,y:pre.y};banner={t:'Boss Rush · '+(RUSH.i+1)+' of 3',s:BOSSNAME[['guardian','regent','dragon'][RUSH.i]],life:150}}
 // ---------- training grove ----------
 // ---------- the prologue: twelve levels, three per sister (n = 21…32) ----------
-var PROSTORY={21:'bridge'};
+var PROSTORY={21:'pspark'};
 STORY.bridge={title:'Prologue · The Bridge',bg:'#22303c',lines:[
  ['_','Once upon a time, in a small but proud and honourable kingdom, four sisters lived happily with their mother and father.'],
  ['princess','What a wonderful day at the market! Spark, you’re covered in honey.'],
@@ -1545,8 +1547,8 @@ STORY.bridge={title:'Prologue · The Bridge',bg:'#22303c',lines:[
  ['guardian','Mother, Father, hold on to the little ones. I’ll ask the driver to go slowly.'],
  ['_','Halfway across, there was a CRACK… and a deep rumble. The old bridge gave way.'],
  ['_','The river took the carriage, and the rushing water carried the four sisters apart.'],
- ['_','When they woke on the banks, far from one another, Mother and Father were gone.'],
- ['_','When the Spark opened her eyes, she was all alone, clinging to a rock in the river.']]};
+ ['_','When they woke on the banks, far from one another, Mother and Father were gone.']]};
+STORY.pspark={title:'Prologue · The Spark',bg:'#22303c',lines:[['_','When the Spark opened her eyes, she was all alone, clinging to a rock in the river.']]};
 var PROLV=[
  {name:'The Riverbank',part:'Prologue · The Spark',bg:'forest',pool:[],tip:'Hop across the river on stones, rafts and crocodiles. Look for a friend at the end!',wonder:'float',pro:1,hero:'spark',mus:'forest:1',dog:'meet',
   meet:[['*','A white and yellow dog paddles out of the river and shakes herself dry… all over the Spark!'],['spark','Hey! You’re all wet. And… warm.'],['spark','Can you help me find my sisters?'],['*','Her collar has a little tag. It says SUNNY.'],['spark','Sunny! Okay, Sunny. Let’s go!']]},
@@ -2159,13 +2161,13 @@ function coopScreen(){const c=save.coop=save.coop||{on:false,hero:'spark'};
 function titleScreen(){setTimeout(autoLinkStart,0);
   banner=null;flash=0;state='title';pauseBtn.style.display='none';L=gen(3);P=null;TS=null;P2=null;TS2=BIRD2=FOX2=null;pshots=[];eshots=[];parts=[];BIRD=null;FOX=null;vista=0;cast=null;
   let grid='';for(let i=1;i<=10;i++)grid+=`<button class="alt" data-act="level" data-n="${i}" ${i>save.unlocked?'disabled':''}>${i>save.unlocked?'🔒':i}${i<=save.unlocked&&save.medals&&save.medals[i]?'<small class="mdl">'+((save.medals[i]&2?'🎁':'')+(save.medals[i]&4?'⭐':'')+(save.medals[i]&8?'🔑':''))+'</small>':''}</button>`;
-  const newP=!proDone()&&(save.unlocked||1)<=1;const cont=newP?`<button data-act="prologue">${save.pro?'Continue · '+PROLV[proNext()-21].name:'Begin Journey'}</button><br>`:save.unlocked>1&&save.unlocked<=10?`<button data-act="level" data-n="${save.unlocked}">Continue · ${LV[save.unlocked-1].name}</button><br>`:'';
+  const newP=!proDone()&&(save.unlocked||1)<=1;const cont=newP?`<button data-act="prologue">${save.proHero?'Continue · '+PROLV[proNext()-21].name:'Begin Journey'}</button><br>`:save.unlocked>1&&save.unlocked<=10?`<button data-act="level" data-n="${save.unlocked}">Continue · ${LV[save.unlocked-1].name}</button><br>`:'';
   const sis=artMode()==='sheet'&&PORT.princess;
   MODE='normal';RUSH=null;const pr=curProf()||{name:'Player 1'};
   showMenu(`<button class="alt pchip" data-act="profiles">👤 ${esc(pr.name)}</button><div class="txt"><img class="logo" src="ui/logo.png" alt="The Lost Crown"><div class="tagline">Four Sisters. One Destiny.</div>
   ${sis?`<div class="sisters">${HORDER.map(h=>`<img src="sheet/portrait_${h}.png" alt="${HEROES[h].name}">`).join('')}</div>`:`<div class="heroes mini">${HORDER.map(h=>`<canvas data-hero="${h}"></canvas>`).join('')}</div>`}
   <div class="sub">Journey through forests, castles and mountains to reclaim the stolen crown.</div>
-  ${save.resume&&lvMeta(save.resume.n)?`<button data-act="rescamp">🔥 Resume · ${save.resume.n<=10?save.resume.n+'. ':''}${lvMeta(save.resume.n).name} (campfire ${save.resume.cp+1})</button><br>`:''}${cont}${!newP?`<button ${cont?'class="alt"':''} data-act="level" data-n="1">${save.unlocked>1?'New Journey':'Begin Journey'}</button>`:''}${!proDone()&&!newP?'<br><button class="alt" data-act="prologue">📖 Play the prologue</button>':''}
+  ${save.resume&&lvMeta(save.resume.n)?`<button data-act="rescamp">🔥 Resume · ${save.resume.n<=10?save.resume.n+'. ':''}${lvMeta(save.resume.n).name} (campfire ${save.resume.cp+1})</button><br>`:''}${cont}${!newP?`<button ${cont?'class="alt"':''} data-act="level" data-n="1">${save.unlocked>1?'New Journey':'Begin Journey'}</button>`:''}${!proDone()&&!newP?'<br><button class="alt" data-act="prologue">📖 Play the prologue</button>':''}${save.won&&proDone()&&!PROH.every(proHas)?'<br><button class="alt" data-act="promap">📖 The other sisters’ stories</button>':''}
   <button ${cont||save.resume?'class="alt"':''} data-act="map">🗺️ Kingdom map</button><br>
   ${questLine()}<div class="tsm"><button class="alt" data-act="dress">🎀 Dress-up</button>${save.sunnyGone||save.mems?'<button class="alt" data-act="membook">🐾 Sunny’s memories</button>':''}${bkNudge()?'<div class="small" style="color:#ffe38a">💾 Grown-ups: back up your progress in ⚙️ Settings → Grown-up corner.</div>':''}<button class="alt" data-act="mpmenu">👫 Play together</button><button class="alt" data-act="stickers">📒 Stickers · ${Object.keys(save.stickers||{}).length}/${STK.length}</button><button class="alt" data-act="train">🎯 Training</button><button class="alt" data-act="coop">👭 Two players${save.coop&&save.coop.on?' ✓':''}</button>${save.won?'<button class="alt" data-act="extras">🔥 Extras</button>':''}<br>
   <button class="alt" data-act="settings">⚙️ Settings</button><button class="alt" data-act="update">🔄 Check for updates</button><button class="alt" data-act="shop">💎 Shop · ${save.gems||0}</button><button class="alt" data-act="storymenu">📜 Story</button><button class="alt" data-act="treasures">🏆 Treasures · ${HORDER.reduce((a,h)=>a+ownedCount(h),0)}/40</button><button class="alt" data-act="art">🖌️ Art: ${artName()}</button><button class="alt" data-act="lab">🎨 Sprite Lab</button>${installEv?'<button class="alt" data-act="install">📲 Install app</button>':''}</div>
@@ -2188,12 +2190,13 @@ function act(a,n,h){if(typeof mpAct==='function'&&mpAct(a,n,h))return;
   if(NET.on&&NET.role==='guest'&&(a==='next'||a==='retry'||a==='level'||a==='map')){mpLobby();return}
   if(NET.on&&NET.role==='host'&&L&&(a==='next'&&L.n<10||a==='retry')){netStart(a==='next'?L.n+1:L.n);return}
   if(NET.on&&a==='title')netReset();
-  if(a==='prologue'){score=0;runTime=0;levelStartScore=0;proStart(proNext())}
+  if(a==='prologue'){score=0;runTime=0;levelStartScore=0;proMig();if(!save.proHero)story('bridge',proPick);else proStart(proNext())}
+  else if(a==='propick'){proMig();save.proHero=h;persist();sfx('pick');proStart(proBase(h))}
   else if(a==='pronext')proAfter();
   else if(a==='care')careDo(n);
   else if(a==='voiceon'){OPT.voice=true;persist();if(storyQ)storyPage()}
   else if(a==='promap')promap();
-  else if(a==='proplay'){score=0;runTime=0;levelStartScore=0;startLevel(+n);L.replay=1}
+  else if(a==='proplay'){score=0;runTime=0;levelStartScore=0;if(+n>20&&+n<40&&!proOpen(+n))return;if(+n>20&&+n<40&&!save.proLv[+n])proStart(+n);else{startLevel(+n);L.replay=1}}
   else if(a==='pnote'){const f=NOTEGO;NOTEGO=null;f&&f()}
   else if(a==='membook')memBook();
   else if(a==='level'&&+n>=7&&+n<=10&&MODE==='normal'&&proDone()&&!save.sunnyGone)sunnyPass(+n);
@@ -2537,8 +2540,19 @@ var ITEMS={
  bird:{t:'A bird friend!',s:'Press 🐦 to send your bird. It pecks foes and pulls far levers.',ic:'🐦',lines:[['scholar','There you go, little one. You’re free.'],['*','The bird lands on the Scholar’s shoulder and stays.']]},
  armour:{t:'Armour and shield!',s:'Hold 🛡️ to block. Your cleave can break the strongest walls!',ic:'🛡️',lines:[['guardian','My armour. I can protect people again.']]},
  sword:{t:'The royal sword!',s:'Press 🗡️ to throw your sword. It cuts ropes and hits far levers!',ic:'🗡️',lines:[['princess','Mother’s sword, from the carriage. I’ll keep it safe for her.']]}};
-function proDone(){return (save.pro||0)>=PROB.length}
-function proNext(){return 21+Math.min(save.pro||0,PROB.length-1)}
+var PROH=['spark','scholar','guardian','princess'],PNAME={spark:'Spark',scholar:'Scholar',guardian:'Guardian',princess:'Princess'};
+function proBase(h){return 21+Math.max(0,PROH.indexOf(h))*3}
+function proMig(){if(save.proLv)return;save.proLv={};const u=Math.min(save.pro||0,12);for(let i=0;i<u;i++)save.proLv[21+i]=1;if(u>0&&!save.proHero)save.proHero=PROH[Math.floor((u-1)/3)]}
+function proHas(h){proMig();return [0,1,2].every(j=>save.proLv[proBase(h)+j])}
+function proDone(){proMig();return !!save.proHero&&proHas(save.proHero)}
+function proNext(){proMig();const b=proBase(save.proHero||'spark');for(let j=0;j<3;j++)if(!save.proLv[b+j])return b+j;return b+2}
+function proOpen(n){proMig();const h=PROH[Math.floor((n-21)/3)],j=(n-21)%3;if(h!==save.proHero&&!save.won)return false;return j===0||!!save.proLv[n-1]}
+function proPick(){showMenu(`<div class="txt"><div class="kick">Prologue</div><h2>Whose story will you follow?</h2><div class="sub">The river carried the four sisters apart. Choose one sister and walk her road back to the others.</div><div class="heroes">${PROH.map(h=>`<button class="hc" data-act="propick" data-h="${h}">${PORT[h]?`<img src="sheet/portrait_${h}.png" alt="" style="width:64px;height:64px;object-fit:contain">`:`<canvas data-hero="${h}"></canvas>`}<b style="color:${HEROES[h].rc}">The ${PNAME[h]}</b></button>`).join('')}</div><div class="small">The other three stories open once the crown is home.</div><button class="alt" data-act="title">Back</button></div>`)}
+var PROEND={spark:'From the treetop, the Spark spots a red ribbon blowing toward the forest. Sunny leads her into Whispering Woods. Somewhere among the trees, three campfires are burning.',
+ scholar:'Sunny leads the Scholar out of the marsh and into Whispering Woods. Somewhere among the trees, three campfires are burning.',
+ guardian:'A cloaked rider watches from the hill, then vanishes. Sunny leads the Guardian and Pip into Whispering Woods. Somewhere among the trees, three campfires are burning.',
+ princess:'Sunny leads the Princess into Whispering Woods. Somewhere among the trees, three campfires are burning.'};
+function proEnd(){if(!L.lv.endCh)return null;return !save.reunited&&L.lv.hero===save.proHero?PROEND[L.lv.hero]:L.lv.endCh}
 function proStart(n){const go=()=>startLevel(n);if(PROSTORY[n]&&!(save.story||{})[PROSTORY[n]])story(PROSTORY[n],go);else go()}
 function abLock(){return !!(L&&L.lv&&L.lv.pro&&!L.itemGot)}
 function dogStart(){DOG=null;if(!L||!P||P.p2)return;if(L.lv.dog==='with'||dogMain())DOG={old:L.n>=4&&L.n<=6,grounded:1,x:P.x-40,y:P.y+P.h,face:1,trail:[],t:0,ward:1,sit:0,bark:0,heart:0,vx:0}}
@@ -2597,11 +2611,10 @@ function drawDog(){const D=DOG;if(!D)return;const x=D.x-camX;if(x<-60||x>W+60)re
   if(D.scared)emo('💦',x+12,D.y-46,12);
   if(D.heart>0){ctx.save();ctx.globalAlpha=Math.min(1,D.heart/30);emo('💛',x,D.y-50-(120-D.heart)*.15,14);ctx.restore()}
   if(D.meet&&P&&Math.abs(D.x-(P.x+P.w/2))<360){ctx.save();ctx.font='900 12px Nunito, system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText('Woof?',x,D.y-58);ctx.fillStyle='#ffe38a';ctx.fillText('Woof?',x,D.y-58);ctx.restore()}}
-function proClear(){if(save.resume&&save.resume.n===L.n)delete save.resume;state='clear';pauseBtn.style.display='none';campBtn.style.display='none';bankGems();const i=L.n-21;save.pro=Math.max(save.pro||0,i+1);persist();sfx('clear');jingle();
-  const nx=L.n+1,more=PROB[nx-21];const endCh=L.lv.endCh;if(endCh)setTimeout(()=>say(endCh,'_'),400);
+function proClear(){if(save.resume&&save.resume.n===L.n)delete save.resume;state='clear';pauseBtn.style.display='none';campBtn.style.display='none';bankGems();const i=L.n-21;proMig();save.proLv[L.n]=1;save.pro=Math.max(save.pro||0,i+1);persist();sfx('clear');jingle();
+  const nx=L.n+1,more=(L.n-21)%3<2&&PROB[nx-21];const endCh=proEnd();if(endCh)setTimeout(()=>say(endCh,'_'),400);
   showMenu(`<div class="txt"><div class="kick">${L.lv.part}</div><h2>${L.lv.name}</h2><div class="sub">Level complete!</div><div class="tip">💎 ${L.gems||0} gems collected · ${save.gems||0} total</div>${endCh?`<div class="sub">${endCh}</div>`:''}<button data-act="pronext">${more?'Next: '+PROLV[nx-21].name:'Continue ▶'}</button><br><button class="alt" data-act="title">Menu</button></div>`)}
-function proAfter(){const nx=L.n+1;if(PROB[nx-21]){proStart(nx);return}if(proDone()){act('level','1');return}
-  showMenu(`<div class="txt"><div class="kick">Prologue</div><h2>To be continued…</h2><div class="sub">The Scholar, the Guardian and the Princess are still out there somewhere. Their chapters are coming soon!</div><div class="small">Until then, the main journey is open.</div><button data-act="title">OK</button></div>`)}
+function proAfter(){const nx=L.n+1;if((L.n-21)%3<2&&PROB[nx-21]){proStart(nx);return}if(!save.reunited&&proDone()){act('level','1');return}promap()}
 
 ITEMS.pip={t:'Pip the hamster!',s:'Stand still near a high lever, and Pip will scurry up and pull it.',ic:'🐹',lines:[['*','A tiny hamster is stuffing his cheeks in a grain sack.'],['guardian','Hello, little one. Are you lost too?'],['*','He climbs up onto her shoulder and squeaks. The Guardian names him Pip.']]};
 function pipOn(){return !!(L&&L.lv&&(L.lv.pip||L.pipGot)&&P&&P.hero==='guardian'&&!P.p2)}
@@ -2661,14 +2674,26 @@ function sunnyPass(n){SPN=n;score=0;runTime=0;levelStartScore=0;parentNote('sunn
 function gbClear(){if(save.resume&&save.resume.n===L.n)delete save.resume;state='clear';pauseBtn.style.display='none';campBtn.style.display='none';bankGems();persist();
   if(L.replay){story('bury',()=>mapScreen());return}
   story('bury',()=>{const go=()=>startLevel(SPN||7);if(!(save.story||{}).mountain)story('mountain',go);else go()})}
-function reunionSetup(n){if(n!==1||NET.on||MODE!=='normal'||!proDone()||save.reunited)return;const cs=L.cps.slice().sort((a,b)=>a.x-b.x);
-  L.reunion=1;L.joined=['princess'];L.lv=Object.assign({},L.lv,{hero:'princess'});
-  L.sisAt=[{h:'spark',x:(cs[0]||{x:900}).x+70,y:(cs[0]||{y:370}).y},{h:'scholar',x:(cs[1]||{x:2600}).x+70,y:(cs[1]||{y:370}).y},{h:'guardian',x:L.goal.x-260,y:L.goal.y}];const jx={princess:-1e9,spark:L.sisAt[0].x,scholar:L.sisAt[1].x,guardian:L.sisAt[2].x};for(const t of L.talks)t.lines=t.lines.filter(([h])=>!(h in jx)||t.x>=jx[h]+40);L.talks=L.talks.filter(t=>t.lines.length&&!/Regent/.test(t.lines.map(l=>l[1]).join(' ')))}
+function reunionSetup(n){if(n!==1||NET.on||MODE!=='normal'||!proDone()||save.reunited)return;const cs=L.cps.slice().sort((a,b)=>a.x-b.x),me=save.proHero,ot=PROH.filter(h=>h!==me);
+  L.reunion=1;L.joined=[me];L.lv=Object.assign({},L.lv,{hero:me});if(me==='guardian')L.pipGot=true;
+  L.sisAt=[{h:ot[0],x:(cs[0]||{x:900}).x+70,y:(cs[0]||{y:370}).y},{h:ot[1],x:(cs[1]||{x:2600}).x+70,y:(cs[1]||{y:370}).y},{h:ot[2],x:L.goal.x-260,y:L.goal.y}];const jx={[me]:-1e9};for(const S of L.sisAt)jx[S.h]=S.x;for(const t of L.talks)t.lines=t.lines.filter(([h])=>!(h in jx)||t.x>=jx[h]+40);L.talks=L.talks.filter(t=>t.lines.length&&!/Regent/.test(t.lines.map(l=>l[1]).join(' ')))}
+var REUF={spark:f=>[['spark',PNAME[f].toUpperCase()+'!'],[f,'Spark! You’re safe!'],['spark','Sunny found me in the river! And I climbed the biggest tree in the world!']],
+ scholar:f=>[['scholar','You found me! Well… Sunny found me.'],[f,'I knew you’d be somewhere quiet.'],['scholar','I kept thinking. About the bridge. I haven’t stopped.']],
+ guardian:f=>[['guardian',PNAME[f]+'! Come here.'],['*','The Guardian holds on tight. Pip squeaks on her shoulder.'],['guardian','I counted every night. I kept coming up short.']],
+ princess:f=>[['princess','You came! I kept the lanterns lit so you’d find me.'],[f,'We saw them. All the way through the trees.'],['princess','I knew someone would.']]};
+var REUK={spark:[['spark','I found Princess’s ribbon, up in a tree! It blew all the way from the bridge.']],
+ scholar:[['scholar','Look at this stone from the bridge. Somebody CUT it.']],
+ guardian:[['guardian','I saw a cloaked rider watching us from a hill.']],
+ princess:[['princess','The castle flies a grey flag now. Someone is sitting on Father’s throne.']]};
+function reuLines(h){const me=save.proHero||'princess',n=L.joined.length;let o=REUF[h](me).concat(REUK[h]);
+  if(n===2)o=o.concat(REUK[me]);
+  if(n>=4)o.push([me,'A ribbon. A cut stone. A rider. A grey flag.'],[h,'This was no accident.'],['*','All four sisters hold on to one another, and nobody lets go first.'],['*','Team-ups are ready! Press 🤝 to call a sister for help.']);
+  else o.push(['*','Now you can switch to the '+PNAME[h]+' at any campfire.']);return o}
 var REU={spark:[['spark','PRINCESS!'],['princess','Spark! You’re safe!'],['spark','Sunny found me in the river! And I found your ribbon!'],['*','Now you can switch to the Spark at any campfire.']],
  scholar:[['scholar','You found me! Well… Sunny found me.'],['scholar','Look at this stone from the bridge. Somebody CUT it.'],['princess','Cut? Then somebody did this on purpose…'],['*','Now you can switch to the Scholar at campfires too.']],
  guardian:[['guardian','Sisters!'],['*','The Guardian hugs all three of them at once. Pip squeaks on her shoulder.'],['guardian','I saw a cloaked rider watching us from a hill.'],['princess','And the castle flies a grey flag now. This was no accident.'],['*','Team-ups are ready! Press 🤝 to call a sister for help.']]};
 function updExtra2(){if(!L||!P||P.p2)return;
-  if(L.sisAt)for(const S of L.sisAt){if(S.j)continue;if(Math.abs(P.x+P.w/2-S.x)<80&&Math.abs(P.y+P.h-S.y)<120){S.j=1;L.joined.push(S.h);if(S.h==='guardian')L.pipGot=true;sfx('clear');jingle();burst(S.x,S.y-30,'#fff3a0',30,4);TALK.push(...REU[S.h].map(([h,t])=>({h,t})))}}
+  if(L.sisAt)for(const S of L.sisAt){if(S.j)continue;if(Math.abs(P.x+P.w/2-S.x)<80&&Math.abs(P.y+P.h-S.y)<120){S.j=1;L.joined.push(S.h);if(S.h==='guardian')L.pipGot=true;sfx('clear');jingle();burst(S.x,S.y-30,'#fff3a0',30,4);TALK.push(...reuLines(S.h).map(([h,t])=>({h,t})))}}
   if(DOG&&DOG.stuck&&Math.abs(DOG.x-(P.x+P.w/2))>600){const c=L.cps.find(c=>c.on&&Math.abs(c.x-(P.x+P.w/2))<90);if(c){DOG.stuck=0;DOG.trail=[];DOG.x=c.x-30;DOG.y=c.y;DOG.heart=100;popText(c.x,c.y-60,'Sunny caught up, slowly but surely')}}
   if(save.sunnyGone&&L.n>=7&&L.n<=10&&MODE==='normal'&&(P.still||0)>60){const c=L.cps.find(c=>c.on&&!c.mem&&Math.abs(c.x-(P.x+P.w/2))<90);if(c){c.mem=1;campMemory(c)}}}
 function campMemory(c){save.mems=save.mems||{};const st=L.n<=8?0:L.n===9?1:2;const pool=MEMC[st];const pick=pool.find(([id])=>!save.mems[id])||pool[Math.floor(Math.random()*pool.length)];
@@ -2709,8 +2734,8 @@ function oldDogStep(D,fx,fy){
   else if(D.threat.dead){D.threat=null;D.scared=0;D.heart=150;save.protects=(save.protects||0)+1;if(save.protects>=3)stick('protector');persist();popText(fx,fy-70,'You protected Sunny! 💛')}
   else if(Math.abs(D.threat.x-D.x)>220){D.threat=null;D.scared=0}
   return false}
-function promap(){const u=save.pro||0,ch=[['spark','The Spark'],['scholar','The Scholar'],['guardian','The Guardian'],['princess','The Princess']];
-  showMenu(`<div class="txt"><div class="kick">Prologue</div><h2>Four paths to the forest</h2><div class="sub">Replay any part of the sisters’ journeys.</div>${ch.map(([h,t],i)=>`<div class="small" style="margin:8px 0 2px;color:${HEROES[h].rc}"><b>${t}</b></div><div class="shop">${[0,1,2].map(j=>{const n=21+i*3+j,ok=i*3+j<=u;return `<button class="alt" data-act="proplay" data-n="${n}" ${ok?'':'disabled'}>${ok?PROLV[n-21].name:'🔒'}<i>${i*3+j<u?'✓':ok?'next':''}</i></button>`}).join('')}</div>`).join('')}${save.sunnyGone?'<div class="small" style="margin:8px 0 2px"><b>A goodbye</b></div><div class="shop"><button class="alt" data-act="proplay" data-n="40">🌼 Sunny’s Hill<i>✓</i></button></div>':''}<button class="alt" data-act="map">Back to the map</button></div>`)}
+function promap(){proMig();const ch=PROH.map(h=>[h,'The '+PNAME[h]]);
+  showMenu(`<div class="txt"><div class="kick">Prologue</div><h2>Four paths to the forest</h2><div class="sub">${save.won?'Walk each sister’s road back to the others.':'You are following the '+PNAME[save.proHero||'spark']+'. The other three stories open once the crown is home.'}</div>${ch.map(([h,t],i)=>`<div class="small" style="margin:8px 0 2px;color:${HEROES[h].rc}"><b>${t}</b>${h!==save.proHero&&!save.won?' · 🔒 after the journey':''}</div><div class="shop">${[0,1,2].map(j=>{const n=21+i*3+j,ok=proOpen(n),dn=!!save.proLv[n];return `<button class="alt" data-act="proplay" data-n="${n}" ${ok?'':'disabled'}>${ok?PROLV[n-21].name:'🔒'}<i>${dn?'✓':ok?'next':''}</i></button>`}).join('')}</div>`).join('')}${save.sunnyGone?'<div class="small" style="margin:8px 0 2px"><b>A goodbye</b></div><div class="shop"><button class="alt" data-act="proplay" data-n="40">🌼 Sunny’s Hill<i>✓</i></button></div>':''}<button class="alt" data-act="map">Back to the map</button></div>`)}
 
 function lvMeta(n){return n===40?GBLV:n>20?PROLV[n-21]:n>=1&&n<=10?LV[n-1]:null}
 Object.assign(STORY.bridge,{mus:'gentle:1',musAt:{6:'sad:1'}});Object.assign(STORY.pro,{mus:'gentle:2'});Object.assign(STORY.celebrate,{mus:'gentle:3',musAt:{3:'sad:2'}});
@@ -2731,22 +2756,23 @@ Object.assign(STORY.sunnybye,{mus:'sad:3'});Object.assign(STORY.bury,{mus:'sad:4
 })();
 // campfire beats: one plays the first time the sisters reach each lit campfire. Each sister meets loneliness, isolation, regret and fear in her own way.
 var CAMP2={
- 1:[['s1',[['spark','Nobody wants to play. Everybody’s sad.'],['princess','…Tag. You’re it.'],['spark','HA! No fair! Come back!']]],
-    ['g1',[['guardian','One, two, three. One, two, three.'],['princess','We’re all here, Guardian.'],['guardian','I know. I just need to count.']]]],
- 2:[['s2',[['spark','Is today the day we find Mother and Father?'],['guardian','Maybe tomorrow.'],['spark','You said that yesterday.'],['guardian','I’ll say it every day until it’s true.']]]],
- 3:[['p1',[['scholar','You’re sitting all the way over there.'],['princess','I’m fine.'],['scholar','You always look after us. Who looks after you?'],['princess','…I cried in the cave. I didn’t want you to know.'],['scholar','Sit here. I’ll keep the light on.']]]],
- 4:[['c1b',[['scholar','There are swallows nesting in the gatehouse. Nobody else looked up.'],['guardian','Show me.'],['guardian','…What else do you see that we don’t?']]]],
- 5:[['g2',[['guardian','Mother would know which way. Father would know what to say.'],['guardian','There’s nobody older than me to ask.'],['princess','You’re doing it right.'],['spark','You’re doing it REALLY right.']]],
-    ['s3',[['spark','It’s too dark down here. I’m not scared. …I’m a bit scared.'],['guardian','Hum Mother’s song. I’ll hum it with you.'],['spark','Two is louder than one.']]]],
- 6:[['c2b',[['spark','Scholar, you’re drawing maps all the way over there again.'],['scholar','I’m thinking.'],['spark','Come and think by the fire. You can bring the map.'],['scholar','…All right. I’ll bring the map.']]]],
- 7:[['s4',[['spark','I told Sunny to hurry up. On the stairs. The day before.'],['princess','She knew you loved her.'],['spark','It’s still true that I said it.'],['princess','Yes. It is.']]]],
- 8:[['p2',[['princess','I told you all “nobody did anything wrong.” I said it too fast.'],['guardian','You wanted us to stop hurting.'],['princess','I wanted ME to stop hurting. Tell me about her again. I’ll listen this time.']]],
-    ['s5',[['spark','I’m not going to ask if today is the day.'],['scholar','You can still ask.'],['spark','I know.']]]],
- 9:[['c3b',[['scholar','That morning, the bridge stones looked wrong. I didn’t say anything. I wasn’t sure.'],['guardian','…I let go of your hands. In the water. I’ve never said it out loud.'],['scholar','I didn’t know you were carrying one too.'],['guardian','Neither of us can go back and fix it.'],['scholar','No. But now there are two of us carrying it.']]],
-    ['p3',[['princess','What if I’m not brave enough for it? For the crown?'],['scholar','You said that out loud.'],['princess','I did. I’m still scared.'],['guardian','Good. So are we.']]]],
- 10:[['all1',[['spark','Sing it. Mother’s song.'],['guardian','I don’t remember all the words.'],['scholar','I remember the middle.'],['princess','I remember the end.'],['spark','And I know the tune! That’s all of it. That’s the whole song.']]]],
- 15:[['s3',[['spark','It’s too dark down here. I’m not scared. …I’m a bit scared.'],['guardian','Hum Mother’s song. I’ll hum it with you.'],['spark','Two is louder than one.']]]],
- 18:[['c4b',[['scholar','I can’t map this. I can’t see the end of it.'],['spark','Then don’t map it. One step.'],['scholar','…Then the next one.']]]]};
+ 2:[['v2g1',[['guardian','One, two, three. One, two, three.'],['scholar','We’re all here, Guardian.'],['guardian','I know. I just need to count.']]],
+    ['v2par1',[['spark','Is today the day we find Mother and Father?'],['princess','I don’t know. I ask it too. Just not out loud.']]]],
+ 3:[['v2p1',[['scholar','You’re sitting all the way over there.'],['princess','I’m fine.'],['scholar','You always look after us. Who looks after you?'],['princess','…I cried in the cave. I didn’t want you to know.'],['scholar','Sit here. I’ll keep the light on.']]],
+    ['v2c1',[['scholar','Father used to ask what I was reading. Nobody’s asked since.'],['guardian','What are you reading?'],['scholar','…It’s about bridges. How they’re built.'],['guardian','Tell me.']]]],
+ 4:[['v2s1',[['spark','Nobody wants to play. Everybody’s sad.'],['guardian','…Tag. You’re it.'],['spark','You NEVER play!'],['guardian','I’m playing now. Run.']]],
+    ['v2c2',[['scholar','Is there room by the fire?'],['princess','There’s always room.'],['scholar','I didn’t bring the book.'],['princess','You can stay anyway.']]]],
+ 5:[['v2g2',[['guardian','Mother would know which way. Father would know what to say.'],['guardian','There’s nobody older than me to ask.'],['scholar','You’re doing it right.'],['princess','We’d tell you if you weren’t.']]],
+    ['v2s2',[['spark','It’s too dark down here. I’m not scared. …I’m a bit scared.'],['princess','Hum Mother’s song. I’ll hum it with you.'],['spark','Two is louder than one.']]]],
+ 6:[['v2p2',[['princess','Mother always says a princess is brave for others. She never said what to do when you aren’t.'],['guardian','You say so. Out loud.'],['princess','I’m scared.'],['guardian','Good. So am I.']]]],
+ 7:[['v2s3',[['spark','I told Sunny to hurry up. On the stairs. The day before.'],['guardian','She knew you loved her.'],['spark','It’s still true that I said it.'],['guardian','Yes. It is. I’ve got one of those too.']]],
+    ['v2c3',[['scholar','I chose this way up. If it’s wrong, that’s on me.'],['princess','Then it’s on all of us. We followed.'],['scholar','Half of my choices have been wrong.'],['princess','Half of them have been right.']]]],
+ 8:[['v2p3',[['princess','I told you all “nobody did anything wrong.” I said it too fast.'],['scholar','You wanted us to stop hurting.'],['princess','I wanted ME to stop hurting. Tell me about her again. I’ll listen this time.']]]],
+ 9:[['v2cg',[['scholar','That morning, the bridge stones looked wrong. I didn’t say anything. I didn’t want to look foolish.'],['guardian','…I let go of your hands. In the water. I’ve never said it out loud.'],['scholar','I didn’t know you were carrying one too.'],['guardian','Neither of us can go back and fix it.'],['scholar','No. But now there are two of us carrying it.']]],
+    ['v2par2',[['princess','I keep Mother’s sword sharp. In case she wants it back.'],['scholar','I kept Father’s place in his book.'],['guardian','I count six every night. Then I count four.'],['spark','I saved them both a seat.']]]],
+ 10:[['v2all',[['spark','Sing it. Mother’s song.'],['guardian','I don’t remember all the words.'],['scholar','I remember the middle.'],['princess','I remember the end.'],['spark','And I know the tune! That’s all of it. That’s the whole song.']]]],
+ 15:[['v2s2',[['spark','It’s too dark down here. I’m not scared. …I’m a bit scared.'],['princess','Hum Mother’s song. I’ll hum it with you.'],['spark','Two is louder than one.']]]],
+ 18:[['v2c4',[['scholar','I can’t map this. I can’t see the end of it.'],['princess','Then don’t map it. I’ll hold the light. One step.'],['scholar','…Then the next one.']]]]};
 function campStory(){if(!L||MODE!=='normal'||NET.on||state!=='play'||!P||L.reunion||TALK.length||curT)return;const pool=CAMP2[L.n];if(!pool)return;
   const c=L.cps.find(c=>c.on&&!c.s2&&Math.abs(c.x-(P.x+P.w/2))<70);if(!c)return;c.s2=1;save.cs2=save.cs2||{};const pk=pool.find(([id])=>!save.cs2[id]);if(!pk)return;
   save.cs2[pk[0]]=1;persist();TALK.push(...pk[1].map(([h,t])=>({h,t})))}
@@ -2754,11 +2780,56 @@ function campStory(){if(!L||MODE!=='normal'||NET.on||state!=='play'||!P||L.reuni
 function storySetup(n){if(!L||MODE!=='normal'||NET.on||L.reunion||(L.lv&&L.lv.pro))return;const end=L.end||(L.goal?L.goal.x:3000),X=f=>Math.round(end*f),T=(f,lines)=>L.talks.push({x:X(f),lines,done:false});
   if(n===2){T(.3,[['spark','Last one there is a slowpoke!'],['guardian','Spark! Stay where I can see you!'],['spark','You’re not Mother!']]);T(.62,[['princess','Spark. She’s only frightened of losing you.'],['spark','…I only run so nobody can leave ME behind.']])}
   if(n===3){T(.25,[['guardian','Spark. I shouted because I was scared. I’m sorry.'],['spark','I’m sorry I said you’re not Mother.'],['guardian','I’m not. I’m your sister. That’s enough.']]);T(.8,[['guardian','There’s a bridge ahead. Spark… you go first.'],['spark','Really?'],['guardian','Really. I’ll be right behind you.']])}
-  if(n===4){T(.86,[['spark','The sewers! Come on, it’ll be fun!'],['scholar','What if the tunnels flood? What if we get lost? What if…'],['spark','You ALWAYS say what if!'],['scholar','…Because nobody said it at the bridge.']])}
-  if(n===5||n===16){T(.08,[['spark','Scholar? I didn’t mean it. Your what-ifs keep us safe.'],['scholar','Some of them do. I’m learning which.'],['scholar','It’s dark ahead. I’ll go first this time.'],['spark','I’ll walk right behind you.']])}
+  if(n===4){T(.86,[['guardian','We take the main stair. I’ve decided.'],['scholar','The sewers are faster. You’d know that if you ever asked.'],['guardian','I don’t have time to ask!'],['scholar','You don’t have time to be wrong, either.']])}
+  if(n===5||n===16){T(.08,[['guardian','Scholar. Which way would you go from here?'],['scholar','…You’re asking me?'],['guardian','I should have asked at the gate.'],['scholar','I should have said it kinder. Left, I think. I’m not certain.'],['guardian','Left, then. If it’s wrong, we’re wrong together.']])}
   if(n===6){T(.06,[['princess','Wait here. A princess is brave for others. I’ll face the Regent alone.'],['guardian','No.'],['princess','Stay. Please.']]);T(.4,[['princess','The hall is so big. And so quiet.'],['princess','…I don’t want to do this by myself.']]);T(.62,[['guardian','You don’t get to leave us behind either.'],['princess','Come in with me? All of you?'],['spark','We were already coming.'],['princess','Guardian… will you carry the lantern?']])}
   if(n===8){T(.45,[['guardian','This wall needs breaking. …Will you help me?'],['scholar','You’ve never asked before.'],['guardian','I’m asking now.']])}
   if(n===10){T(.1,[['guardian','Spark. You cross first.'],['spark','You’re not going to hold my hood?'],['guardian','No. I’m not looking away. I’m just not holding on so tight.']])}}
+// ---------- Sunny helps: she warns of danger, comforts, scares off and fights monsters, and leads to puzzles ----------
+var SUNW=[];
+var SUNC={spark:'Good girl, Sunny. I’m okay. I’m okay now.',princess:'Thank you, Sunny. I can keep going.',scholar:'You always know, don’t you?',guardian:'…All right. One minute. Then we go on.'};
+function sunOK(){return !!(DOG&&!DOG.meet&&P&&!P.p2&&!NET.on&&state==='play'&&L&&!L.bossOn&&!CUT)}
+function sunWarn(D,x,y,dx,txt){D.bark=26;if(dx)D.face=dx<0?-1:1;sfx('bark');popText(D.x,D.y-46,txt||(D.old?'woof…':'Grrr! Woof!'));SUNW.push({x,y,life:90,ic:'❗'})}
+function sunMons(){if(!L)return;for(const m of L.mons){if(!(m.sunFlee>0))continue;m.sunFlee--;if(m.dead||!(m.calm>0)){m.sunFlee=0;continue}const nx=m.x+m.sunDir*2.4;m.x=m.lo!=null&&m.hi!=null?clamp(nx,m.lo,m.hi-m.w):nx;m.face=m.sunDir}}
+function sunHelp(){const D=DOG;if(!sunOK())return;const fx=P.x+P.w/2,fy=P.y+P.h;if(D.cd>0)D.cd--;
+  // comfort: she runs to a hurt sister, and snuggles one who is down to her last heart
+  if(D.lh==null){D.lh=P.hearts;D.lf=L.falls}
+  if(P.hearts<D.lh||L.falls>D.lf){D.heart=110;if(frame-(D.whT||0)>200){D.whT=frame;sfx('whine')}if(!D.act&&!D.stuck&&!P.down)D.act={k:'comfort',t:0}}
+  D.lh=P.hearts;D.lf=L.falls;
+  {const lit=L.cps.filter(c=>c.on).length;if(lit!==D.lit){D.lit=lit;D.lick=0}}
+  if(!D.lick&&P.hearts===1&&P.max>1&&(P.still||0)>70&&!P.down&&Math.abs(D.x-fx)<80&&Math.abs(D.y-fy)<50){D.lick=1;P.hearts=2;D.lh=2;D.heart=150;D.happy=50;sfx('whine');sfx('pick');burst(fx,P.y+P.h/2,'#ffb7c8',18,3);popText(fx,P.y-14,'Sunny snuggles close. +1 ❤');if(!L.sunSaid){L.sunSaid=1;TALK.push({h:P.hero,t:SUNC[P.hero]})}}
+  // warn: monsters on any side, and traps ahead
+  if(!(D.bark>0)){let w=0;
+    for(const m of L.mons){if(m.dead||m.barked||m.calm>0||m.boss||m.dummy)continue;const dx=m.x+m.w/2-fx;if(Math.abs(dx)<320&&Math.abs(m.y+m.h-fy)<170){m.barked=1;sunWarn(D,m.x+m.w/2,m.y-12,dx);w=1;break}}
+    if(!w&&!(D.hzT>frame))for(const set of [L.spikes,L.traps,L.iceTraps||[]]){for(const k of set){if(k.sw||k.armed===false)continue;const hx=clamp(fx,k.x,k.x+(k.w||0)),hy=k.gy!=null?k.gy:k.y+(k.h||0),d=(hx-fx)*P.face;if(d>20&&d<220&&Math.abs(hy-fy)<130){k.sw=1;D.hzT=frame+200;sunWarn(D,hx,(k.gy!=null?k.y+24:k.y)-10,hx-fx,D.old?'woof… (careful)':'Woof! Careful!');w=1;break}}if(w)break}}
+  // scare off or fight: a young Sunny charges a monster that gets close
+  if(!D.act&&!D.old&&!D.stuck&&!(D.cd>0)){let best=null,bd=190;for(const m of L.mons){if(m.dead||m.boss||m.dummy||m.champ||m.calm>0||m.stun>0||m.t==='wyrm')continue;const d=Math.abs(m.x+m.w/2-fx);if(d<bd&&Math.abs(m.y+m.h-fy)<80&&Math.abs(m.y+m.h-D.y)<120){bd=d;best=m}}
+    if(best)D.act={k:'fight',m:best,t:0}}
+  // lead: when a sister lingers near a lever she has not pulled, Sunny shows the way
+  if(D.ax==null||Math.abs(fx-D.ax)>260){D.ax=fx;D.at=0}else D.at++;
+  if(!D.act&&!D.stuck&&D.at>300){let lv=null,lb=900;for(const l of L.levers){if(l.on||l.echo||l.bell||(l.sl||0)>=2)continue;const d=Math.abs(l.x-fx);if(d>90&&d<lb&&Math.abs(l.y-fy)<420){lb=d;lv=l}}
+    if(lv){D.at=0;lv.sl=(lv.sl||0)+1;D.bark=26;sfx('bark');if(D.old){D.face=lv.x<D.x?-1:1;popText(D.x,D.y-46,'woof… (that way)');SUNW.push({x:lv.x,y:lv.y-44,life:200,ic:'🐾'})}else{popText(D.x,D.y-46,'Woof! This way!');D.act={k:'lead',l:lv,t:0}}}
+    else if(D.at>720&&!D.old){D.at=0;const gx=L.goal?L.goal.x:L.end;D.act={k:'point',dir:gx<fx?-1:1,t:0};D.bark=26;sfx('bark');popText(D.x,D.y-46,'Woof! This way!')}}}
+function sunAct(D){const A=D.act;if(!sunOK()||P.down||D.stuck){D.act=null;D.trail=[];D.air=false;return false}
+  D.t++;if(D.bark>0)D.bark--;if(D.heart>0)D.heart--;if(D.happy>0)D.happy--;if(D.cd>0)D.cd--;A.t++;D.lh=P.hearts;D.lf=L.falls;const fx=P.x+P.w/2,fy=P.y+P.h;
+  const go=(tx,ty,sp)=>{const dx=tx-D.x,dy=ty-D.y,d=Math.hypot(dx,dy);if(d<sp+2){D.x=tx;D.y=ty;D.vx=0;D.air=false;return true}D.vx=dx/d*sp;D.x+=D.vx;D.y+=dy/d*sp;if(Math.abs(dx)>2)D.face=dx<0?-1:1;D.air=Math.abs(dy)>30;D.sit=0;return false};
+  const home=()=>{D.act={k:'back',t:0}};
+  if(A.k==='comfort'){if(A.arr||go(fx-P.face*24,fy,8)||A.t>70){A.arr=(A.arr||0)+1;D.x=fx-P.face*24;D.y=fy;D.vx=0;D.sit=30;D.face=P.face;if(A.arr>55||Math.abs(P.vx)>2.5){D.act=null;D.trail=[];D.sit=0}}}
+  else if(A.k==='fight'){const m=A.m;if(m.dead||A.t>110||m.calm>0&&!A.hit){D.cd=120;home()}
+    else if(A.hit){A.hit++;D.vx=0;if(A.hit>22)home()}
+    else{const dir=m.x+m.w/2<D.x?-1:1;if(go(m.x+m.w/2-dir*(m.w/2+10),m.y+m.h,8.5)){A.hit=1;D.bark=30;D.cd=420;sfx('bark');burst(m.x+m.w/2,m.y+m.h/2,'#fff3c0',12,3);
+      if(m.hp<=2&&m.t!=='knight'){m.calm=260;m.sunFlee=260;m.sunDir=(m.x+m.w/2<fx?-1:1);m.barked=1;if(m.t==='archer'||m.t==='bomber')m.tm=Math.max(m.tm||0,260);popText(m.x+m.w/2,m.y-10,'Yipe!');popText(D.x,D.y-46,'WOOF!')}
+      else{hitMon(m,1,'bird',dir);if(!m.dead)m.stun=Math.max(m.stun||0,70);popText(D.x,D.y-46,'Grrr!')}}}}
+  else if(A.k==='lead'){const l=A.l,gy=l.gy!=null&&l.gy-l.y<=70?l.gy:l.gy!=null?l.gy:l.y;if(l.on){D.happy=50;D.heart=80;home()}else if(A.t>720){home()}
+    else if(A.arr||go(l.x-18,gy,7.5)){A.arr=1;D.vx=0;D.sit=30;D.face=1;if(A.t%100===0){D.bark=22;sfx('bark')}if(A.t%50===0)SUNW.push({x:l.x,y:l.y-44,life:50,ic:'🐾'})}}
+  else if(A.k==='point'){if(A.arr||go(fx+A.dir*110,fy,7.5)||A.t>50){A.arr=(A.arr||0)+1;D.vx=0;D.sit=30;D.face=A.dir;if(A.arr===1)SUNW.push({x:D.x+A.dir*40,y:D.y-56,life:90,ic:A.dir>0?'➡️':'⬅️'});if(A.arr%45===0){D.bark=20;sfx('bark')}if(A.arr>100||Math.abs(fx-D.x)>320)home()}}
+  else{if(go(fx-P.face*30,fy,10)||A.t>70){D.x=fx-P.face*30;D.y=fy;D.act=null;D.trail=[];D.air=false}}
+  return true}
+(function(){const u0=updDog,d0=drawDog;
+  updDog=function(){sunMons();const D=DOG;if(D&&D.act&&sunAct(D))return;sunHelp();if(DOG&&DOG.act)return;u0.apply(this,arguments)};
+  drawDog=function(){d0.apply(this,arguments);if(!SUNW.length)return;ctx.save();ctx.textAlign='center';ctx.font='bold 20px sans-serif';
+    for(const w of SUNW){w.life--;const x=w.x-camX;if(x<-40||x>W+40)continue;ctx.globalAlpha=Math.min(1,w.life/20);ctx.fillStyle='#ffe08a';ctx.fillText(w.ic,x,w.y+Math.sin(frame*.25)*4)}
+    ctx.restore();SUNW=SUNW.filter(w=>w.life>0)}})();
 (function(){const u0=updTalk;updTalk=function(){u0.apply(this,arguments);campStory()}})();
 // ---------- round 36: play together on separate devices (online join code via PeerJS, or same-room QR codes) ----------
 var NET={on:false,role:null,conns:[],host:null,me:0,code:'',peer:null,players:{},next:2,remote:{},hostOpts:null,tick:0,lv:[],wb:[],applying:false,mode:''};
@@ -4648,7 +4719,7 @@ const APK_LATEST='2.4',APK_URL='https://raw.githubusercontent.com/Slickhoz-bit/P
   const el=document.createElement('a');el.href=APK_URL;el.id='apkUpd';el.textContent='⬆ App update available · tap to download';
   el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;background:#d5aa43;color:#2a1c08;font:800 14px Nunito,system-ui;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px #0008;display:none';
   document.body.appendChild(el);setInterval(()=>{el.style.display=state==='title'&&document.querySelector('#menu [data-act=update]')?'block':'none'},400)})();
-window.__LC={STORY,CAMP2,HEROES,startEnding:()=>startEnding(),get cast(){return cast},get END(){return END},campStory:()=>campStory(),camY0:()=>camY0(),levelClear:()=>levelClear(),mapScreen:()=>mapScreen(),WEB,inviteURL:()=>inviteURL(),get TALK(){return TALK},get HINT(){return HINT},updHint:()=>updHint(),bkAll:()=>bkAll(),SHEET,hitWorld:(a,b,c,d)=>hitWorld(a,b,c,d),NET,netTick:()=>netTick(),story:(i,d)=>story(i,d),careMenu:()=>careMenu(),careAvail:()=>careAvail(),proStart:n=>proStart(n),get DOG(){return DOG},abLock:()=>abLock(),proDone:()=>proDone(),teamUp:()=>teamUp(),get TEAMCD(){return TEAMCD},set TEAMCD(v){TEAMCD=v},get PEEK(){return PEEK},get camX(){return camX},INP1,shopScreen,extrasMenu,upOf,heroStats:h=>heroStats(h),sfx:k=>sfx(k),get meter(){return METER},get music(){return [curTrack,!!MG,AC&&AC.state]},inp,tap,_render:()=>render(),setCam:v=>{camX=v},_stop2:()=>{state='paused'},PIMG,_dp:drawHero,H:HEROES,guideStrip,ANIMS,spSet,SPR,get save(){return save},_ctx:ctx,_stop:()=>{state="paused"},get L(){return L},get P(){return P},get P2(){return P2},get MODE(){return MODE},gen:n=>gen(n),get VIEW(){return [W,VH,TOPX]},step:n=>{for(let i=0;i<n;i++)update()},dbgW:()=>[wallAhead(),groundAhead(),OPT.auto,TAP1.jump,P.fhop],killMon:m=>killMon(m),get PROF(){return PROF},INP2,TAP2,mapScreen,stick,get state(){return state},startLevel,act,killMon,_ending:()=>startEnding(),get CUT(){return CUT},get MODE(){return MODE},_drawHero:(h,x,y,o)=>drawHero(h,x,y,o),_withCtx:(g,fn)=>{const old=ctx;ctx=g;try{return fn()}finally{ctx=old}},_spPick:(h,o)=>spPick(h,o),_state:v=>{state=v},get END(){return END},get et(){return et},get score(){return score}};
+window.__LC={STORY,CAMP2,HEROES,startEnding:()=>startEnding(),get cast(){return cast},get END(){return END},campStory:()=>campStory(),camY0:()=>camY0(),levelClear:()=>levelClear(),mapScreen:()=>mapScreen(),WEB,inviteURL:()=>inviteURL(),get TALK(){return TALK},get HINT(){return HINT},updHint:()=>updHint(),bkAll:()=>bkAll(),SHEET,hitWorld:(a,b,c,d)=>hitWorld(a,b,c,d),NET,netTick:()=>netTick(),story:(i,d)=>story(i,d),careMenu:()=>careMenu(),careAvail:()=>careAvail(),proStart:n=>proStart(n),get DOG(){return DOG},get SUNW(){return SUNW},abLock:()=>abLock(),proDone:()=>proDone(),teamUp:()=>teamUp(),get TEAMCD(){return TEAMCD},set TEAMCD(v){TEAMCD=v},get PEEK(){return PEEK},get camX(){return camX},INP1,shopScreen,extrasMenu,upOf,heroStats:h=>heroStats(h),sfx:k=>sfx(k),get meter(){return METER},get music(){return [curTrack,!!MG,AC&&AC.state]},inp,tap,_render:()=>render(),setCam:v=>{camX=v},_stop2:()=>{state='paused'},PIMG,_dp:drawHero,H:HEROES,guideStrip,ANIMS,spSet,SPR,get save(){return save},_ctx:ctx,_stop:()=>{state="paused"},get L(){return L},get P(){return P},get P2(){return P2},get MODE(){return MODE},gen:n=>gen(n),get VIEW(){return [W,VH,TOPX]},step:n=>{for(let i=0;i<n;i++)update()},dbgW:()=>[wallAhead(),groundAhead(),OPT.auto,TAP1.jump,P.fhop],killMon:m=>killMon(m),get PROF(){return PROF},INP2,TAP2,mapScreen,stick,get state(){return state},startLevel,act,killMon,_ending:()=>startEnding(),get CUT(){return CUT},get MODE(){return MODE},_drawHero:(h,x,y,o)=>drawHero(h,x,y,o),_withCtx:(g,fn)=>{const old=ctx;ctx=g;try{return fn()}finally{ctx=old}},_spPick:(h,o)=>spPick(h,o),_state:v=>{state=v},get END(){return END},get et(){return et},get score(){return score}};
 titleScreen();requestAnimationFrame(loop);
 })();
 </script>
