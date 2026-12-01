@@ -78,7 +78,7 @@ input.pname{font:800 18px Nunito,system-ui;padding:8px 12px;border-radius:10px;b
 .small{font-size:clamp(10px,1.9vw,13px);opacity:.75;margin-top:6px}
 body.ablock [data-k=throw],body.ablock [data-k=magic]{visibility:hidden}
 #careBtn{position:absolute;background:rgba(60,40,20,.55);border:2px solid #ffe066;border-radius:50%;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:6;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 0 12px rgba(255,224,102,.7);animation:carePulse 1.6s ease-in-out infinite}@keyframes carePulse{50%{transform:scale(1.08)}}
-#teamBtn{position:absolute;background:rgba(40,20,60,.5);border:2px solid #ffd25a;border-radius:50%;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:5;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 0 10px rgba(255,210,90,.6)}#teamBtn.wait{filter:grayscale(1);opacity:.5;border-color:rgba(255,255,255,.4);box-shadow:none}
+#teamBtn{position:absolute;background:rgba(40,20,60,.5);border:2px solid #ffd25a;border-radius:50%;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:5;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 0 10px rgba(255,210,90,.6)}#teamBtn.hollow{background:transparent;border-style:dashed;border-color:rgba(255,255,255,.75);box-shadow:none;color:rgba(255,255,255,.5)}#teamBtn.hollow.wait{filter:none;opacity:1}#teamBtn.wait{filter:grayscale(1);opacity:.5;border-color:rgba(255,255,255,.4);box-shadow:none}
 #pauseBtn{position:absolute;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.55);border-radius:50%;color:#fff;font-weight:900;display:none;align-items:center;justify-content:center;cursor:pointer}
 #controls{display:none;width:100%;justify-content:space-between;align-items:flex-end;padding:10px 12px;flex:none}
 body.touch #controls{display:flex}
@@ -1214,7 +1214,7 @@ const SHEET={},PORT={};HORDER.forEach(h=>SHEET[h]={});
 // images: try the small WebP copy first, fall back to the PNG
 const FXI={};
 function fxImg(k,x,y,o){if(!FXI[k]||OPT.lite&&k!=='pillar')return;FX.push(Object.assign({k:'img',im:k,x,y,t:0,life:20,sc:1,dir:1,rise:0},o||{}))}
-const BUILD='53';
+const BUILD='54';
 const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
 function imgSrc(img,png){let alt=false;const w=png.replace(/\.png$/,'.webp');const prev=img.onerror;img.onerror=e=>{if(!alt&&/\.webp(\?|$)/.test(img.src)){alt=true;img.src=png+'?v='+BUILD}else if(prev)prev(e)};img.src=(WEBP&&w!==png?w:png)+'?v='+BUILD}
 ['slash','star','dust','pillar'].forEach(k=>{const i=new Image();i.onload=()=>FXI[k]=i;imgSrc(i,'fx/'+k+'.png')});
@@ -1733,17 +1733,17 @@ PROB.push(
   B.talk(-360,[['*','On the shore lies a broken stone from the old bridge. The Scholar runs her fingers over it.'],['scholar','These edges are too straight. Somebody CUT this stone…'],['scholar','The bridge didn’t just fall. I have to tell my sisters.']]);
   B.finish(560,370)},
  // P7 · The Waterwheel — PATIENCE. Paddles rise and fall; pushing harder doesn’t help.
- B=>{B.g(600,370,s=>{s.pick('gem',300,34)});
+ B=>{B.g(600,370,s=>{s.pick('gem',300,34);s.prop(150,'mill');s.prop(810,'wheel')});
   B.talk(-540,[['guardian','I let go of their hands. I’m the eldest… I should have held on.'],['guardian','I have to find them. Now. Fast.']]);
   B.note(0,'Mill paddles','The paddles rise and fall. Wait for one to come up, then hop on.');
   B.water(420,398,G=>{G.plat(80,330,90,{move:{ay:45,spd:.025}});G.plat(240,320,90,{move:{ay:45,spd:.025,ph:Math.PI}});G.pick('gem',285,250)});
   B.g(520,370,s=>{s.cp(60);s.mon('goblin',380,{r:80})});
-  B.g(600,370,s=>{s.spring(200);s.plat(300,180,120);s.pick('gem',360,220);s.mon('goblin',480,{r:60})});
+  B.g(600,370,s=>{s.spring(200);s.plat(300,180,120);s.pick('gem',360,220);s.mon('goblin',480,{r:60});s.prop(880,'wheel')});
   B.water(560,398,G=>{G.plat(70,330,80,{move:{ay:55,spd:.025}});G.plat(230,330,80,{move:{ay:55,spd:.025,ph:2}});G.plat(390,330,80,{move:{ay:55,spd:.025,ph:4}})});
   B.g(560,370,s=>{s.pick('heart',300,30)});
   B.talk(-500,[['guardian','Hurry, hurry! Why won’t this wheel go faster?!'],['guardian','…Pushing harder doesn’t help. I have to wait for it.'],['*','The Guardian takes a slow breath. The paddle rises right up to her feet.']]);
   B.note(0,'Patience','Wait for the right moment, then jump.');
-  B.g(300,370);
+  B.g(300,370,s=>s.prop(650,'wheel'));
   B.water(700,398,G=>{G.plat(70,320,80,{move:{ay:60,spd:.022}});G.plat(220,320,80,{move:{ay:60,spd:.022,ph:1.5}});G.plat(370,320,80,{move:{ay:60,spd:.022,ph:3}});G.plat(520,320,80,{move:{ay:60,spd:.022,ph:4.5}});G.pick('gem',410,240)});
   B.g(520,370,s=>{s.cp(60);s.pick('gem',300,34)});
   B.g(640,370,s=>{s.mon('goblin',200,{r:70});s.mon('boar',430,{r:100})});
@@ -1760,7 +1760,7 @@ PROB.push(
   B.note(0,'Cracked walls','Strike cracked wooden walls to break them. Light the lanterns as you go.');
   B.g(640,370,s=>{s.room(250,170,'chest');s.lamp(80)});
   B.g(520,370,s=>{s.cp(60);s.lamp(120);s.mon('bats',380,{n:2,h:130})});
-  B.g(600,370,s=>{s.mon('goblin',300,{r:90});s.prop(450,'chain');s.lamp(520)});
+  B.g(600,370,s=>{s.mon('goblin',420,{r:60});s.prop(450,'chain');s.lamp(520);s.prop(200,'sacks')});
   B.talk(-500,[['*','Two village children are hiding behind the grain sacks.'],['guardian','It’s all right. I’ll get you out of here.'],['*','“We can carry the lantern for you!” says the smaller one.'],['guardian','…Thank you. I guess I can’t do everything alone.']]);
   B.g(560,370,s=>{s.cp(60);s.lamp(200);s.lamp(420)});
   B.g(560,370,s=>{s.item(300,0,'pip');s.lamp(150)});
@@ -1774,12 +1774,12 @@ PROB.push(
   B.gap(110);B.g(600,370,s=>{s.mon('goblin',300,{r:90});s.lamp(160);s.lamp(480)});
   B.g(560,370,s=>{s.room(220,170,'chest');s.lamp(100)});
   B.talk(-300,[['guardian','Fresh air! These stairs go up to the forge.'],['*','The children wave goodbye and run home to their mother.']]);
-  B.g(300,370,s=>s.lamp(150));
+  B.g(300,370,s=>{s.lamp(150);s.prop(120,'stairs')});
   B.finish(560,370)},
  // P9 · The Miller's Forge — ARMOUR: block arrows, cleave strong walls, then outrun the collapsing roof
- B=>{B.g(600,370,s=>s.pick('gem',300,34));
+ B=>{B.g(600,370,s=>{s.pick('gem',300,34);s.prop(430,'forge')});
   B.talk(-540,[['guardian','The miller’s forge. Something is shining on the anvil…']]);
-  B.g(560,370,s=>{s.cp(60);s.item(330,0,'armour')});
+  B.g(560,370,s=>{s.cp(60);s.item(330,0,'armour');s.prop(330,'anvil')});
   B.g(700,370,s=>{s.mon('archer',560);s.pick('gem',250,34)});
   B.note(0,'Strong walls','Iron doors are too strong for anyone but you now. CLEAVE!');
   B.g(640,370,s=>{s.room(240,170,'chest',true)});
@@ -1793,7 +1793,7 @@ PROB.push(
   const trig=B.at()+60;
   B.g(300,370);B.bridge(700,370);B.g(300,370);B.bridge(600,370);B.g(500,370);
   B.chase('collapse',trig,B.at()-60,3.0);
-  B.g(400,370);
+  B.g(400,370,s=>s.prop(340,'rider'));
   B.talk(-320,[['*','Outside, a cloaked rider watches from the hill… and then is gone.'],['guardian','Who was that? …And why do I feel like they were watching us?']]);
   B.finish(560,370)},
  // P10 · Behind the Falls — SLIPPERY ROCK and falling drips
@@ -2437,7 +2437,7 @@ function cleanSeg(L,s,used){if(s.slide||s.slip||used.includes(s))return false;co
   if(L.chases.some(c=>x0<c.end&&x1>c.trig))return false;
   if(L.traps.some(q=>q.x>x0-20&&q.x<x1)||L.iceTraps.some(q=>q.x>x0-20&&q.x<x1))return false;
   if(L.arena&&x1>L.arena.x-300)return false;if(L.goal&&x1>L.goal.x-250)return false;if(x0<500)return false;return true}
-function placeExtras(L,mk){const n=L.n;{const dogLv=L.lv.dog||(n>=1&&n<=6&&!save.sunnyGone),pipLv=n===28||n===29||(n===1&&!save.reunited);let gi=0;for(const p of L.picks){if(p.k!=='gem')continue;gi++;if(pipLv&&gi%3===0)p.k='seed';else if(dogLv&&gi%7===3)p.k='treat'}}const CHAMPS={2:['wolf','Alpha Wolf',11],5:['knight','Jailer Knight',12],8:['troll','Frost Troll',15]},RIDES={3:'deer',5:'cart',9:'eagle'};L.mounts=[];L.champ=null;L.revealT=0;if(L.lv.champ&&!OPT.auto)sideChamp(L,mk);if(n<1||n>10)return;const used=[];
+function placeExtras(L,mk){const n=L.n;{const dogLv=L.lv.dog||(n>=1&&n<=6&&!save.sunnyGone),pipLv=n===28||n===29||(n===1&&!save.reunited);let gi=0;for(const p of L.picks){if(p.k!=='gem')continue;gi++;if(pipLv&&gi%3===0)p.k='seed';else if(dogLv&&gi%7===3)p.k='treat';else if(!dogLv&&save.sunnyGone&&n>=7&&n<=10&&gi%7===3)p.k=save.treatsLaid?'flower':'treat'}}const CHAMPS={2:['wolf','Alpha Wolf',11],5:['knight','Jailer Knight',12],8:['troll','Frost Troll',15]},RIDES={3:'deer',5:'cart',9:'eagle'};L.mounts=[];L.champ=null;L.revealT=0;if(L.lv.champ&&!OPT.auto)sideChamp(L,mk);if(n<1||n>10)return;const used=[];
   if(heroicOn(n)){const add=[];for(const m of L.mons){if(m.boss)continue;m.hp=m.max=Math.ceil(m.max*1.5);m.sp*=1.15;
       if(['goblin','wolf','knight','boar'].includes(m.t)&&m.hi-m.lo>=160){const c=mk(m.t,m.lo,m.hi,m.gy);if(L.cps.some(q=>Math.abs(q.x-(c.x+c.w/2))<260))continue;c.hp=c.max=Math.ceil(c.max*1.5);c.sp*=1.15;add.push(c)}}
     L.mons.push(...add)}
@@ -2635,13 +2635,13 @@ var SHC=null;function drawShade(){if(!L||!L.lv||!(L.lv.fog||L.lv.dark)||!P||stat
   const g=SHC.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);g.setTransform(q,0,0,q,0,0);
   g.fillStyle=L.lv.fog?'rgba(214,226,230,.78)':'rgba(5,7,14,.74)';g.fillRect(0,0,W,VH);g.globalCompositeOperation='destination-out';
   const hole=(x,y,r)=>{const gr=g.createRadialGradient(x,y,r*.3,x,y,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
-  hole(P.x+P.w/2-camX,P.y+P.h/2+TOPX,L.lv.fog?300:200);
+  hole(P.x+P.w/2-camX,P.y+P.h/2+TOPX,L.lv.fog?300:(save.bigLight?260:200));
   if(L.lv.dark)for(const p of L.picks)if(p.k==='lamp'&&p.lit){const x=p.x+6-camX;if(x>-260&&x<W+260)hole(x,p.y+8+TOPX,240)}
   ctx.save();ctx.setTransform(scaleF,0,0,scaleF,0,0);ctx.drawImage(SHC,0,0,w,h,0,0,W,VH);ctx.restore()}
 
 // ---------- round 33: reunion, Pip's goodbye, Sunny growing old, Sunny's Hill, memories ----------
 STORY.pro={title:'Whispering Woods · Together Again',bg:'#22303c',lines:[['_','Sunny leads the Princess into Whispering Woods. Behind them, the lanterns she lit still glow.'],['princess','Sunny, are they here? Are my sisters really here?'],['_','Sunny wags her tail and trots ahead toward the first campfire.']]};
-STORY.celebrate={title:'The Reunion',bg:'#2a2232',lines:[['_','That night, around the campfire, the four sisters laughed and danced. Sunny barked and spun in circles. Pip squeaked on the Guardian’s shoulder.'],['spark','We’re all together again!'],['guardian','And I’m never letting go of your hands again.'],['_','Then, right in the middle of the dancing… Pip rolled over, feet up, and was still.'],['guardian','Pip? …Pip?'],['scholar','He’s… gone. He was so little. It just happened.'],['spark','But he was fine! He was JUST fine!'],['princess','Nobody did anything wrong. Sometimes it just happens, and it isn’t fair.'],['_','They buried Pip under the big oak, with a sunflower seed tucked in his paws. Sunny lay down beside the little grave.'],['guardian','Goodbye, Pip. Thank you for helping me.'],['princess','Let’s go home, sisters. Together.']]};
+STORY.celebrate={title:'The Reunion',bg:'#2a2232',lines:[['_','That night, around the campfire, the four sisters laughed and danced. Sunny barked and spun in circles. Pip squeaked on the Guardian’s shoulder.'],['spark','We’re all together again!'],['princess','I missed you so much it hurt.'],['scholar','I am never, ever complaining about sharing a room again.'],['spark','You said that! Everybody heard!'],['guardian','And I’m never letting go of your hands again.'],['_','They danced until the fire burned low, and told every story twice. It was the best night any of them could remember.'],['_','Then, when the dancing was done and everyone was sleepy, Pip curled up in the Guardian’s hand, rolled over, feet up, and was still.'],['guardian','Pip? …Pip?'],['scholar','He’s… gone. He was so little, and very old for a hamster. It just happened.'],['spark','But he was fine! He was JUST fine!'],['princess','Nobody did anything wrong. Sometimes it just happens, and it isn’t fair.'],['guardian','I found him in the mill cellar, in the dark, when I thought I had lost every one of you.'],['guardian','He sat in my hand and he wasn’t afraid of anything. So I wasn’t either. He kept me company the whole way here.'],['_','They buried Pip under the big oak, with a sunflower seed tucked in his paws. Sunny lay down beside the little grave.'],['princess','Thank you for taking care of my sister.'],['scholar','Thank you for keeping her company when we couldn’t.'],['spark','Thank you for the fun times. And for all the squeaks.'],['guardian','Goodbye, Pip. Thank you for being brave with me.'],['princess','Let’s go home, sisters. Together.']]};
 STORY.sunnybye={title:'At the Foot of the Mountain',bg:'#1e2638',lines:[['_','The sisters camped at the foot of the Perilous Mountain. Sunny curled up by the fire, between all four of them.'],['_','In the morning, Sunny didn’t wake up. She had passed away peacefully in her sleep, warm and safe with her girls.'],['spark','Sunny? Sunny, wake up… please wake up.'],['scholar','She was very old, Spark. She was tired. Her heart just stopped. It isn’t anyone’s fault.'],['guardian','I should have noticed how tired she was.'],['princess','You did notice. We all did. We carried her and kept her warm. She knew she was loved.'],['spark','It’s not fair!'],['princess','No. It isn’t.'],['_','They decided to give Sunny a proper goodbye, on the hill under the big tree.']]};
 STORY.bury={title:'Sunny’s Hill',bg:'#2a3020',lines:[['_','Under the big tree, the sisters laid Sunny to rest with her collar and a bunch of yellow flowers.'],['guardian','I brought Pip’s sunflower seed too. So they’re together.'],['scholar','I loved how she found every one of us. Even in the fog.'],['spark','I loved how she shook river water all over me.'],['guardian','I loved that she wouldn’t leave, even when I told her to.'],['princess','I loved how she lay down next to me when I was crying.'],['princess','She took care of us. Now we take care of each other.'],['_','Yellow flowers began to grow on the hill. And the sisters went on, up the mountain, together.']]};
 STORY.end.lines.splice(STORY.end.lines.length-1,0,['_','In the castle garden, a statue of Sunny stands among yellow flowers. Each sister lays a flower at her paws.'],['spark','Sunny taught me to slow down.'],['scholar','She taught me to take one step at a time.'],['guardian','She taught me I don’t have to do everything alone.'],['princess','She taught us to take care of each other.']);
@@ -2677,23 +2677,21 @@ function gbClear(){if(save.resume&&save.resume.n===L.n)delete save.resume;state=
 function reunionSetup(n){if(n!==1||NET.on||MODE!=='normal'||!proDone()||save.reunited)return;const cs=L.cps.slice().sort((a,b)=>a.x-b.x),me=save.proHero,ot=PROH.filter(h=>h!==me);
   L.reunion=1;L.joined=[me];L.lv=Object.assign({},L.lv,{hero:me});if(me==='guardian')L.pipGot=true;
   L.sisAt=[{h:ot[0],x:(cs[0]||{x:900}).x+70,y:(cs[0]||{y:370}).y},{h:ot[1],x:(cs[1]||{x:2600}).x+70,y:(cs[1]||{y:370}).y},{h:ot[2],x:L.goal.x-260,y:L.goal.y}];const jx={[me]:-1e9};for(const S of L.sisAt)jx[S.h]=S.x;for(const t of L.talks)t.lines=t.lines.filter(([h])=>!(h in jx)||t.x>=jx[h]+40);L.talks=L.talks.filter(t=>t.lines.length&&!/Regent/.test(t.lines.map(l=>l[1]).join(' ')))}
-var REUF={spark:f=>[['spark',PNAME[f].toUpperCase()+'!'],[f,'Spark! You’re safe!'],['spark','Sunny found me in the river! And I climbed the biggest tree in the world!']],
- scholar:f=>[['scholar','You found me! Well… Sunny found me.'],[f,'I knew you’d be somewhere quiet.'],['scholar','I kept thinking. About the bridge. I haven’t stopped.']],
- guardian:f=>[['guardian',PNAME[f]+'! Come here.'],['*','The Guardian holds on tight. Pip squeaks on her shoulder.'],['guardian','I counted every night. I kept coming up short.']],
- princess:f=>[['princess','You came! I kept the lanterns lit so you’d find me.'],[f,'We saw them. All the way through the trees.'],['princess','I knew someone would.']]};
-var REUK={spark:[['spark','I found Princess’s ribbon, up in a tree! It blew all the way from the bridge.']],
- scholar:[['scholar','Look at this stone from the bridge. Somebody CUT it.']],
- guardian:[['guardian','I saw a cloaked rider watching us from a hill.']],
- princess:[['princess','The castle flies a grey flag now. Someone is sitting on Father’s throne.']]};
-function reuLines(h){const me=save.proHero||'princess',n=L.joined.length;let o=REUF[h](me).concat(REUK[h]);
-  if(n===2)o=o.concat(REUK[me]);
-  if(n>=4)o.push([me,'A ribbon. A cut stone. A rider. A grey flag.'],[h,'This was no accident.'],['*','All four sisters hold on to one another, and nobody lets go first.'],['*','Team-ups are ready! Press 🤝 to call a sister for help.']);
+var REUF={
+ spark:f=>[['spark',PNAME[f].toUpperCase()+'!!'],['_','The Spark runs so fast she nearly knocks her sister over.',{act:[['spark','runto',f]]}],[f,'Spark! Oh, Spark. I looked everywhere for you.'],['spark','I was all by myself. I sang Mother’s song but it was still too quiet.'],[f,'You’re not by yourself any more. I’ve got you.'],['spark','Don’t let go yet.'],[f,'I won’t.',{act:[[f,'hug','spark']]}],[f,'Where were you all this time?'],['spark','In the river! Then up the biggest tree in the whole world. Sunny found me.']],
+ scholar:f=>[['scholar','You’re real. You’re really here.'],[f,'I’m here. I’m here!'],['scholar','I kept making lists of where you might be. Every list ended with “I don’t know.”'],[f,'I was scared too. Every single night.'],['scholar','I don’t ever want to be on my own like that again.'],[f,'You won’t be. Come on. Come here.',{act:[['scholar','hug',f]]}],[f,'What happened to you?'],['scholar','I woke up in the marsh. I couldn’t see a thing. I drew a map in the mud and followed it out.']],
+ guardian:f=>[['guardian',PNAME[f]+'!'],['_','The Guardian lifts her sister right off the ground and does not put her down for a long time.',{act:[['guardian','lift',f]]}],['guardian','I thought I’d lost you. I thought I’d lost all of you.'],[f,'You found me. Or I found you. I don’t care which!'],['guardian','I was so frightened. I’m not supposed to say that.'],[f,'Say it anyway. I was frightened too.'],[f,'Where did the river take you?'],['guardian','To the old mill. There were children hiding in the cellar. I got them out. A little hamster helped.']],
+ princess:f=>[['princess','You came! You came, you came, you came!',{act:[['princess','runto',f]]}],[f,'Of course we came!'],['princess','I kept the lanterns lit so you’d find me. I was scared nobody would.'],[f,'We saw them. All the way through the trees.'],['princess','It was so lonely without you. I’m so happy I could burst.',{act:[['princess','hop',3]]}],[f,'Where have you been?'],['princess','Over the waterfall, and through the caves behind it. I found Mother’s sword in what’s left of the carriage.']]};
+var REUK={};
+function reuLines(h){const me=save.proHero||'princess',n=L.joined.length;let o=REUF[h](me);
+  if(n>=4)o.push(['_','All four sisters hold on to one another, laughing and crying at the same time, and nobody lets go first.'],['spark','I was scared the river took you all away.'],['princess','I was scared you’d stopped looking.'],['scholar','I was scared I’d gone the wrong way, and you’d wait for me for ever.'],['guardian','I was scared it was my fault.'],['princess','We’re together. All four. Say it again.'],['spark','ALL FOUR!',{act:[['all','hop',3]]}],
+    ['scholar','There’s something you all need to see. A stone from the bridge. Somebody CUT it.'],['guardian','I saw a cloaked rider, watching from a hill.'],['princess','And the castle flies a grey flag now.'],['spark','And I found Princess’s ribbon, up in a tree!'],['guardian','Then this was no accident. But tonight we’re together, and that comes first.'],['*','Team-ups are ready! Press 🤝 to call a sister for help.']);
   else o.push(['*','Now you can switch to the '+PNAME[h]+' at any campfire.']);return o}
 var REU={spark:[['spark','PRINCESS!'],['princess','Spark! You’re safe!'],['spark','Sunny found me in the river! And I found your ribbon!'],['*','Now you can switch to the Spark at any campfire.']],
  scholar:[['scholar','You found me! Well… Sunny found me.'],['scholar','Look at this stone from the bridge. Somebody CUT it.'],['princess','Cut? Then somebody did this on purpose…'],['*','Now you can switch to the Scholar at campfires too.']],
  guardian:[['guardian','Sisters!'],['*','The Guardian hugs all three of them at once. Pip squeaks on her shoulder.'],['guardian','I saw a cloaked rider watching us from a hill.'],['princess','And the castle flies a grey flag now. This was no accident.'],['*','Team-ups are ready! Press 🤝 to call a sister for help.']]};
 function updExtra2(){if(!L||!P||P.p2)return;
-  if(L.sisAt)for(const S of L.sisAt){if(S.j)continue;if(Math.abs(P.x+P.w/2-S.x)<80&&Math.abs(P.y+P.h-S.y)<120){S.j=1;L.joined.push(S.h);if(S.h==='guardian')L.pipGot=true;sfx('clear');jingle();burst(S.x,S.y-30,'#fff3a0',30,4);TALK.push(...reuLines(S.h).map(([h,t])=>({h,t})))}}
+  if(L.sisAt)for(const S of L.sisAt){if(S.j)continue;if(Math.abs(P.x+P.w/2-S.x)<80&&Math.abs(P.y+P.h-S.y)<120){S.j=1;L.joined.push(S.h);if(S.h==='guardian')L.pipGot=true;sfx('clear');jingle();burst(S.x,S.y-30,'#fff3a0',30,4);TALK.push(...reuLines(S.h).map(([h,t,c])=>({h,t,sc:1,st:c})))}}
   if(DOG&&DOG.stuck&&Math.abs(DOG.x-(P.x+P.w/2))>600){const c=L.cps.find(c=>c.on&&Math.abs(c.x-(P.x+P.w/2))<90);if(c){DOG.stuck=0;DOG.trail=[];DOG.x=c.x-30;DOG.y=c.y;DOG.heart=100;popText(c.x,c.y-60,'Sunny caught up, slowly but surely')}}
   if(save.sunnyGone&&L.n>=7&&L.n<=10&&MODE==='normal'&&(P.still||0)>60){const c=L.cps.find(c=>c.on&&!c.mem&&Math.abs(c.x-(P.x+P.w/2))<90);if(c){c.mem=1;campMemory(c)}}}
 function campMemory(c){save.mems=save.mems||{};const st=L.n<=8?0:L.n===9?1:2;const pool=MEMC[st];const pick=pool.find(([id])=>!save.mems[id])||pool[Math.floor(Math.random()*pool.length)];
@@ -2709,7 +2707,7 @@ function memBook(){const M=save.mems||{};const all=[...Object.keys(MEMTXT).map(k
 // ---------- round 34: caring for Sunny and Pip, helping old Sunny, the bridge mystery, the prologue map ----------
 var CAREC=null;
 STORY.castle.lines.push(['princess','Grey banners everywhere. The same grey as the flag on the tower.'],['scholar','Grey… that’s the colour of Lord Greyholt’s house. Father’s Steward.'],['guardian','Father trusted him with everything. He’d never…'],['spark','Then why are his banners on our castle?']);
-STORY.mountain.lines.unshift(['princess','The Regent was only empty armour. But inside it, we found this.'],['scholar','A grey cloak pin with a little tower on it. Lord Greyholt’s crest.'],['guardian','The cloaked rider on the hill. It was him all along.']);
+STORY.mountain.lines.unshift(['princess','The Regent was only empty armour. But inside it, we found this.'],['scholar','A grey cloak pin with a little tower on it. Lord Greyholt’s crest.'],['scholar','And the cut stone. A steward looks after the bridges. He knew which stone held it up.'],['guardian','The cloaked rider on the hill. It was him all along.']);
 STORY.mountain.lines.splice(STORY.mountain.lines.length-1,0,['spark','And his tracks lead up the mountain… right toward the crown!']);
 STORY.end.lines.unshift(['_','At the summit, the dragon lay down, gentle at last. Behind it stood a man in a grey cloak, clutching the crown.'],['_','He pulled back his hood. It was Lord Greyholt, Father’s Steward.'],['grey','It was me. I cut the bridge. I set the empty armour on the throne. I wanted the kingdom for myself.'],['grey','But the dragon would not let me leave with it. It was waiting for the true heirs.'],['guardian','We could have been lost forever.'],['princess','You hurt our family. But we won’t be like you.'],['scholar','You’ll come home with us, and you’ll rebuild the bridge, stone by stone.'],['spark','And you have to say sorry. To everybody!'],['_','Lord Greyholt hung his head, said sorry, and handed back the crown.']);
 STORY.end.lines.splice(STORY.end.lines.length-1,0,['_','That summer, Lord Greyholt rebuilt the old bridge, stone by stone. The sisters crossed it together, hand in hand.']);
@@ -2738,7 +2736,7 @@ function promap(){proMig();const ch=PROH.map(h=>[h,'The '+PNAME[h]]);
   showMenu(`<div class="txt"><div class="kick">Prologue</div><h2>Four paths to the forest</h2><div class="sub">${save.won?'Walk each sister’s road back to the others.':'You are following the '+PNAME[save.proHero||'spark']+'. The other three stories open once the crown is home.'}</div>${ch.map(([h,t],i)=>`<div class="small" style="margin:8px 0 2px;color:${HEROES[h].rc}"><b>${t}</b>${h!==save.proHero&&!save.won?' · 🔒 after the journey':''}</div><div class="shop">${[0,1,2].map(j=>{const n=21+i*3+j,ok=proOpen(n),dn=!!save.proLv[n];return `<button class="alt" data-act="proplay" data-n="${n}" ${ok?'':'disabled'}>${ok?PROLV[n-21].name:'🔒'}<i>${dn?'✓':ok?'next':''}</i></button>`}).join('')}</div>`).join('')}${save.sunnyGone?'<div class="small" style="margin:8px 0 2px"><b>A goodbye</b></div><div class="shop"><button class="alt" data-act="proplay" data-n="40">🌼 Sunny’s Hill<i>✓</i></button></div>':''}<button class="alt" data-act="map">Back to the map</button></div>`)}
 
 function lvMeta(n){return n===40?GBLV:n>20?PROLV[n-21]:n>=1&&n<=10?LV[n-1]:null}
-Object.assign(STORY.bridge,{mus:'gentle:1',musAt:{6:'sad:1'}});Object.assign(STORY.pro,{mus:'gentle:2'});Object.assign(STORY.celebrate,{mus:'gentle:3',musAt:{3:'sad:2'}});
+Object.assign(STORY.bridge,{mus:'gentle:1',musAt:{6:'sad:1'}});Object.assign(STORY.pro,{mus:'gentle:2'});Object.assign(STORY.celebrate,{mus:'gentle:3',musAt:{7:'sad:2'}});
 Object.assign(STORY.sunnybye,{mus:'sad:3'});Object.assign(STORY.bury,{mus:'sad:4',musAt:{6:'gentle:4'}});GBLV.mus='gentle:5';
 // ===== Story, second pass: the four struggles carried through the journey, the sisters' quarrels and repairs, the parents, four crowns =====
 (function(){
@@ -2751,7 +2749,7 @@ Object.assign(STORY.sunnybye,{mus:'sad:3'});Object.assign(STORY.bury,{mus:'sad:4
   set('one step at a time',['scholar','Sunny showed me one step at a time. Spark walked behind me while I took it.']);
   set('do everything alone',['guardian','Sunny showed me I don’t have to do everything alone. My sisters made me believe it.']);
   set('take care of each other',['princess','She taught us to take care of each other. You three taught me to let you.']);
-  const last=E.length-1;E.splice(last,1,['_','In the great hall there are six seats. Four of them are filled.'],['spark','Is today the day they come home?'],['guardian','Not today, little one.'],['princess','Then we keep a lantern in the window. That is how you all found me.'],['_','The lantern is burning there still.'],['princess','We’re home, sisters. Together.']);
+  const last=E.length-1;E.splice(last,1,['_','In the great hall there are six seats. Four of them are filled.'],['guardian','One, two, three, four.'],['guardian','Four. That’s who’s here.'],['spark','Is today the day they come home?'],['guardian','Not today, little one.'],['princess','Then we keep a lantern in the window. That is how you all found me.'],['_','The lantern is burning there still.'],['princess','We’re home, sisters. Together.']);
   STORY.pro.lines.push(['princess','Wanted posters on the trees… “BY ORDER OF THE IRON REGENT.” Someone is sitting on Father’s throne.'],['princess','First my sisters. Then the crown. Then Mother and Father.']);
 })();
 // campfire beats: one plays the first time the sisters reach each lit campfire. Each sister meets loneliness, isolation, regret and fear in her own way.
@@ -2760,14 +2758,15 @@ var CAMP2={
     ['v2par1',[['spark','Is today the day we find Mother and Father?'],['princess','I don’t know. I ask it too. Just not out loud.']]]],
  3:[['v2p1',[['scholar','You’re sitting all the way over there.'],['princess','I’m fine.'],['scholar','You always look after us. Who looks after you?'],['princess','…I cried in the cave. I didn’t want you to know.'],['scholar','Sit here. I’ll keep the light on.']]],
     ['v2c1',[['scholar','Father used to ask what I was reading. Nobody’s asked since.'],['guardian','What are you reading?'],['scholar','…It’s about bridges. How they’re built.'],['guardian','Tell me.']]]],
- 4:[['v2s1',[['spark','Nobody wants to play. Everybody’s sad.'],['guardian','…Tag. You’re it.'],['spark','You NEVER play!'],['guardian','I’m playing now. Run.']]],
+ 4:[['v2s1',[['spark','Nobody wants to play. Everybody’s sad.'],['guardian','…Tag. You’re it.',{act:[['guardian','runto','spark']]}],['spark','You NEVER play!'],['guardian','I’m playing now. Run.']]],
     ['v2c2',[['scholar','Is there room by the fire?'],['princess','There’s always room.'],['scholar','I didn’t bring the book.'],['princess','You can stay anyway.']]]],
  5:[['v2g2',[['guardian','Mother would know which way. Father would know what to say.'],['guardian','There’s nobody older than me to ask.'],['scholar','You’re doing it right.'],['princess','We’d tell you if you weren’t.']]],
     ['v2s2',[['spark','It’s too dark down here. I’m not scared. …I’m a bit scared.'],['princess','Hum Mother’s song. I’ll hum it with you.'],['spark','Two is louder than one.']]]],
  6:[['v2p2',[['princess','Mother always says a princess is brave for others. She never said what to do when you aren’t.'],['guardian','You say so. Out loud.'],['princess','I’m scared.'],['guardian','Good. So am I.']]]],
  7:[['v2s3',[['spark','I told Sunny to hurry up. On the stairs. The day before.'],['guardian','She knew you loved her.'],['spark','It’s still true that I said it.'],['guardian','Yes. It is. I’ve got one of those too.']]],
     ['v2c3',[['scholar','I chose this way up. If it’s wrong, that’s on me.'],['princess','Then it’s on all of us. We followed.'],['scholar','Half of my choices have been wrong.'],['princess','Half of them have been right.']]]],
- 8:[['v2p3',[['princess','I told you all “nobody did anything wrong.” I said it too fast.'],['scholar','You wanted us to stop hurting.'],['princess','I wanted ME to stop hurting. Tell me about her again. I’ll listen this time.']]]],
+ 8:[['v2sc',[['spark','Why is snow white?'],['scholar','Because it scatters all the light that touches it.'],['spark','Why?'],['scholar','Because of the shape of the ice.'],['spark','Why does the dragon live up there?'],['scholar','…I don’t know.'],['spark','Okay.'],['scholar','I’ve never said that out loud. Nothing happened.']]],
+    ['v2p3',[['princess','I told you all “nobody did anything wrong.” I said it too fast.'],['scholar','You wanted us to stop hurting.'],['princess','I wanted ME to stop hurting. Tell me about her again. I’ll listen this time.']]]],
  9:[['v2cg',[['scholar','That morning, the bridge stones looked wrong. I didn’t say anything. I didn’t want to look foolish.'],['guardian','…I let go of your hands. In the water. I’ve never said it out loud.'],['scholar','I didn’t know you were carrying one too.'],['guardian','Neither of us can go back and fix it.'],['scholar','No. But now there are two of us carrying it.']]],
     ['v2par2',[['princess','I keep Mother’s sword sharp. In case she wants it back.'],['scholar','I kept Father’s place in his book.'],['guardian','I count six every night. Then I count four.'],['spark','I saved them both a seat.']]]],
  10:[['v2all',[['spark','Sing it. Mother’s song.'],['guardian','I don’t remember all the words.'],['scholar','I remember the middle.'],['princess','I remember the end.'],['spark','And I know the tune! That’s all of it. That’s the whole song.']]]],
@@ -2775,7 +2774,7 @@ var CAMP2={
  18:[['v2c4',[['scholar','I can’t map this. I can’t see the end of it.'],['princess','Then don’t map it. I’ll hold the light. One step.'],['scholar','…Then the next one.']]]]};
 function campStory(){if(!L||MODE!=='normal'||NET.on||state!=='play'||!P||L.reunion||TALK.length||curT)return;const pool=CAMP2[L.n];if(!pool)return;
   const c=L.cps.find(c=>c.on&&!c.s2&&Math.abs(c.x-(P.x+P.w/2))<70);if(!c)return;c.s2=1;save.cs2=save.cs2||{};const pk=pool.find(([id])=>!save.cs2[id]);if(!pk)return;
-  save.cs2[pk[0]]=1;persist();TALK.push(...pk[1].map(([h,t])=>({h,t})))}
+  save.cs2[pk[0]]=1;persist();TALK.push(...pk[1].map(([h,t,c])=>({h,t,sc:1,ln:L,st:c})))}
 // the three quarrels and how each is mended, placed in the levels where the sisters' wrong lessons collide
 function storySetup(n){if(!L||MODE!=='normal'||NET.on||L.reunion||(L.lv&&L.lv.pro))return;const end=L.end||(L.goal?L.goal.x:3000),X=f=>Math.round(end*f),T=(f,lines)=>L.talks.push({x:X(f),lines,done:false});
   if(n===2){T(.3,[['spark','Last one there is a slowpoke!'],['guardian','Spark! Stay where I can see you!'],['spark','You’re not Mother!']]);T(.62,[['princess','Spark. She’s only frightened of losing you.'],['spark','…I only run so nobody can leave ME behind.']])}
@@ -2783,8 +2782,20 @@ function storySetup(n){if(!L||MODE!=='normal'||NET.on||L.reunion||(L.lv&&L.lv.pr
   if(n===4){T(.86,[['guardian','We take the main stair. I’ve decided.'],['scholar','The sewers are faster. You’d know that if you ever asked.'],['guardian','I don’t have time to ask!'],['scholar','You don’t have time to be wrong, either.']])}
   if(n===5||n===16){T(.08,[['guardian','Scholar. Which way would you go from here?'],['scholar','…You’re asking me?'],['guardian','I should have asked at the gate.'],['scholar','I should have said it kinder. Left, I think. I’m not certain.'],['guardian','Left, then. If it’s wrong, we’re wrong together.']])}
   if(n===6){T(.06,[['princess','Wait here. A princess is brave for others. I’ll face the Regent alone.'],['guardian','No.'],['princess','Stay. Please.']]);T(.4,[['princess','The hall is so big. And so quiet.'],['princess','…I don’t want to do this by myself.']]);T(.62,[['guardian','You don’t get to leave us behind either.'],['princess','Come in with me? All of you?'],['spark','We were already coming.'],['princess','Guardian… will you carry the lantern?']])}
-  if(n===8){T(.45,[['guardian','This wall needs breaking. …Will you help me?'],['scholar','You’ve never asked before.'],['guardian','I’m asking now.']])}
-  if(n===10){T(.1,[['guardian','Spark. You cross first.'],['spark','You’re not going to hold my hood?'],['guardian','No. I’m not looking away. I’m just not holding on so tight.']])}}
+  if(n===2){if(!save.box)L.talks.push({x:X(.035),done:false,after:()=>{save.box=1;persist();playTune()},lines:[['scholar','Look what was at the bottom of the pack. Mother’s music box.'],['spark','Wind it! Wind it!'],['_','It plays Mother’s song, thin and bright. The woods feel a little less big.'],['guardian','I’ll carry it. I won’t let anything happen to it.']]});
+    {const gx=7900,gy=groundAt(gx),g={x:gx,y:gy-280,w:16,h:280,type:'gate2',id:'felt_g',grp:null,pz:null,open:0,timer:0,anim:0};L.gates.felt_g=g;L.solids.push(g);
+     L.talks.push({x:7300,done:false,after:runAhead,lines:[['spark','I’m faster than ALL of you! Watch!'],['guardian','Spark, wait!'],['_','She is already gone. The old log bridge drops away behind her.',{shake:8}]]})}}
+  if(n===3&&save.box===1)L.talks.push({x:8100,done:false,after:beamStart,lines:[['_','Behind them the last of the bridge is coming down. A beam swings across the path.',{shake:10}],['guardian','GO! I’ve got it! Run under!']]});
+  if(n===6){const bx=5200;L.dz={x0:2850,x1:bx,bx,by:groundAt(bx),lit:0};const t06=L.talks.find(t=>/face the Regent alone/.test(JSON.stringify(t.lines))),t62=L.talks.find(t=>/leave us behind either/.test(JSON.stringify(t.lines)));
+    if(t06)t06.after=()=>soloStart('princess',{kind:'hall',sub:'goes on alone'});if(t62){t62.pre=()=>{if(L.solo){L.soloWas=L.solo;L.solo=null}};t62.after=soloEnd}}
+  ;(()=>{const ts=L.talks.filter(t=>!t.after&&!t.pre&&!t.done).sort((a,b)=>a.x-b.x);for(let i=0;i<ts.length-1;i++){const a=ts[i],b=ts[i+1];if(b.x-a.x<420&&!a.gone){b.lines=a.lines.concat(b.lines);b.x=a.x;a.gone=1}}L.talks=L.talks.filter(t=>!t.gone)})();
+  if(n===7){T(.33,[['spark','Stop! Loose rocks. Up there.'],['guardian','How did you see that?'],['spark','Sunny always looked up first. Somebody has to now.'],['guardian','Then it’s your job. Tell us what you see.']])}
+  if(n===8){T(.2,[['spark','Wind’s coming. Hold on to something.'],['scholar','She’s right. I can hear it.'],['spark','…Woof.'],['_','For the first time since the hill, somebody laughs.',{act:[['all','hop',2,6]]}],['princess','Good girl.']]);
+    T(.45,[['guardian','This wall needs breaking. …Will you help me?'],['scholar','You’ve never asked before.'],['guardian','I’m asking now.']]);
+    T(.72,[['princess','I don’t know this part of the mountain. Scholar, you’ve read the maps. You lead.'],['scholar','You always go first.'],['princess','I always pretended I knew the way.']])}
+  if(n===10){L.talks.push({x:X(.1),done:false,after:soloStart,lines:[['guardian','Spark. You cross first.'],['spark','You’re not going to hold my hood?'],['guardian','In the river I let go because I couldn’t hold on. This time I’m choosing to.']]});
+    T(.45,[['scholar','Stop. The ice ahead looks wrong. I might be mistaken.'],['guardian','Then we go round.'],['_','The shelf breaks away and falls into the dark.',{shake:10,fx:'snow',pan:280,once:'shelf'}],['scholar','I said it. Out loud. Before.',{pan:0}],['princess','And we listened.']]);
+    T(.86,[['guardian','You’ve stopped polishing it every night.'],['princess','It’s Mother’s sword. But it’s my hand. I’ll carry it like it’s mine until she comes for it.']])}}
 // ---------- Sunny helps: she warns of danger, comforts, scares off and fights monsters, and leads to puzzles ----------
 var SUNW=[];
 var SUNC={spark:'Good girl, Sunny. I’m okay. I’m okay now.',princess:'Thank you, Sunny. I can keep going.',scholar:'You always know, don’t you?',guardian:'…All right. One minute. Then we go on.'};
@@ -2830,7 +2841,283 @@ function sunAct(D){const A=D.act;if(!sunOK()||P.down||D.stuck){D.act=null;D.trai
   drawDog=function(){d0.apply(this,arguments);if(!SUNW.length)return;ctx.save();ctx.textAlign='center';ctx.font='bold 20px sans-serif';
     for(const w of SUNW){w.life--;const x=w.x-camX;if(x<-40||x>W+40)continue;ctx.globalAlpha=Math.min(1,w.life/20);ctx.fillStyle='#ffe08a';ctx.fillText(w.ic,x,w.y+Math.sin(frame*.25)*4)}
     ctx.restore();SUNW=SUNW.filter(w=>w.life>0)}})();
-(function(){const u0=updTalk;updTalk=function(){u0.apply(this,arguments);campStory()}})();
+// ---------- every talking scene is a cut scene, with a portrait of the sister who is speaking ----------
+function drawSayPanel(h,t,a){const Hh=HEROES[h],im=PORT[h],nar=!Hh,col=Hh?Hh.rc:'#e8d9b0';const small=W<700,ps=small?64:84,pad=12,bw=Math.min(W-20,small?W-20:620),bx=(W-bw)/2;
+  ctx.save();ctx.globalAlpha=a==null?1:a;ctx.font=(nar?'italic 600 ':'700 ')+(small?14:16)+'px Nunito, sans-serif';const tx=bx+pad+(nar?0:ps+pad),mw=bw-(tx-bx)-pad-4,lines=wrapWords(t,mw),lh=small?18:21;
+  const bh=Math.max(nar?0:ps+pad*2,lines.length*lh+(nar?0:22)+pad*2+4),by=small?150:62;
+  ctx.fillStyle='rgba(20,15,30,.88)';rr(bx,by,bw,bh,16);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=3;rr(bx,by,bw,bh,16);ctx.stroke();
+  if(!nar){const px=bx+pad,py=by+pad;ctx.fillStyle='#2b2535';rr(px,py,ps,ps,12);ctx.fill();
+    if(im&&im.complete&&im.naturalWidth){ctx.save();rr(px,py,ps,ps,12);ctx.clip();const k=ps/im.naturalWidth;ctx.drawImage(im,px,py,ps,Math.max(ps,im.naturalHeight*k));ctx.restore()}
+    else{ctx.save();rr(px,py,ps,ps,12);ctx.clip();try{drawHero(h,px+ps/2,py+ps+HEROES[h].h*.35,{face:1,vx:0,vy:0,onG:true,swingT:0,castT:0,throwT:0,sph:0,rp:0,still:true})}catch(e){}ctx.restore()}
+    ctx.strokeStyle=col;ctx.lineWidth=2.5;rr(px,py,ps,ps,12);ctx.stroke()}
+  ctx.textAlign='left';let ly=by+pad+(small?13:15);if(!nar){ctx.font='900 '+(small?12:13)+'px Nunito, sans-serif';ctx.fillStyle=col;ctx.fillText(Hh.name.toUpperCase(),tx,ly);ly+=lh+1}
+  ctx.font=(nar?'italic 600 ':'700 ')+(small?14:16)+'px Nunito, sans-serif';ctx.fillStyle=nar?'#f3e7c4':'#fff';for(const l of lines){ctx.fillText(l,tx,ly);ly+=lh}
+  if(frame%50<34){ctx.font='900 11px Nunito, sans-serif';ctx.fillStyle='rgba(255,255,255,.6)';ctx.textAlign='right';ctx.fillText('tap ▶',bx+bw-10,by+bh-8)}
+  ctx.restore()}
+drawCutDialogue=function(){if(!CUT||!CUT.say)return;drawSayPanel(CUT.say[0],CUT.say[1],Math.min(1,(CUT.st||0)/8+.2))};
+var drawSceneDialogue0=drawSceneDialogue;
+drawSceneDialogue=function(){const l=sceneLine();if(!l)return;drawSayPanel(l[0],l[1])};
+function sceneOK(){return !!(P&&L&&state==='play'&&!CUT&&!NET.on&&MODE==='normal'&&!L.bossOn&&P.onGround&&!P.down)}
+function talkScene(q){const steps=q.map(x=>Object.assign({say:[x.h,x.t]},x.st||{}));startCut(steps);if(!CUT)return false;{const af=q.filter(x=>x.after).map(x=>x.after);if(af.length)CUT.after=()=>af.forEach(f=>f())}CUT.exact=true;CUT.soloKeep=steps.map((_,i)=>i);CUT.bn=banner;banner=null;THINK=null;if(L.reunion&&L.sisAt&&L.joined){const nh=L.joined[L.joined.length-1],c=CUT.cast.find(c=>c.hero===nh),S=L.sisAt.find(S=>S.h===nh);if(c&&S){c.x=S.x;c.tx=S.x;c.face=P.x<S.x?-1:1}}if(CUT.cast.length)CUT.steps.push({exit:'back'});return true}
+// ---------- a fork in the road is a cut scene: the sisters stop, talk it over, and the player chooses ----------
+(function(){const n0=cutNext,e0=endCut,go0=exitGo;
+  exitAsk=function(p){if(CUT||!P)return;EXITP=p;p.wait=1;campBtn.style.display='none';sfx('check');const me=P.hero,o=cutCast(),s1=o[0]||me,s2=o[1]||o[0],name=lvName(p.to),many=o.length>0;
+    const steps=[{say:[s1,'Wait. There’s another way here.']}];if(p.txt)steps.push({say:['_',p.txt]});
+    if(s2)steps.push({say:[s2,'Every path reaches the mountain in the end. We can come back for the other one.']});
+    steps.push({choice:1,t:1e9,ask:[me,(many?'Should we go this way?':'Should I go this way?')+(name?' It leads to '+name+'.':'')]});
+    startCut(steps);if(!CUT){EXITP=null;p.wait=0;return}CUT.exact=true;CUT.fork=p;CUT.bn=banner;banner=null};
+  cutNext=function(){n0.apply(this,arguments);const C=CUT;if(!C)return;const st=C.steps[C.i];if(st&&st.choice&&!C.asked){C.asked=1;C.say=st.ask;say(st.ask[1],st.ask[0]);
+    showMenu(`<div class="txt story scene"><button data-act="exitgo">Yes, this way ▶</button><button class="alt" data-act="exitstay">No, stay on the road</button></div>`);menu.classList.add('scene')}};
+  endCut=function(){const f=CUT&&CUT.fork;e0.apply(this,arguments);if(f&&EXITP===f)EXITP=null};
+  exitGo=function(){const C=CUT;if(C&&C.fork){const p=C.fork;e0();EXITP=p}go0.apply(this,arguments)};
+  exitStay=function(){const C=CUT;if(!C||!C.fork){EXITP=null;hideMenu();state='play';return}EXITP=null;const o=C.cast.map(c=>c.hero),who=o[1]||o[0]||P.hero;C.steps=C.steps.slice(0,C.i+1).concat([{say:[who,o.length?'Then we stay on the road. Together.':'No. I’ll stay on the road.']}],o.length?[{exit:'back'}]:[]);
+    showMenu(`<div class="txt story scene"><button class="alt" data-act="cutskip">Skip scene ▶</button></div>`);menu.classList.add('scene');n0()}})();
+(function(){const e0=endCut;endCut=function(){const bn=CUT&&CUT.bn;e0.apply(this,arguments);if(bn&&!banner)banner=bn}})();
+updTalk=function(){if(!L||MODE!=='normal')return;
+  if(P&&!CUT)for(const t of L.talks)if(!t.done&&P.x>t.x){t.done=true;if(t.pre)try{t.pre()}catch(e){}for(const ln of t.lines)TALK.push({h:ln[0],t:ln[1],sc:1,st:ln[2],ln:L});if(t.after&&TALK.length)TALK[TALK.length-1].after=t.after}
+  if(!CUT)campStory();
+  if(TALK.length&&!CUT&&(TALK.length>1||TALK[0].sc)&&!NET.on&&!L.bossOn){if(sceneOK()){const q=TALK.splice(0).filter(x=>!x.ln||x.ln===L);curT=null;if(q.length)talkScene(q)}return}
+  if(!curT&&TALK.length){curT=TALK.shift();if(!HEROES[curT.h])curT.h=P?P.hero:curT.h;curT.life=110+curT.t.length*2.4;curT.max=curT.life;say(curT.t,curT.h)}
+  if(curT&&--curT.life<=0)curT=null};
+// ---------- struggles you can feel, part 1: Spark keeps Sunny's watch, the ice shelf falls, the Guardian lets go ----------
+function sparkWatch(){if(DOG||!L||!P||P.p2||NET.on||MODE!=='normal'||state!=='play'||CUT||L.bossOn||!save.sunnyGone||!(L.n>=7&&L.n<=10))return;
+  if(L.n===7&&P.x<(L.end||0)*.34)return;if(L.spkT>frame)return;const fx=P.x+P.w/2,fy=P.y+P.h,me=P.hero==='spark';
+  const call=(x,y,txt)=>{L.spkT=frame+170;sfx('check');SUNW.push({x,y,life:90,ic:'❗'});popText(fx,P.y-16,me?txt:'Spark: '+txt)};
+  for(const m of L.mons){if(m.dead||m.barked||m.calm>0||m.boss||m.dummy)continue;const dx=m.x+m.w/2-fx;if(Math.abs(dx)<330&&Math.abs(m.y+m.h-fy)<170){m.barked=1;call(m.x+m.w/2,m.y-12,'Look out!');return}}
+  for(const set of [L.spikes,L.traps,L.iceTraps||[]])for(const k of set){if(k.sw||k.armed===false)continue;const hx=clamp(fx,k.x,k.x+(k.w||0)),hy=k.gy!=null?k.gy:k.y+(k.h||0),d=(hx-fx)*P.face;if(d>20&&d<230&&Math.abs(hy-fy)<130){k.sw=1;call(hx,(k.gy!=null?k.y+24:k.y)-10,'Careful! Up ahead!');return}}}
+function soloStart(hero,o){if(!P||!L||L.solo)return;hero=typeof hero==='string'?hero:'spark';const from=P.hero;L.solo=Object.assign({from,hero,x1:o?null:P.x+560,gx:P.x-34,gy:P.y+P.h},o||{});if(from!==hero)doSwap(hero);banner={t:'The '+PNAME[hero],s:(o&&o.sub)||'crosses alone',life:150}}
+function soloEnd(){const S=L&&L.soloWas;if(!S)return;L.soloWas=null;if(S.from!==(S.hero||'spark')&&P&&P.hero===(S.hero||'spark'))doSwap(S.from)}
+function soloStep(){const S=L&&L.solo;if(!S||!P||state!=='play'||CUT)return;TEAMCD=Math.max(TEAMCD,120);
+  if(S.x1&&P.x>S.x1&&P.onGround&&!P.down){L.soloWas=S;L.solo=null;TALK.push({h:'spark',t:'…I’m across! I’m ACROSS!',sc:1},{h:'guardian',t:'I let go. And she’s still here.',sc:1,after:soloEnd})}}
+(function(){const u1=updDog,d1=drawDog,n1=cutNext,e1=endCut;
+  updDog=function(){u1.apply(this,arguments);sparkWatch();soloStep()};
+  drawDog=function(){const S=L&&L.solo;if(S&&P){HORDER.filter(h=>h!==(S.hero||'spark')).sort((a,b)=>(a==='guardian'?-1:0)-(b==='guardian'?-1:0)).forEach((h,i)=>{const x=S.gx-i*36-camX;if(x>-80&&x<W+80){ctx.save();try{drawHero(h,x,S.gy,{face:1,vx:0,vy:0,onG:true,swingT:0,castT:0,throwT:0,sph:0,rp:0,still:true,act2:1})}catch(e){}ctx.restore()}})}d1.apply(this,arguments)};
+  cutNext=function(){n1.apply(this,arguments);const C=CUT,st=C&&C.steps[C.i];if(st&&st.once==='shelf'&&!st._d){st._d=1;const px=(C.pan?C.pan.x:P.x+P.w/2),gy=P.y+P.h;sfx('rumble');flash=.25;
+    for(let i=0;i<60;i++)parts.push({x:px-150+Math.random()*300,y:gy-170-Math.random()*150,vx:(Math.random()-.5)*2.4,vy:Math.random()*2,life:110+Math.random()*40,c:i%3?'#eaf7ff':'#8fc4e6',s:8+Math.random()*16,g:.16})}};
+  endCut=function(){const af=CUT&&CUT.after;e1.apply(this,arguments);if(af)try{af()}catch(e){console.error(e)}}})();
+// ---------- narrated movements are acted out on screen during cut scenes ----------
+var ACT={key:null,list:[]};
+function actWho(who){if(who==='me')who=P&&P.hero;if(who==='sunny'){const D=CUT?DOG:(SCENE&&SCENE.dog);return D?{k:'d',o:D,id:'sunny'}:null}
+  if(P&&who===P.hero)return{k:'p',o:P,id:who};const arr=CUT?CUT.cast:(SCENE&&SCENE.cast)||[];const c=arr.find(c=>c.hero===who);return c?{k:CUT?'c':'s',o:c,id:who}:null}
+function actAll(){const o=[];for(const h of HORDER){const a=actWho(h);if(a)o.push(a)}return o}
+function aX(a){return a.k==='p'?a.o.x+a.o.w/2:a.o.x}
+function aSetX(a,x){if(a.k==='p')a.o.x=x-a.o.w/2;else{a.o.x=x;if(a.k==='c')a.o.tx=x}}
+function aFeet(a){return a.k==='p'?a.o.y+a.o.h:a.o.y}
+function aTop(a){return a.k==='p'?a.o.y:a.k==='d'?a.o.y-40:a.o.y-HEROES[a.o.hero].h}
+function aFace(a,f){if(f)a.o.face=f}
+function actPush(a,kind,o){if(!a)return null;const an=Object.assign({a,kind,t:0,by:a.o.y,bx:a.o.x,dur:60},o||{});ACT.list.push(an);return an}
+function actEnd(){for(const an of ACT.list){an.a.o.y=an.by;if(an.kind==='go'||an.kind==='shake'){if(an.kind==='shake')an.a.o.x=an.bx;an.a.o.vx=0}}ACT.list=[];ACT.key=null}
+function actDo(acts){for(const[who,verb,arg,arg2]of acts){
+    if(who==='all'){const all=actAll();if(verb==='group'){const cx=P?P.x+P.w/2:aX(all[0]);all.forEach((a,i)=>actPush(a,'go',{tx:cx+(i-(all.length-1)/2)*22,sp:6,then:i===0?'hearts':'hop'}));const d=actWho('sunny');if(d)actPush(d,'go',{tx:cx+(all.length/2)*22+26,sp:7,then:'happy'})}
+      else all.forEach((a,i)=>actPush(a,'hop',{dur:(arg||3)*28,ph:i*.9,h:arg2||12}));continue}
+    const a=actWho(who);if(!a)continue;const b=typeof arg==='string'?actWho(arg):null;
+    if(verb==='runto'&&b){const side=aX(a)<aX(b)?-1:1;actPush(a,'go',{tx:aX(b)+side*24,sp:9,then:'hearts'})}
+    else if(verb==='hug'&&b){const mid=(aX(a)+aX(b))/2,side=aX(a)<aX(b)?-1:1;actPush(a,'go',{tx:mid+side*11,sp:5,then:'hearts'});actPush(b,'go',{tx:mid-side*11,sp:5})}
+    else if(verb==='lift'&&b){const side=aX(a)<aX(b)?-1:1;actPush(a,'go',{tx:aX(b)+side*18,sp:8,then:'hearts'});actPush(b,'lift',{dur:1e9,delay:14})}
+    else if(verb==='hop')actPush(a,'hop',{dur:(arg||3)*28,h:arg2||12});
+    else if(verb==='cry')actPush(a,'cry',{dur:150});
+    else if(verb==='pop')actPush(a,'pop',{txt:arg,dur:2});
+    else if(verb==='shiver')actPush(a,'shake',{dur:90});
+    else if(a.k==='d'){const D=a.o;
+      if(verb==='bark'){D.bark=30;sfx('bark');popText(D.x,D.y-46,'Woof!')}
+      else if(verb==='sit'){D.sit=200;D.vx=0}
+      else if(verb==='happy'){D.happy=120;D.heart=60}
+      else if(verb==='shake'){actPush(a,'shake',{dur:50,wet:1})}
+      else if(verb==='lean'&&b){const side=D.x<aX(b)?-1:1;actPush(a,'go',{tx:aX(b)+side*20,sp:6,then:'lean'})}
+      else if(verb==='run'){actPush(a,'go',{tx:D.x+(P?P.face:1)*(arg||150),sp:8,then:'sitbark'})}}}}
+function actTick(){for(const an of ACT.list){const a=an.a,o=a.o;if(an.delay>0){an.delay--;continue}an.t++;if(an.done)continue;
+    if(an.kind==='go'){const d=an.tx-aX(a);if(Math.abs(d)<=an.sp){aSetX(a,an.tx);o.vx=0;an.done=1;if(a.k==='d'){o.sit=an.then==='lean'||an.then==='sitbark'?160:o.sit}
+        if(an.then==='hearts'){burst(aX(a),aTop(a)+10,'#ff8fb0',16,3);sfx('pick')}else if(an.then==='hop')actPush(a,'hop',{dur:56,h:8,by:an.by});else if(an.then==='lean'){o.heart=110;sfx('whine')}else if(an.then==='happy'){o.happy=120;o.heart=90}else if(an.then==='sitbark'){o.bark=26;sfx('bark')}}
+      else{const v=Math.sign(d)*an.sp;aSetX(a,aX(a)+v);o.vx=v;aFace(a,d<0?-1:1);if(a.k==='c'||a.k==='s'){o.sph=(o.sph||0)+an.sp/40;o.rp=(o.rp||0)+.22}if(a.k==='d')o.sit=0}}
+    else if(an.kind==='hop'){o.y=an.by-Math.abs(Math.sin(an.t*.22+(an.ph||0)))*an.h;if(an.t>=an.dur){o.y=an.by;an.done=1}}
+    else if(an.kind==='lift'){o.y=an.by-Math.min(24,an.t*2)}
+    else if(an.kind==='shake'){o.x=an.bx+Math.sin(an.t*1.4)*2.2;if(an.wet&&an.t%3===0)parts.push({x:o.x+(Math.random()-.5)*30,y:o.y-24,vx:(Math.random()-.5)*5,vy:-2-Math.random()*2,life:26,c:'#bfe6ff',s:2.5,g:.2});if(an.t>=an.dur){o.x=an.bx;an.done=1}}
+    else if(an.kind==='cry'){if(an.t%14===0)parts.push({x:aX(a)+(an.t%28?5:-5),y:aTop(a)+16,vx:0,vy:1,life:30,c:'#9fd4ff',s:2.5,g:.12});if(an.t>=an.dur)an.done=1}
+    else if(an.kind==='pop'){popText(aX(a),aTop(a)-6,an.txt);an.done=1}}}
+function autoAct(t,st){const A=[],me=P&&P.hero,nm=(t.match(/the (Spark|Scholar|Guardian|Princess)/i)||[])[1],sub=nm?nm.toLowerCase():me;
+  if(/Sunny/.test(t)){if(/bark/.test(t))A.push(['sunny','bark']);if(/shakes/.test(t))A.push(['sunny','shake']);
+    if(/leans|presses close|nudges|licks|down beside|curled up|sits beside/.test(t))A.push(['sunny','lean',sub]);else if(/sits|sat down|waits|lies down|lay down/.test(t))A.push(['sunny','sit']);
+    if(/wags|spun|spins|proudly|happily/.test(t))A.push(['sunny','happy']);if(/runs toward|trots ahead|points her nose/.test(t))A.push(['sunny','run',150])}
+  if(/hold on to one another/.test(t))A.push(['all','group']);
+  if(/danc|laughed|laughs/.test(t))A.push(['all','hop',5]);
+  if(/\bcries\b|sits down and cries/.test(t)&&sub)A.push([sub,'cry']);
+  if(/Pip squeak/.test(t))A.push(['guardian','pop','squeak!']);
+  if(/slow breath/.test(t)&&sub)A.push([sub,'pop','…phew.']);
+  if(/heart sinks/.test(t)&&sub)A.push([sub,'cry']);
+  return A}
+function actFor(key,sp,text,st){if(key===ACT.key)return;actEnd();ACT.key=key;let acts=st&&st.act?st.act:(!HEROES[sp]?autoAct(text,st):[]);if(acts.length)try{actDo(acts)}catch(e){console.error(e)}}
+(function(){const dc=drawCutDialogue,ds=drawSceneDialogue,ec=endCut,se=storyEnd;
+  drawCutDialogue=function(){const C=CUT;if(C&&C.say&&C.i>=0){actFor('c'+C.i+':'+C.say[1].slice(0,24),C.say[0],C.say[1],C.steps[C.i]);actTick()}return dc.apply(this,arguments)};
+  drawSceneDialogue=function(){const l=sceneLine();if(l&&SCENE&&state==='clear'&&storyQ){actFor('s'+storyQ.id+storyQ.i,l[0],l[1],l[2]);actTick()}return ds.apply(this,arguments)};
+  endCut=function(){actEnd();return ec.apply(this,arguments)};
+  storyEnd=function(){actEnd();return se.apply(this,arguments)}})();
+// ---------- the Guardian's prologue: what the dialogue mentions is now on screen ----------
+function drawKid(x,y,c,hair,face,step){ctx.save();ctx.translate(x,y);ctx.scale(face||1,1);ctx.lineWidth=1.6;ctx.strokeStyle=INK;const s=Math.sin(step||0)*3;
+  ctx.beginPath();ctx.moveTo(-3,-10);ctx.lineTo(-3-s,0);ctx.moveTo(3,-10);ctx.lineTo(3+s,0);ctx.stroke();
+  ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-7,-10);ctx.lineTo(7,-10);ctx.lineTo(5,-24);ctx.lineTo(-5,-24);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#f3cfae';ctx.beginPath();ctx.arc(0,-30,7,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=hair;ctx.beginPath();ctx.arc(0,-32,7.2,Math.PI,0);ctx.fill();
+  ctx.fillStyle=INK;ctx.beginPath();ctx.arc(3,-30,1,0,7);ctx.fill();ctx.restore()}
+function kidsStep(){if(L.n!==28||!P)return;const tA=L.talks.find(t=>/village children/.test(JSON.stringify(t.lines))),tB=L.talks.find(t=>/wave goodbye/.test(JSON.stringify(t.lines)));if(!tA)return;
+  if(!L.kids){const sk=L.props.find(o=>o.k==='sacks');L.kids={x:sk?sk.x+6:tA.x+90,y:sk?sk.y:P.y+P.h,st:0,step:0,lamp:{k:'lamp',kid:1,lit:0,x:0,y:0,ph:0}};L.picks.push(L.kids.lamp)}
+  const K=L.kids;if(K.st===0&&tA.done&&!CUT&&!TALK.length){K.st=1;K.lamp.lit=1;sfx('magic');popText(K.x,K.y-50,'The children light their lantern.')}
+  if(K.st===1){const tx=P.x+P.w/2-P.face*58,d=tx-K.x;if(Math.abs(d)>6){K.x+=clamp(d*.12,-6,6);K.step+=.35;K.face=d<0?-1:1}K.y+=(P.y+P.h-K.y)*.2;if(Math.abs(d)>500){K.x=tx;K.y=P.y+P.h}
+    if(tB&&tB.done&&!CUT&&!TALK.length){K.st=2;K.t=0;popText(K.x,K.y-50,'Goodbye! Thank you!')}}
+  if(K.st===2){K.t++;if(K.t>50){K.x-=5;K.step+=.5;K.face=-1}if(K.t>170){K.st=3;K.lamp.lit=0}}
+  K.lamp.x=K.x-6;K.lamp.y=K.y-40}
+function gpropDraw(){if(!L||!L.props)return;for(const o of L.props){const x=o.x-camX,y=o.y;if(x<-320||x>W+320)continue;ctx.save();ctx.lineWidth=2;ctx.strokeStyle=INK;
+  if(o.k==='mill'){ctx.fillStyle='#6b5138';ctx.fillRect(x-80,y-190,160,190);ctx.strokeRect(x-80,y-190,160,190);ctx.beginPath();ctx.moveTo(x-96,y-190);ctx.lineTo(x,y-262);ctx.lineTo(x+96,y-190);ctx.closePath();ctx.fillStyle='#4a3324';ctx.fill();ctx.stroke();ctx.fillStyle='#2b2018';ctx.fillRect(x-18,y-70,36,70);ctx.fillStyle='#e9c46a';ctx.fillRect(x-48,y-150,26,26);ctx.strokeRect(x-48,y-150,26,26);ctx.fillRect(x+22,y-150,26,26);ctx.strokeRect(x+22,y-150,26,26)}
+  else if(o.k==='wheel'){ctx.translate(x,y-40);ctx.rotate(frame*.007);ctx.globalAlpha=.92;ctx.strokeStyle='#4a3324';ctx.lineWidth=11;ctx.beginPath();ctx.arc(0,0,150,0,7);ctx.stroke();ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,112,0,7);ctx.stroke();ctx.lineWidth=7;for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*150,Math.sin(a)*150);ctx.stroke();ctx.save();ctx.rotate(a);ctx.fillStyle='#6b5138';ctx.fillRect(138,-24,26,48);ctx.restore()}ctx.fillStyle='#2b2018';ctx.beginPath();ctx.arc(0,0,16,0,7);ctx.fill()}
+  else if(o.k==='sacks'){for(const[dx,dy,r]of[[-22,0,17],[14,0,19],[-4,-24,16]]){ctx.fillStyle='#c9b184';ctx.beginPath();ctx.ellipse(x+dx,y-r+dy,r,r*.95,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#8a6f43';ctx.fillRect(x+dx-4,y-r*2+dy-4,8,6)}}
+  else if(o.k==='stairs'){for(let i=0;i<6;i++){ctx.fillStyle=i%2?'#7d7a82':'#8b8890';ctx.fillRect(x+i*24,y-(i+1)*22,26,(i+1)*22);ctx.strokeRect(x+i*24,y-(i+1)*22,26,(i+1)*22)}glow(x+150,y-150,90,'255,220,150',.5)}
+  else if(o.k==='anvil'){ctx.fillStyle='#5a4632';ctx.fillRect(x-14,y-16,28,16);ctx.strokeRect(x-14,y-16,28,16);ctx.fillStyle='#4b4d55';ctx.beginPath();ctx.moveTo(x-30,y-34);ctx.lineTo(x+22,y-34);ctx.lineTo(x+34,y-28);ctx.lineTo(x+14,y-24);ctx.lineTo(x+10,y-16);ctx.lineTo(x-12,y-16);ctx.lineTo(x-16,y-24);ctx.lineTo(x-30,y-26);ctx.closePath();ctx.fill();ctx.stroke()}
+  else if(o.k==='forge'){ctx.fillStyle='#7a4a3a';ctx.fillRect(x-60,y-130,120,130);ctx.strokeRect(x-60,y-130,120,130);ctx.fillRect(x-24,y-220,48,90);ctx.strokeRect(x-24,y-220,48,90);ctx.fillStyle='#1c1210';ctx.beginPath();ctx.arc(x,y-34,34,Math.PI,0);ctx.lineTo(x+34,y);ctx.lineTo(x-34,y);ctx.closePath();ctx.fill();ctx.stroke();glow(x,y-30,70,'255,140,60',.55+Math.sin(frame*.1)*.15);emo('🔥',x,y-14,26)}
+  else if(o.k==='rider'){const tR=L.talks.find(t=>/cloaked rider/.test(JSON.stringify(t.lines)));if(tR&&tR.done&&!CUT&&!TALK.length)o.a=Math.max(0,(o.a==null?1:o.a)-.012);const a=o.a==null?1:o.a;
+    ctx.fillStyle='#2f3d33';ctx.beginPath();ctx.ellipse(x,y+6,170,96,0,Math.PI,0);ctx.fill();if(a>0){ctx.globalAlpha=a;ctx.filter='brightness(0.1)';emo('🏇',x,y-104,62);ctx.filter='none';ctx.fillStyle='#16181d';ctx.beginPath();ctx.moveTo(x-6,y-150);ctx.lineTo(x+22,y-128);ctx.lineTo(x+16,y-100);ctx.lineTo(x-14,y-104);ctx.closePath();ctx.fill()}}
+  ctx.restore()}
+  const K=L.kids;if(K&&K.st<3){const x=K.x-camX;if(x>-60&&x<W+60){drawKid(x-12,K.y,'#7fa37a','#6b4a2e',K.face||1,K.step);drawKid(x+12,K.y,'#b98a5a','#c9a24b',K.face||1,K.step+1.5);if(K.lamp.lit){glow(x,K.y-40,46,'255,214,120',.6);ctx.save();ctx.fillStyle='#ffd56a';ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.fillRect(x-4,K.y-46,8,11);ctx.strokeRect(x-4,K.y-46,8,11);ctx.restore()}}}}
+(function(){const p0=drawProps,u3=updDog;drawProps=function(){p0.apply(this,arguments);try{gpropDraw()}catch(e){console.error(e)}};updDog=function(){u3.apply(this,arguments);try{if(state==='play')kidsStep()}catch(e){console.error(e)}}})();
+// ---------- the other three prologues: what the dialogue mentions is on screen ----------
+function proProps(){const n=L.n,T=re=>L.talks.find(t=>re.test(JSON.stringify(t.lines))),add=(k,x,o)=>L.props.push(Object.assign({k,x,y:groundAt(x)},o||{}));let t;
+  if(n===21){if(t=T(/where is everyone/))add('debris',t.x+210)}
+  if(n===23){if(t=T(/A giant tree/))add('bigtree',t.x+340);if(t=T(/The top!/))add('ribbon',t.x+250)}
+  if(n===24){if(t=T(/draw a map/))add('mudmap',t.x+80)}
+  if(n===25){if(t=T(/old ferry house/))add('ferryhouse',t.x+320);if(t=T(/one lever at a time!/))add('ferry',t.x+230)}
+  if(n===26){const b=L.picks.find(p=>p.k==='item'&&p.it==='bird');if(b)add('reeds',b.x+14);if(t=T(/broken stone/))add('cutstone',t.x+120)}
+  if(n===30){if(t=T(/Hello\? Spark/))add('falls',t.x+150);if(t=T(/wish I had a light/))add('glowworms',t.x+40)}
+  if(n===31){if(t=T(/a voice echoes/))add('echo',t.x+300,{ta:t,tb:T(/only an echo/)})}
+  if(n===32){if(t=T(/clifftop/))add('farcastle',t.x+340)}}
+function prop2Draw(){if(!L||!L.props)return;for(const o of L.props){const x=o.x-camX,y=o.y;if(x<-420||x>W+420)continue;ctx.save();ctx.lineWidth=2;ctx.strokeStyle=INK;
+  if(o.k==='debris'){ctx.save();ctx.translate(x,y-22);ctx.rotate(.5);ctx.strokeStyle='#5b4027';ctx.lineWidth=6;ctx.beginPath();ctx.arc(0,0,26,0,5.2);ctx.stroke();ctx.lineWidth=3;for(let i=0;i<6;i++){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(i*1.05)*26,Math.sin(i*1.05)*26);ctx.stroke()}ctx.restore();ctx.fillStyle='#7a5a3a';for(const[dx,r,w]of[[-70,-.2,70],[50,.15,90],[10,-.05,54]]){ctx.save();ctx.translate(x+dx,y-5);ctx.rotate(r);ctx.fillRect(-w/2,-5,w,10);ctx.strokeRect(-w/2,-5,w,10);ctx.restore()}ctx.fillStyle='#8e2f2f';ctx.fillRect(x+70,y-22,26,16);ctx.strokeRect(x+70,y-22,26,16)}
+  else if(o.k==='bigtree'){ctx.fillStyle='#4f3a28';ctx.beginPath();ctx.moveTo(x-150,y);ctx.quadraticCurveTo(x-100,y-60,x-105,y-700);ctx.lineTo(x+105,y-700);ctx.quadraticCurveTo(x+100,y-60,x+150,y);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#1d140e';ctx.beginPath();ctx.moveTo(x-44,y);ctx.quadraticCurveTo(x-48,y-110,x,y-120);ctx.quadraticCurveTo(x+48,y-110,x+44,y);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#3a2a1c';ctx.lineWidth=3;for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(x-80+i*40,y-140);ctx.quadraticCurveTo(x-90+i*42,y-400,x-78+i*39,y-690);ctx.stroke()}}
+  else if(o.k==='ribbon'){ctx.strokeStyle='#e0303c';ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();for(let i=0;i<=20;i++){const px=x+i*9+Math.sin(frame*.03)*12,py=y-84+Math.sin(frame*.12+i*.5)*10-i*1.5;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke()}
+  else if(o.k==='mudmap'){ctx.translate(0,-13);ctx.fillStyle='#4a3524';ctx.beginPath();ctx.ellipse(x,y-3,104,13,0,0,7);ctx.fill();ctx.stroke();ctx.strokeStyle='#f0e2bd';ctx.lineWidth=3.5;ctx.lineCap='round';ctx.beginPath();for(let i=0;i<=8;i++){const px=x-84+i*9,py=y-4+Math.sin(i*1.3)*2.5;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.moveTo(x+2,y-4);ctx.lineTo(x+50,y-4);ctx.moveTo(x+40,y-9);ctx.lineTo(x+50,y-4);ctx.lineTo(x+40,y+1);ctx.moveTo(x+64,y-9);ctx.lineTo(x+76,y+1);ctx.moveTo(x+76,y-9);ctx.lineTo(x+64,y+1);ctx.stroke();ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.save();ctx.translate(x-100,y-2);ctx.rotate(-.5);ctx.fillStyle='#8a6a44';ctx.fillRect(-3,-34,6,34);ctx.strokeRect(-3,-34,6,34);ctx.restore()}
+  else if(o.k==='ferryhouse'){ctx.fillStyle='#7b6046';ctx.fillRect(x-70,y-120,140,120);ctx.strokeRect(x-70,y-120,140,120);ctx.beginPath();ctx.moveTo(x-88,y-120);ctx.lineTo(x,y-176);ctx.lineTo(x+88,y-120);ctx.closePath();ctx.fillStyle='#5a3f2c';ctx.fill();ctx.stroke();ctx.fillStyle='#2b2018';ctx.fillRect(x-16,y-62,32,62);ctx.fillStyle='#efe0bb';ctx.fillRect(x-40,y-108,80,22);ctx.strokeRect(x-40,y-108,80,22);ctx.fillStyle='#4a3324';ctx.font='900 13px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('FERRY',x,y-92)}
+  else if(o.k==='ferry'){const b=Math.sin(frame*.04)*2;ctx.fillStyle='#8a6a44';ctx.beginPath();ctx.moveTo(x-80,y-18+b);ctx.lineTo(x+80,y-18+b);ctx.lineTo(x+64,y+b);ctx.lineTo(x-64,y+b);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#5b4027';ctx.fillRect(x-4,y-74+b,6,56);ctx.strokeRect(x-4,y-74+b,6,56);ctx.beginPath();ctx.moveTo(x-70,y-36+b);ctx.lineTo(x+70,y-36+b);ctx.stroke();ctx.fillStyle='#c9463d';ctx.beginPath();ctx.moveTo(x+2,y-74+b);ctx.lineTo(x+30,y-64+b);ctx.lineTo(x+2,y-54+b);ctx.closePath();ctx.fill();ctx.stroke()}
+  else if(o.k==='reeds'){for(let i=0;i<9;i++){const rx=x-44+i*11,h=40+((i*37)%24),sw=Math.sin(frame*.04+i)*3;ctx.strokeStyle='#4f7a3a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(rx,y);ctx.quadraticCurveTo(rx+sw,y-h/2,rx+sw*1.6,y-h);ctx.stroke();if(i%2){ctx.fillStyle='#6b4a2e';ctx.beginPath();ctx.ellipse(rx+sw*1.6,y-h-6,3.5,9,0,0,7);ctx.fill()}}}
+  else if(o.k==='cutstone'){ctx.fillStyle='#8f8f96';ctx.beginPath();ctx.moveTo(x-40,y);ctx.lineTo(x-34,y-34);ctx.lineTo(x+30,y-34);ctx.lineTo(x+30,y);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#f1f1f5';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+30,y-34);ctx.lineTo(x+30,y);ctx.stroke();ctx.strokeStyle='#5d5d66';ctx.lineWidth=1.5;for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(x+22,y-30+i*7);ctx.lineTo(x+29,y-28+i*7);ctx.stroke()}glow(x+30,y-17,26,'255,255,255',.25+Math.sin(frame*.08)*.12)}
+  else if(o.k==='falls'){ctx.globalAlpha=.75;const gr=ctx.createLinearGradient(x-80,0,x+80,0);gr.addColorStop(0,'rgba(190,225,245,.2)');gr.addColorStop(.5,'rgba(225,242,252,.9)');gr.addColorStop(1,'rgba(190,225,245,.2)');ctx.fillStyle=gr;ctx.fillRect(x-80,y-700,160,700);ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3;for(let i=0;i<9;i++){const sx=x-66+i*16.5,off=(frame*9+i*83)%700;ctx.beginPath();ctx.moveTo(sx,y-700+off);ctx.lineTo(sx,y-640+off);ctx.stroke()}ctx.globalAlpha=1;glow(x,y-10,110,'230,245,255',.5)}
+  else if(o.k==='glowworms'){for(let i=0;i<18;i++){const gx=x+i*34+((i*29)%20),gy=y-70-((i*47)%120),a=.45+.5*Math.abs(Math.sin(frame*.05+i*1.3));glow(gx,gy,26,'235,255,120',a);ctx.fillStyle='rgba(250,255,190,'+Math.min(1,a+.3)+')';ctx.beginPath();ctx.arc(gx,gy,4,0,7);ctx.fill()}}
+  else if(o.k==='echo'){}
+  else if(o.k==='farcastle'){const by=y-30;ctx.fillStyle='#3f4a63';ctx.strokeStyle='#262d3e';ctx.lineWidth=2;ctx.fillRect(x-90,by-60,180,60);ctx.strokeRect(x-90,by-60,180,60);for(const[dx,h,w]of[[-104,110,32],[-36,146,38],[36,104,32],[92,126,32]]){ctx.fillRect(x+dx-w/2,by-h,w,h);ctx.strokeRect(x+dx-w/2,by-h,w,h);ctx.beginPath();ctx.moveTo(x+dx-w/2-5,by-h);ctx.lineTo(x+dx,by-h-34);ctx.lineTo(x+dx+w/2+5,by-h);ctx.closePath();ctx.fill();ctx.stroke()}ctx.strokeStyle='#1c1f26';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-36,by-180);ctx.lineTo(x-36,by-236);ctx.stroke();ctx.fillStyle='#9a9ea6';ctx.lineWidth=2;const fw=Math.sin(frame*.1)*5;ctx.beginPath();ctx.moveTo(x-36,by-236);ctx.lineTo(x+14,by-226+fw);ctx.lineTo(x-36,by-208);ctx.closePath();ctx.fill();ctx.stroke()}
+  ctx.restore()}}
+function echoDraw(){if(!L||!L.props||!P||state!=='play')return;const o=L.props.find(o=>o.k==='echo');if(!o||!(o.ta&&o.ta.done)||(o.tb&&o.tb.done))return;const x=o.x-camX,y=o.y-camY0()+TOPX;if(x<-300||x>W+300)return;ctx.save();ctx.setTransform(scaleF,0,0,scaleF,0,0);const a=.5+.35*Math.sin(frame*.06);ctx.textAlign='center';ctx.fillStyle='#d6ebff';ctx.globalAlpha=a;ctx.font='italic 800 24px Nunito, sans-serif';ctx.fillText('“Princess!”',x+Math.sin(frame*.02)*30,y-170);ctx.globalAlpha=a*.6;ctx.font='italic 800 16px Nunito, sans-serif';ctx.fillText('…cess!…',x+110,y-205);ctx.fillText('…ess…',x+180,y-232);ctx.restore()}
+(function(){const s1=drawShade;drawShade=function(){s1.apply(this,arguments);try{echoDraw()}catch(e){}}})();
+(function(){const p1=drawProps,u4=updDog;drawProps=function(){try{prop2Draw()}catch(e){console.error(e)}p1.apply(this,arguments)};updDog=function(){u4.apply(this,arguments);if(L&&L.lv&&L.lv.pro&&!L.pp2){L.pp2=1;try{proProps()}catch(e){console.error(e)}}}})();
+// ---------- struggles you can feel, part 2 ----------
+var FELT={echo:[],worry:[],wpx:0};
+function feltOK(){return !!(state==='play'&&P&&L&&!CUT&&!NET.on&&MODE==='normal'&&!P.down&&!P.p2)}
+function groundAt(x){const q=L.segs.find(q=>x>=q.x&&x<q.x+q.w);return q?q.y:(P?P.y+P.h:370)}
+// 1. loneliness: the call that nobody answers
+function callOut(){if(L.callT>frame)return;L.callT=frame+170;const fx=P.x+P.w/2,me=P.hero;
+  popText(fx,P.y-14,{spark:'HELLO? …Anybody?',princess:'Sisters? Can you hear me?',scholar:'Is anyone there?',guardian:'Spark! Princess! Scholar!'}[me]);tone(520,700,.2,'triangle',.08);
+  const ans=L.reunion?L.joined.filter(h=>h!==me):[];
+  if(ans.length){ans.forEach((h,i)=>{FELT.echo.push({t:frame+45+i*30,dx:-50-i*30,s:PNAME[h]+': I’m here!'});tone(620+i*90,820+i*90,.16,'triangle',.07,.75+i*.5)});const left=3-ans.length;if(left>0)FELT.echo.push({t:frame+70+ans.length*30,dx:40,s:left+(left===1?' sister is':' sisters are')+' still out there.'})}
+  else{tone(520,700,.2,'triangle',.04,.6);tone(520,700,.2,'triangle',.018,1.2);FELT.echo.push({t:frame+36,dx:60,s:'…anybody?…'},{t:frame+72,dx:120,s:'…body?…'},{t:frame+125,dx:0,s:'Nobody answers.'})}}
+function teamStyle(tb){const pro=!!(L&&L.lv&&L.lv.pro),reu=!!(L&&L.reunion&&L.joined&&L.joined.length<4);tb.classList.toggle('hollow',pro||reu);let bg='';
+  if(reu){const j=L.joined;bg='conic-gradient('+j.map((h,i)=>HEROES[h].rc+' '+i*25+'% '+(i+1)*25+'%').join(',')+',transparent '+j.length*25+'% 100%)'}
+  if(tb._bg!==bg){tb._bg=bg;tb.style.background=bg}}
+window.__felt={teamStyle};
+// music box and humming
+var TUNE=[392,494,587,523,494,440,392,440,494,392,330,392];
+function playTune(){TUNE.forEach((f,i)=>{tone(f*2,f*2,.2,'triangle',.05,i*.27);tone(f*4,f*4,.08,'sine',.02,i*.27)})}
+function playHum(v){TUNE.forEach((f,i)=>{tone(f,f*.99,.24,'sine',.05,i*.3);if(v>1)tone(f*1.5,f*1.5,.22,'sine',.025,i*.3+.02);if(v>2)tone(f*2,f*2,.2,'sine',.02,i*.3+.04);if(v>3)tone(f/2,f/2,.26,'triangle',.05,i*.3+.03)})}
+var HUMO=['spark','scholar','princess','guardian'];
+function fireLit(c){if(save.box===1){playTune();popText(c.x,c.y-56,'♪ Mother’s song ♪')}
+  else if(save.box===2&&L.n!==3){const h=save.hum||0;
+    if(h===0){TALK.push(...[['princess','Guardian, come and sit.'],['guardian','I’m fine here.'],['_','The fire is quiet. There is nothing to wind.'],['spark','♪ Hmm-hmm, hm-hmm… ♪']].map(([a,b,c])=>({h:a,t:b,sc:1,ln:L,st:c})));TALK[TALK.length-1].after=()=>{save.hum=1;persist();playHum(1)}}
+    else{const n=Math.min(4,h+1);save.hum=n;persist();playHum(n);if(n>h){popText(c.x,c.y-56,'♪ The '+PNAME[HUMO[n-1]]+' hums too ♪');if(n===4)TALK.push({h:'_',t:'At this fire the Guardian hums too. Hers is the lowest voice, and a little out of tune.',sc:1,ln:L})}else popText(c.x,c.y-56,'♪ ♪ ♪')}}}
+// Sunny's treats with nobody to give them to
+function treatStep(){if(!save.sunnyGone||DOG||!(L.n>=7&&L.n<=10))return;
+  if(save.treats>0&&!save.treatsLaid&&!TALK.length&&!curT&&P.onGround){const c=L.cps.find(c=>c.on&&Math.abs(c.x-(P.x+P.w/2))<70);if(c){const n=save.treats;save.treats=0;save.treatsLaid=1;persist();L.laid={x:c.x-52,y:c.y,n:Math.min(6,n)};for(const p of L.picks)if(p.k==='treat'&&!p.got)p.k='flower';
+    TALK.push(...[['_','She lays the treats down by the fire, in the place where Sunny used to sleep.',{act:[['me','pop','🦴']]}],[P.hero,'For you, Sunny.'],['_','Where each one lies, a small yellow flower pushes up through the snow.']].map(([a,b,c])=>({h:a,t:b,sc:1,ln:L,st:c})))}}}
+// 3. fear: the dark with no lanterns (the Princess, level 6)
+var DZC=null;
+function dzStep(){const z=L.dz;if(!z||z.lit)return;const fx=P.x+P.w/2;if(fx<z.x0-300)return;
+  if(frame%56===0&&fx>z.x0){tone(72,44,.14,'sine',.2);tone(66,40,.12,'sine',.14,.2)}
+  if(fx>z.x0+80&&!z.s1){z.s1=1;TALK.push({h:'princess',t:'No lanterns. No light at all.'})}
+  if(fx>z.x0+(z.x1-z.x0)*.55&&!z.s2){z.s2=1;TALK.push({h:'princess',t:'It’s only dark. It’s only dark. It’s only dark.'})}
+  if(Math.abs(fx-z.bx)<46&&P.onGround){z.lit=1;flash=.9;shake=6;sfx('magic');sfx('clear');save.bigLight=1;persist();burst(z.bx,z.by-40,'#ffd56a',40,5);banner={t:'The beacon is lit',s:'Her own light is a little bigger now, in every dark place.',ic:'🔥',life:240};
+    TALK.push({h:'_',t:'Light floods the hall. The red eyes were only bats, blinking in the rafters.',sc:1,ln:L},{h:'princess',t:'…Only bats.',sc:1,ln:L})}}
+function dzDraw(){const z=L&&L.dz;if(!z||z.lit||!P||state==='title')return;const fx=P.x+P.w/2,a=clamp((fx-(z.x0-300))/300,0,1);if(a<=0)return;const dep=clamp((fx-z.x0)/800,0,1),r=230-100*dep;
+  if(!DZC)DZC=document.createElement('canvas');const q=.5,w=Math.ceil(W*q),h=Math.ceil(VH*q);if(DZC.width!==w||DZC.height!==h){DZC.width=w;DZC.height=h}
+  const g=DZC.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);g.setTransform(q,0,0,q,0,0);g.fillStyle='rgba(3,4,10,'+(.95*a)+')';g.fillRect(0,0,W,VH);g.globalCompositeOperation='destination-out';
+  const hole=(x,y,rr_)=>{const gr=g.createRadialGradient(x,y,rr_*.3,x,y,rr_);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,rr_,0,7);g.fill()};
+  const cy=camY0();hole(fx-camX,P.y+P.h/2-cy+TOPX,r);hole(z.bx-camX,z.by-40-cy+TOPX,46);
+  ctx.save();ctx.setTransform(scaleF,0,0,scaleF,0,0);ctx.drawImage(DZC,0,0,w,h,0,0,W,VH);
+  for(let k=0;k<14;k++){const ex=z.x0+160+k*((z.x1-z.x0)/14)+((k*97)%80),ey=P.y-40-((k*53)%150)-cy+TOPX,sx=ex-camX;if(sx<-20||sx>W+20||Math.abs(ex-fx)<r+20)continue;if(Math.sin(frame*.035+k*1.7)<.15)continue;ctx.globalAlpha=a*.9;ctx.fillStyle='#ff3b3b';ctx.beginPath();ctx.arc(sx-5,ey,2.6,0,7);ctx.arc(sx+5,ey,2.6,0,7);ctx.fill()}
+  ctx.restore()}
+// 5. fear of being wrong: the Scholar's what-ifs
+function worryCap(){const c=save.cs2||{};return c.v2cg?0:c.v2sc?4:7}
+function worryStep(){const Wy=FELT.worry;const act=P.hero==='scholar'&&worryCap()>0&&(L.lv.fog||L.lv.dark||(L.dz&&!L.dz.lit&&P.x>L.dz.x0)||L.chases.some(c=>c.on&&!c.done));
+  if(L.cps.some(c=>c.on&&Math.abs(c.x-(P.x+P.w/2))<90)){Wy.length=0;return}
+  if(Math.abs(P.x-FELT.wpx)>46){FELT.wpx=P.x;if(Wy.length){Wy.pop();tone(700,900,.05,'sine',.03)}}
+  if(!act){if(Wy.length&&frame%20===0)Wy.pop();return}
+  if((P.still||0)>50&&frame%40===0&&Wy.length<worryCap()){Wy.push({ic:['❓','🐺','🌊','❓','⛈️','❓','🕳️'][Wy.length%7],b:frame});
+    if(Wy.length===3&&!L.wSaid){L.wSaid=1;TALK.push({h:'scholar',t:'What if I’m wrong? What if… what if…'})}
+    if(Wy.length===5)popText(P.x+P.w/2,P.y-20,'Keep walking. One step.')}}
+function worryDraw(){const Wy=FELT.worry;if(!Wy.length||!P||state!=='play')return;const S=[[.5,.42],[.28,.3],[.72,.33],[.4,.62],[.62,.6],[.18,.55],[.84,.56]];ctx.save();ctx.setTransform(scaleF,0,0,scaleF,0,0);
+  Wy.forEach((w,i)=>{const k=Math.min(1,(frame-w.b)/10),bw=Math.min(190,W*.26)*k,bh=bw*.72,x=W*S[i%7][0],y=VH*S[i%7][1]+Math.sin(frame*.04+i)*4;ctx.globalAlpha=.93;ctx.fillStyle='#8f949c';ctx.strokeStyle='#4b4f58';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y,bw/2,bh/2,0,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(x-bw*.3,y+bh*.52,8*k,0,7);ctx.arc(x-bw*.4,y+bh*.7,4*k,0,7);ctx.fill();ctx.globalAlpha=1;ctx.font=Math.round(bh*.5)+'px sans-serif';ctx.textAlign='center';ctx.fillStyle='#2b2535';ctx.fillText(w.ic,x,y+bh*.18)});ctx.restore()}
+// 4. isolation: Spark runs ahead, and has to go back (level 2)
+function runAhead(){const g=L.gates.felt_g;if(!g||L.solo)return;soloStart('spark',{kind:'run',gate:g,lever:{x:P.x+90,y:P.y+P.h},sub:'has run ahead, alone'})}
+function runStep(){const S=L.solo;if(!S||S.kind!=='run')return;const g=S.gate,fx=P.x+P.w/2;
+  if(!S.need&&P.x+P.w>g.x-8&&P.x<g.x+40){S.need=1;popText(g.x,P.y-20,'Too heavy! It needs two.');sfx('empty');TALK.push({h:'spark',t:'I can’t lift it. …They’re all back there.'})}
+  if(S.need&&frame%70===0)SUNW.push({x:S.lever.x,y:S.lever.y-70,life:60,ic:'⬅️'});
+  if(S.need&&Math.abs(fx-S.lever.x)<34&&P.onGround){L.soloWas=S;L.solo=null;sfx('check');sfx('slam');shake=5;
+    TALK.push(...[['_','Spark hauls on the old winch. The bridge creaks back up, and her sisters run across.'],['spark','I went too fast.'],['guardian','You came back. That’s the part that matters.'],['spark','The door needs two. …Help me?']].map(([a,b,c])=>({h:a,t:b,sc:1,ln:L,st:c})));
+    TALK[TALK.length-1].after=()=>{g.open=1;g.anim=g.anim||0;L.solids=L.solids.filter(q=>q!==g);sfx('magic');soloEnd()}}}
+// 6. regret: the Guardian's beam and Mother's music box (level 3)
+function beamStart(){if(L.beam||!P)return;const from=P.hero;if(from!=='guardian')doSwap('guardian');L.beam={from,x:P.x,gy:P.y+P.h,held:0,need:280,edge:Math.max(P.x-240,(L.segs.find(q=>P.x>=q.x&&P.x<q.x+q.w)||{x:P.x-240}).x+8)};banner={t:'Hold the beam!',s:'Hold 🛡 Block so your sisters can run under.',ic:'🛡',life:200}}
+function beamEnd(){const B=L.beamWas;L.beamWas=null;if(B&&B.from!=='guardian'&&P&&P.hero==='guardian')doSwap(B.from)}
+function beamStep(){const B=L.beam;if(!B)return;P.x=B.x;P.vx=0;TEAMCD=Math.max(TEAMCD,120);const fx=P.x+P.w/2;
+  if(P.blocking)B.held++;else{if(B.held>24){popText(fx,P.y-24,'The beam drops! They jump back.');sfx('slam');shake=6}B.held=0;if(frame%100===0)popText(fx,P.y-24,'Hold 🛡 Block to keep the beam up!')}
+  if(B.held>B.need*.45&&!B.told){B.told=1;TALK.push({h:'guardian',t:'The music box! It’s sliding. I can’t reach it!'})}
+  if(B.held>B.need*.7&&!B.told2){B.told2=1;popText(fx,P.y-40,'Let go, and the beam falls on them.')}
+  if(B.held>=B.need){L.beam=null;L.beamWas=B;save.box=2;save.hum=0;persist();sfx('slam');
+    TALK.push(...[['_','The last sister is through. The music box tips over the edge and is gone.'],['spark','It’s gone?'],['guardian','I couldn’t hold both.'],['princess','You held the one that mattered.'],['guardian','…It was Mother’s.']].map(([a,b,c])=>({h:a,t:b,sc:1,ln:L,st:c})));TALK[TALK.length-1].after=beamEnd}}
+function feltStep(){if(FELT.echo.length&&P){FELT.echo=FELT.echo.filter(e=>{if(frame<e.t)return true;popText(P.x+P.w/2+(e.dx||0),P.y-30,e.s);return false})}
+  if(!feltOK())return;
+  {const lit=L.cps.filter(c=>c.on).length;if(L.litN==null)L.litN=lit;else if(lit>L.litN){L.litN=lit;const c=L.cps.filter(c=>c.on).sort((a,b)=>b.x-a.x)[0];if(c&&!L.reunion&&!L.lv.pro&&!L.lv.gb)fireLit(c)}}
+  treatStep();dzStep();worryStep();runStep();beamStep()}
+function feltDraw(){if(!L||!P)return;
+  if(L.laid){for(let i=0;i<L.laid.n;i++){const x=L.laid.x-i*15-camX;if(x>-20&&x<W+20)emo('🌼',x,L.laid.y-6+Math.sin(frame*.05+i)*1.5,15)}}
+  const z=L.dz;if(z){const x=z.bx-camX;if(x>-80&&x<W+80){ctx.save();ctx.fillStyle='#3a2f2a';ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.fillRect(x-5,z.by-52,10,52);ctx.strokeRect(x-5,z.by-52,10,52);ctx.beginPath();ctx.moveTo(x-26,z.by-70);ctx.lineTo(x+26,z.by-70);ctx.lineTo(x+16,z.by-50);ctx.lineTo(x-16,z.by-50);ctx.closePath();ctx.fillStyle='#5a4a3a';ctx.fill();ctx.stroke();ctx.restore();if(z.lit){glow(x,z.by-84,150,'255,214,120',.6);emo('🔥',x,z.by-74+Math.sin(frame*.2)*2,40)}}}
+  const S=L.solo;if(S&&S.kind==='run'){const x=S.lever.x-camX,y=S.lever.y;ctx.save();ctx.fillStyle='#6b4a2e';ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.fillRect(x-4,y-40,8,40);ctx.strokeRect(x-4,y-40,8,40);ctx.beginPath();ctx.arc(x,y-44,11,0,7);ctx.fillStyle='#8a6a44';ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(x,y-44);ctx.lineTo(x+16,y-56);ctx.stroke();ctx.restore()}
+  const B=L.beam;if(B){const x=B.x-camX,up=P.blocking?0:26;ctx.save();ctx.translate(x+40,B.gy-96+up);ctx.rotate(P.blocking?-.06:.12);ctx.fillStyle='#5b4027';ctx.strokeStyle=INK;ctx.lineWidth=2.5;ctx.fillRect(-150,-9,330,18);ctx.strokeRect(-150,-9,330,18);ctx.restore();
+    HORDER.filter(h=>h!=='guardian').forEach((h,i)=>{const k=clamp((B.held-(30+i*70))/55,0,1),sx=B.x-80-i*36+k*(300+i*72);ctx.save();try{drawHero(h,sx-camX,B.gy,{face:1,vx:k>0&&k<1?5:0,vy:0,onG:true,swingT:0,castT:0,throwT:0,sph:frame*.12,rp:frame*.22,still:!(k>0&&k<1),act2:1})}catch(e){}ctx.restore()});
+    const kb=clamp((B.held-B.need*.4)/(B.need*.6),0,1),bx=B.x-34+(B.edge-(B.x-34))*kb-camX,by=B.gy-10;ctx.save();ctx.fillStyle='#c79a3e';ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.fillRect(bx-9,by-10,18,12);ctx.strokeRect(bx-9,by-10,18,12);ctx.restore();emo('🎵',bx,by-18+Math.sin(frame*.15)*2,12);
+    const pw=120,pk=B.held/B.need;ctx.save();ctx.fillStyle='rgba(15,12,22,.6)';rr(x-pw/2+P.w/2,P.y-34,pw,10,5);ctx.fill();ctx.fillStyle='#ffd25a';rr(x-pw/2+P.w/2,P.y-34,Math.max(6,pw*pk),10,5);ctx.fill();ctx.restore()}}
+(function(){const t0=teamUp,u2=updDog,d2=drawDog,s0=drawShade,a0=abLock;
+  teamUp=function(){if(state==='play'&&P&&!P.down&&!P.p2&&L&&L.lv&&(L.lv.pro||L.reunion&&L.joined.length<4)){callOut();return}return t0.apply(this,arguments)};
+  updDog=function(){u2.apply(this,arguments);try{feltStep()}catch(e){console.error(e)}};
+  drawDog=function(){d2.apply(this,arguments);try{feltDraw()}catch(e){console.error(e)}};
+  drawShade=function(){s0.apply(this,arguments);try{dzDraw();worryDraw()}catch(e){console.error(e)}};
+  abLock=function(){if(P&&P.hero==='scholar'&&FELT.worry.length>=3&&tap.magic){if(frame-(FELT.fz||0)>20){FELT.fz=frame;sfx('empty');sfx('whine');popText(P.x+P.w/2,P.y-10,'Her magic won’t come.')}return true}return a0.apply(this,arguments)}})();
+// ---------- build 54 polish: more of what is said is shown; fairer dark hall; music ducks in the dark ----------
+function lvProps(){const n=L.n,T=re=>L.talks.find(t=>re.test(JSON.stringify(t.lines))),add=(k,x,o)=>L.props.push(Object.assign({k,x,y:groundAt(x)},o||{}));let t;
+  if(t=T(/Loose rocks/))add('rocks',t.x+230,{ta:t});
+  if(t=T(/This wall needs breaking/))add('crackwall',t.x+150,{ta:t});
+  if(t=T(/old log bridge drops away/))add('logbridge',t.x-110,{ta:t});
+  if(t=T(/Dragon tracks in the snow/)){add('bigprint',t.x+120);add('bigprint',t.x+260)}
+  if(t=T(/something glitters inside/))add('glitter',t.x+220);
+  if(t=T(/I hear chains rattling/))add('chain',t.x+200);
+  if(t=T(/Stairs up to the Throne Hall/))add('stairs',t.x+160);
+  if(n===6&&L.dz){const z=L.dz,inz=o=>o.x+(o.w||0)>z.x0-40&&o.x<z.x1+40;L.spikes=L.spikes.filter(o=>!inz(o));L.traps=L.traps.filter(o=>!inz(o))}}
+function prop3Draw(){if(!L||!L.props)return;for(const o of L.props){const x=o.x-camX,y=o.y;if(x<-300||x>W+300)continue;const dn=o.ta&&o.ta.done&&!CUT&&!TALK.length;ctx.save();ctx.lineWidth=2;ctx.strokeStyle=INK;
+  if(o.k==='rocks'){if(o.ta&&o.ta.done&&!o.fell){o.fell=1;o.ft=0;sfx('rumble');shake=Math.max(shake,7)}const f=o.fell?Math.min(1,(o.ft=(o.ft||0)+1)/50):0;
+    for(const[dx,r,i]of[[-30,20,0],[8,26,1],[44,17,2]]){const yy=(y-250)+(250-r*.7)*f*f+(f<1?Math.sin(frame*.2+i)*1.5*(1-f):0);ctx.fillStyle=i%2?'#8b8f98':'#757982';ctx.beginPath();ctx.moveTo(x+dx-r,yy+r*.5);ctx.lineTo(x+dx-r*.6,yy-r*.7);ctx.lineTo(x+dx+r*.5,yy-r*.8);ctx.lineTo(x+dx+r,yy+r*.3);ctx.lineTo(x+dx+r*.3,yy+r*.8);ctx.closePath();ctx.fill();ctx.stroke()}
+    if(o.fell&&o.ft>44&&o.ft<50)for(let i=0;i<5;i++)parts.push({x:o.x+(Math.random()-.5)*90,y:y-10,vx:(Math.random()-.5)*4,vy:-2-Math.random()*2,life:30,c:'#a9adb5',s:4,g:.2})}
+  else if(o.k==='crackwall'){if(dn&&!o.br){o.br=1;sfx('slam');shake=Math.max(shake,8);for(let i=0;i<26;i++)parts.push({x:o.x+(Math.random()-.5)*40,y:y-Math.random()*150,vx:(Math.random()-.5)*6,vy:-Math.random()*4,life:44,c:['#8fa6bd','#6f8499','#c4d6e6'][i%3],s:5,g:.25})}
+    if(!o.br){ctx.fillStyle='#8fa6bd';ctx.fillRect(x-22,y-160,44,160);ctx.strokeRect(x-22,y-160,44,160);ctx.strokeStyle='#3d4d5e';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x-6,y-160);ctx.lineTo(x+4,y-118);ctx.lineTo(x-10,y-84);ctx.lineTo(x+8,y-40);ctx.lineTo(x-2,y);ctx.moveTo(x+4,y-118);ctx.lineTo(x+20,y-100);ctx.moveTo(x-10,y-84);ctx.lineTo(x-22,y-70);ctx.stroke()}}
+  else if(o.k==='logbridge'){const fall=o.ta&&o.ta.done?Math.min(1,(o.ft=(o.ft||0)+1)/40):0;ctx.fillStyle='#6b4a2e';for(let i=0;i<5;i++){ctx.save();ctx.translate(x-70+i*34,y-6+fall*fall*(60+i*14));ctx.rotate(fall*(i%2?.9:-.7));ctx.globalAlpha=1-fall*.75;ctx.fillRect(-16,-6,32,12);ctx.strokeRect(-16,-6,32,12);ctx.restore()}
+    ctx.strokeStyle='#8a6a44';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-96,y-34);ctx.quadraticCurveTo(x,y-18+fall*40,x+96,y-34);ctx.globalAlpha=1-fall;ctx.stroke()}
+  ctx.restore()}
+  if(save.box===1&&!L.lv.pro&&!L.lv.gb)for(const c of L.cps){if(!c.on)continue;const x=c.x+44-camX;if(x<-30||x>W+30)continue;ctx.save();ctx.fillStyle='#c79a3e';ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.fillRect(x-10,c.y-13,20,13);ctx.strokeRect(x-10,c.y-13,20,13);ctx.fillStyle='#8a5a2a';ctx.fillRect(x-10,c.y-17,20,5);ctx.strokeRect(x-10,c.y-17,20,5);ctx.restore();if(frame%120<70)emo('🎵',x+(frame%120)*.15,c.y-24-(frame%120)*.25,11)}}
+function duckStep(){if(!MG||!MG.gain)return;const z=L&&L.dz,inz=!!(z&&!z.lit&&P&&state==='play'&&P.x+P.w/2>z.x0&&P.x<z.x1+200);
+  if(inz&&FELT.duck==null){FELT.duck=MG.gain.value;try{MG.gain.setTargetAtTime(FELT.duck*.06,AC.currentTime,.6)}catch(e){MG.gain.value=FELT.duck*.06}}
+  else if(!inz&&FELT.duck!=null){const v=FELT.duck;FELT.duck=null;try{MG.gain.setTargetAtTime(v,AC.currentTime,.8)}catch(e){MG.gain.value=v}}}
+(function(){const p2=drawProps,u5=updDog;drawProps=function(){p2.apply(this,arguments);try{prop3Draw()}catch(e){console.error(e)}};
+  updDog=function(){u5.apply(this,arguments);try{duckStep()}catch(e){}if(L&&L.lv&&!L.lv.pro&&!L.pp3&&MODE==='normal'&&!NET.on){L.pp3=1;try{lvProps()}catch(e){console.error(e)}}}})();
+
 // ---------- round 36: play together on separate devices (online join code via PeerJS, or same-room QR codes) ----------
 var NET={on:false,role:null,conns:[],host:null,me:0,code:'',peer:null,players:{},next:2,remote:{},hostOpts:null,tick:0,lv:[],wb:[],applying:false,mode:''};
 var NETCOL=['#ffd25a','#7ad0ff','#ff8fb8','#9be07a'];
@@ -3129,7 +3416,7 @@ function doWonder(w){sfx('clear');jingle();flash=.35;shake=4;burst(P.x+P.w/2,P.y
   else if(w==='grow'){L.growT=0;banner={t:'Wonder: The Forest Wakes!',s:'The trees grow a staircase to the treetops!',ic:'🌳',life:220}}
   persist()}
 function collect(p){
-  if(p.k==='treat'||p.k==='seed'){p.got=true;const k=p.k==='treat'?'treats':'seeds';save[k]=(save[k]||0)+1;sfx('pick');popText(p.x+11,p.y-6,(p.k==='treat'?'🦴 ':'🌻 ')+save[k]);return}
+  if(p.k==='treat'||p.k==='seed'){p.got=true;const k=p.k==='treat'?'treats':'seeds';save[k]=(save[k]||0)+1;sfx('pick');popText(p.x+11,p.y-6,(p.k==='treat'?'🦴 ':'🌻 ')+save[k]);if(p.k==='treat'&&save.sunnyGone&&!DOG&&!save.treatTold){save.treatTold=1;persist();TALK.push({h:P.hero,t:'A treat. …There’s nobody to give it to.'})}return}
   if(p.k==='flower'){p.got=true;L.flowers=(L.flowers||0)+1;sfx('pick');popText(p.x+11,p.y-6,'🌼 '+L.flowers);return}
   if(p.k==='mem'){p.got=true;save.mems=save.mems||{};save.mems[p.id]=1;persist();sfx('magic');burst(p.x+11,p.y+11,'#ffe38a',20,2.5);banner={t:'A memory of Sunny',s:MEMTXT[p.id],ic:'🐾',life:300};return}
   if(p.k==='lamp'){if(!p.lit){p.lit=1;sfx('magic');burst(p.x+6,p.y+8,'#ffe38a',14,2.5);L.lampN=(L.lampN||0)+1}return}
@@ -3708,14 +3995,14 @@ const CUTS={
  wolves:C=>[{sfx:'growl'},{alert:1},{say:['spark','What was that?']},{pan:-260,t:30},{fx:'eyes',t:50,sfx:'growl'},{say:['guardian','Wolves. Stay close to me.']},{pan:0,t:20},{say:['princess','Keep moving. Don’t look back!'],t:50},{go:1},{exit:'ahead'}],
  collapse:C=>[{shake:1.5,t:30,sfx:'rumble'},{alert:1},{say:['scholar','The bridge… it’s cracking!']},{fx:'dust',shake:3,t:50,sfx:'rumble'},{say:['guardian','Go! Don’t stop for anything!'],t:50},{go:1},{exit:'ahead'}],
  flood:C=>[{sfx:'rumble'},{alert:1},{say:['scholar','That sound. Water. A LOT of water.']},{pan:-300,t:30},{fx:'spray',shake:2,t:60,sfx:'rumble'},{say:['princess','Up! Get to high ground!'],t:50},{go:1},{exit:'ahead'}]};
-function cutCast(){if(!P||NET.on||MODE!=='normal'||L.lv.pro||L.lv.gb)return[];let hs=HORDER.filter(h=>h!==P.hero);if(L.reunion)hs=hs.filter(h=>(L.joined||[]).includes(h));return hs}
+function cutCast(){if(!P||NET.on||MODE!=='normal'||L.lv.pro||L.lv.gb||L.solo)return[];let hs=HORDER.filter(h=>h!==P.hero);if(L.reunion)hs=hs.filter(h=>(L.joined||[]).includes(h));return hs}
 function startCut(steps,onGo){if(CUT)return;const gy=P.y+P.h,cx=P.x+P.w/2,back=-P.face;const slots=[-46,-92,46];
   const cast=cutCast().map((h,i)=>({hero:h,x:cx+back*(140+i*38),tx:cx+slots[i]*(P.face>0?1:-1),y:gy,face:P.face,vx:0,sph:0,rp:0}));
   TALK.length=0;curT=null;
   CUT={steps,i:-1,t:0,st:0,cast,pan:null,say:null,onGo,done:false,went:false,soloKeep:(()=>{const ix=steps.map((q,i)=>q.say?i:-1).filter(i=>i>=0);return ix.slice(-2)})()};P.vx=0;for(const k in inp)inp[k]=false;for(const k in tap)tap[k]=false;
   showMenu(`<div class="txt story scene"><button class="alt" data-act="cutskip">Skip scene ▶</button></div>`);menu.classList.add('scene')}
 function cutNext(){const C=CUT;if(!C)return;C.i++;C.st=0;C.say=null;if(C.i>=C.steps.length){endCut();return}const st=C.steps[C.i];
-  if(st.say){let sp=st.say[0];if(!C.cast.length&&sp!==P.hero&&!C.soloKeep.includes(C.i)){cutNext();return}if(sp!==P.hero&&!C.cast.some(c=>c.hero===sp)){const alt=C.cast.find(c=>!C.used||!C.used[c.hero]);sp=alt?alt.hero:P.hero}C.used=C.used||{};C.used[sp]=1;C.say=[sp,st.say[1]];C.dur=st.t||Math.round(70+st.say[1].length*2.6);say(st.say[1],sp);const A=cutAnchor(sp);for(const c of C.cast)if(A&&c.hero!==sp)c.face=A.x>c.x-camX?1:-1;if(A&&sp!==P.hero)P.face=A.x>P.x+P.w/2-camX?1:-1}
+  if(st.say){let sp=st.say[0];if(!C.exact&&!C.cast.length&&sp!==P.hero&&!C.soloKeep.includes(C.i)){cutNext();return}if(!C.exact&&sp!==P.hero&&!C.cast.some(c=>c.hero===sp)){const alt=C.cast.find(c=>!C.used||!C.used[c.hero]);sp=alt?alt.hero:P.hero}C.used=C.used||{};C.used[sp]=1;C.say=[sp,st.say[1]];C.dur=st.t||Math.round(70+st.say[1].length*2.6);say(st.say[1],sp);const A=cutAnchor(sp);for(const c of C.cast)if(A&&c.hero!==sp)c.face=A.x>c.x-camX?1:-1;if(A&&sp!==P.hero)P.face=A.x>P.x+P.w/2-camX?1:-1}
   if(st.sfx)sfx(st.sfx);
   if(st.alert){sfx('check');for(const c of C.cast)c.alert=40;P.alertT=40;const fd=st.dir==='ahead'?P.face:-P.face;for(const c of C.cast)c.face=fd;}
   if(st.pan!=null)C.pan=st.pan?{x:P.x+P.w/2+st.pan}:null;
@@ -4444,8 +4731,8 @@ function drawWorld(){
   for(const c of L.icicles){const x=c.x-camX;if(c.st==='tell'){ctx.fillStyle='rgba(20,30,60,'+(.3+.2*Math.sin(frame*.5))+')';ctx.beginPath();ctx.ellipse(x,c.gy-1,16,4,0,0,7);ctx.fill()}else if(c.k==='seed'){ctx.fillStyle='#6a4a2a';ctx.beginPath();ctx.ellipse(x,c.y-8,7,11,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#7fae3e';ctx.beginPath();ctx.moveTo(x-6,c.y-17);ctx.lineTo(x,c.y-26);ctx.lineTo(x+6,c.y-17);ctx.fill()}else{ctx.fillStyle='#dff3ff';ctx.beginPath();ctx.moveTo(x-7,c.y-22);ctx.lineTo(x+7,c.y-22);ctx.lineTo(x,c.y+6);ctx.closePath();ctx.fill();ctx.stroke()}}
   // pickups
   for(const p of L.picks){if(p.got)continue;const x=p.x-camX;if(x<-40||x>W+40)continue;
-    if(p.k==='lamp'){drawLamp(p,x);continue}
-    if(p.k==='treat'||p.k==='seed'){emo(p.k==='treat'?'🦴':'🌻',x+11,p.y+12+Math.sin(frame*.07+p.ph)*3,20);continue}
+    if(p.k==='lamp'){if(!p.kid)drawLamp(p,x);continue}
+    if(p.k==='treat'||p.k==='seed'){const gz=p.k==='treat'&&save.sunnyGone&&!DOG;if(gz){ctx.save();ctx.globalAlpha=.45;ctx.filter='grayscale(1)'}emo(p.k==='treat'?'🦴':'🌻',x+11,p.y+12+Math.sin(frame*.07+p.ph)*3,20);if(gz)ctx.restore();continue}
     if(p.k==='flower'){emo('🌼',x+11,p.y+14+Math.sin(frame*.05+p.ph)*2,20);continue}
     if(p.k==='mem'){glow(x+11,p.y+11,40,'255,230,140',.5);emo('🐾',x+11,p.y+12+Math.sin(frame*.06)*4,22);continue}
     if(p.k==='item'){glow(x+14,p.y+16,60,'255,236,150',.55);emo(ITEMS[p.it].ic,x+14,p.y+18+Math.sin(frame*.06)*4,32);continue}
@@ -4689,7 +4976,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!n
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;const go=()=>{if(state==='title'||state==='intro')location.reload();else setTimeout(go,3000)};go()})}}catch(e){}
 function perfWatch(dt){if(state!=='play'){slowT=0;return}if(dt>24)slowT++;else slowT=Math.max(0,slowT-.5);if(slowT>90&&dprCap>1){dprCap=dprCap>1.5?1.5:1;slowT=0;fit()}else if(slowT>150&&!OPT.lite&&!save.liteAuto){OPT.lite=true;save.liteAuto=1;persist();slowT=0;banner={t:'Simple graphics on',s:'For smoother play on this device. Change it in Settings.',ic:'🐢',life:180}}}
 var FT=16.7,SLOWN=0;
-function loop(t){{const dt=t-(window.__lt||t);window.__lt=t;if(state==='play'&&dt>0&&dt<250){FT=FT*.97+dt*.03;if(FT>36){if(++SLOWN>360&&!OPT.lite&&!save.liteAuto){save.liteAuto=1;OPT.lite=true;optChanged(true);banner={t:'Simple graphics on',s:'This device was running slowly, so the game switched to simple graphics. Change it in ⚙️ Settings.',life:260}}}else if(FT<30)SLOWN=0}const tb=document.getElementById('teamBtn'),tv=state==='play'&&P&&menu.classList.contains('hide')&&!(L&&L.lv&&(L.lv.pro||L.lv.gb||L.reunion&&L.joined.length<4))?'flex':'none';if(tb.style.display!==tv)tb.style.display=tv;tb.classList.toggle('wait',TEAMCD>0);document.body.classList.toggle('ablock',state==='play'&&abLock());{const cb=document.getElementById('careBtn'),cv=careAvail()&&menu.classList.contains('hide')?'flex':'none';if(cb.style.display!==cv)cb.style.display=cv}}{const hv=state==='play'&&helpOffer?'block':'none';if(helpBtn.style.display!==hv)helpBtn.style.display=hv}perfWatch(t-last);musicUpdate();gpPoll();acc+=Math.min(100,t-last)*(state==='play'?OPT.speed:1);last=t;let steps=0;while(acc>=1000/60&&steps<5){update();acc-=1000/60;steps++}render();requestAnimationFrame(loop)}
+function loop(t){{const dt=t-(window.__lt||t);window.__lt=t;if(state==='play'&&dt>0&&dt<250){FT=FT*.97+dt*.03;if(FT>36){if(++SLOWN>360&&!OPT.lite&&!save.liteAuto){save.liteAuto=1;OPT.lite=true;optChanged(true);banner={t:'Simple graphics on',s:'This device was running slowly, so the game switched to simple graphics. Change it in ⚙️ Settings.',life:260}}}else if(FT<30)SLOWN=0}const tb=document.getElementById('teamBtn'),tv=state==='play'&&P&&menu.classList.contains('hide')&&!(L&&L.lv&&L.lv.gb)?'flex':'none';if(tb.style.display!==tv)tb.style.display=tv;if(window.__felt)__felt.teamStyle(tb);tb.classList.toggle('wait',TEAMCD>0);document.body.classList.toggle('ablock',state==='play'&&abLock());{const cb=document.getElementById('careBtn'),cv=careAvail()&&menu.classList.contains('hide')?'flex':'none';if(cb.style.display!==cv)cb.style.display=cv}}{const hv=state==='play'&&helpOffer?'block':'none';if(helpBtn.style.display!==hv)helpBtn.style.display=hv}perfWatch(t-last);musicUpdate();gpPoll();acc+=Math.min(100,t-last)*(state==='play'?OPT.speed:1);last=t;let steps=0;while(acc>=1000/60&&steps<5){update();acc-=1000/60;steps++}render();requestAnimationFrame(loop)}
 {const o=hitMon;hitMon=function(m,dmg,src,dir){if(NET.on&&NET.role==='guest'&&!NET.applying&&L){const i=L.mons.indexOf(m);if(i>=0)netSend({t:'hit',i,d:dmg,src,dir,n:L.n})}return o(m,dmg,src,dir)}}
 {const o=collect;collect=function(p){const was=p.got,r=o(p);if(NET.on&&NET.role==='guest'&&L&&!was&&p.got){const i=L.picks.indexOf(p);if(i>=0&&i<L.np)netSend({t:'pk',i,n:L.n})}return r}}
 // invite links: ?join=CODE&fam=FAMILY opens the game and joins at once
@@ -4719,7 +5006,7 @@ const APK_LATEST='2.4',APK_URL='https://raw.githubusercontent.com/Slickhoz-bit/P
   const el=document.createElement('a');el.href=APK_URL;el.id='apkUpd';el.textContent='⬆ App update available · tap to download';
   el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;background:#d5aa43;color:#2a1c08;font:800 14px Nunito,system-ui;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px #0008;display:none';
   document.body.appendChild(el);setInterval(()=>{el.style.display=state==='title'&&document.querySelector('#menu [data-act=update]')?'block':'none'},400)})();
-window.__LC={STORY,CAMP2,HEROES,startEnding:()=>startEnding(),get cast(){return cast},get END(){return END},campStory:()=>campStory(),camY0:()=>camY0(),levelClear:()=>levelClear(),mapScreen:()=>mapScreen(),WEB,inviteURL:()=>inviteURL(),get TALK(){return TALK},get HINT(){return HINT},updHint:()=>updHint(),bkAll:()=>bkAll(),SHEET,hitWorld:(a,b,c,d)=>hitWorld(a,b,c,d),NET,netTick:()=>netTick(),story:(i,d)=>story(i,d),careMenu:()=>careMenu(),careAvail:()=>careAvail(),proStart:n=>proStart(n),get DOG(){return DOG},get SUNW(){return SUNW},abLock:()=>abLock(),proDone:()=>proDone(),teamUp:()=>teamUp(),get TEAMCD(){return TEAMCD},set TEAMCD(v){TEAMCD=v},get PEEK(){return PEEK},get camX(){return camX},INP1,shopScreen,extrasMenu,upOf,heroStats:h=>heroStats(h),sfx:k=>sfx(k),get meter(){return METER},get music(){return [curTrack,!!MG,AC&&AC.state]},inp,tap,_render:()=>render(),setCam:v=>{camX=v},_stop2:()=>{state='paused'},PIMG,_dp:drawHero,H:HEROES,guideStrip,ANIMS,spSet,SPR,get save(){return save},_ctx:ctx,_stop:()=>{state="paused"},get L(){return L},get P(){return P},get P2(){return P2},get MODE(){return MODE},gen:n=>gen(n),get VIEW(){return [W,VH,TOPX]},step:n=>{for(let i=0;i<n;i++)update()},dbgW:()=>[wallAhead(),groundAhead(),OPT.auto,TAP1.jump,P.fhop],killMon:m=>killMon(m),get PROF(){return PROF},INP2,TAP2,mapScreen,stick,get state(){return state},startLevel,act,killMon,_ending:()=>startEnding(),get CUT(){return CUT},get MODE(){return MODE},_drawHero:(h,x,y,o)=>drawHero(h,x,y,o),_withCtx:(g,fn)=>{const old=ctx;ctx=g;try{return fn()}finally{ctx=old}},_spPick:(h,o)=>spPick(h,o),_state:v=>{state=v},get END(){return END},get et(){return et},get score(){return score}};
+window.__LC={STORY,CAMP2,HEROES,startEnding:()=>startEnding(),get cast(){return cast},get END(){return END},campStory:()=>campStory(),camY0:()=>camY0(),levelClear:()=>levelClear(),mapScreen:()=>mapScreen(),WEB,inviteURL:()=>inviteURL(),get TALK(){return TALK},get HINT(){return HINT},updHint:()=>updHint(),bkAll:()=>bkAll(),SHEET,hitWorld:(a,b,c,d)=>hitWorld(a,b,c,d),NET,netTick:()=>netTick(),story:(i,d)=>story(i,d),careMenu:()=>careMenu(),careAvail:()=>careAvail(),proStart:n=>proStart(n),get DOG(){return DOG},get SUNW(){return SUNW},get FELT(){return FELT},endCut:()=>endCut(),abLock:()=>abLock(),proDone:()=>proDone(),teamUp:()=>teamUp(),get TEAMCD(){return TEAMCD},set TEAMCD(v){TEAMCD=v},get PEEK(){return PEEK},get camX(){return camX},INP1,shopScreen,extrasMenu,upOf,heroStats:h=>heroStats(h),sfx:k=>sfx(k),get meter(){return METER},get music(){return [curTrack,!!MG,AC&&AC.state]},inp,tap,_render:()=>render(),setCam:v=>{camX=v},_stop2:()=>{state='paused'},PIMG,_dp:drawHero,H:HEROES,guideStrip,ANIMS,spSet,SPR,get save(){return save},_ctx:ctx,_stop:()=>{state="paused"},get L(){return L},get P(){return P},get P2(){return P2},get MODE(){return MODE},gen:n=>gen(n),get VIEW(){return [W,VH,TOPX]},step:n=>{for(let i=0;i<n;i++)update()},dbgW:()=>[wallAhead(),groundAhead(),OPT.auto,TAP1.jump,P.fhop],killMon:m=>killMon(m),get PROF(){return PROF},INP2,TAP2,mapScreen,stick,get state(){return state},startLevel,act,killMon,_ending:()=>startEnding(),get CUT(){return CUT},get MODE(){return MODE},_drawHero:(h,x,y,o)=>drawHero(h,x,y,o),_withCtx:(g,fn)=>{const old=ctx;ctx=g;try{return fn()}finally{ctx=old}},_spPick:(h,o)=>spPick(h,o),_state:v=>{state=v},get END(){return END},get et(){return et},get score(){return score}};
 titleScreen();requestAnimationFrame(loop);
 })();
 </script>
