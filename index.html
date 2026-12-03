@@ -487,6 +487,7 @@ function gen(n){
     if(m.t==='archer'||m.t==='bomber'){const nx=d>0?c.x+240:c.x-240-m.w;if(sg&&nx>=sg.x+8&&nx<=sg.x+sg.w-m.w-8){m.x=nx;m.lo=Math.min(m.lo,nx);m.hi=Math.max(m.hi,nx+m.w)}else if(sg){m.dead=true;m.dieT=0;m.gone=1}continue}
     if(d>0){const lo=c.x+240;if(m.hi-lo>=m.w+16){m.lo=lo;m.x=Math.max(m.x,lo)}else if(sg){const dl=lo-m.lo;if(m.hi+dl<=sg.x+sg.w-8){m.lo+=dl;m.hi+=dl;m.x+=dl}else{m.lo=lo;m.hi=Math.max(lo+m.w+16,sg.x+sg.w-8);m.x=lo}}}
     else{const hi=c.x-240;if(hi-m.lo>=m.w+16){m.hi=hi;m.x=Math.min(m.x,hi-m.w)}else if(sg){const dh=m.hi-hi;if(m.lo-dh>=sg.x+8){m.lo-=dh;m.hi-=dh;m.x-=dh}else if(hi-sg.x-8>=m.w+16){m.lo=sg.x+8;m.hi=hi;m.x=m.lo}}}}
+  edHook(L,mk);
   placeExtras(L,mk);
   L.np=L.picks.length;
   return L;
@@ -1228,7 +1229,7 @@ const SHEET={},PORT={};HORDER.forEach(h=>SHEET[h]={});
 // images: try the small WebP copy first, fall back to the PNG
 const FXI={};
 function fxImg(k,x,y,o){if(!FXI[k]||OPT.lite&&k!=='pillar')return;FX.push(Object.assign({k:'img',im:k,x,y,t:0,life:20,sc:1,dir:1,rise:0},o||{}))}
-const BUILD='75';
+const BUILD='76';
 const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
 function imgSrc(img,png){let alt=false;const w=png.replace(/\.png$/,'.webp');const prev=img.onerror;img.onerror=e=>{if(!alt&&/\.webp(\?|$)/.test(img.src)){alt=true;img.src=png+'?v='+BUILD}else if(prev)prev(e)};img.src=(WEBP&&w!==png?w:png)+'?v='+BUILD}
 ['slash','star','dust','pillar'].forEach(k=>{const i=new Image();i.onload=()=>FXI[k]=i;imgSrc(i,'fx/'+k+'.png')});
@@ -5347,7 +5348,357 @@ const APK_LATEST='2.6',APK_URL='https://raw.githubusercontent.com/Slickhoz-bit/P
   const el=document.createElement('a');el.href=APK_URL;el.id='apkUpd';el.textContent='⬆ App update available · tap to download';
   el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;background:#d5aa43;color:#2a1c08;font:800 14px Nunito,system-ui;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px #0008;display:none';
   document.body.appendChild(el);setInterval(()=>{el.style.display=state==='title'&&document.querySelector('#menu [data-act=update]')?'block':'none'},400)})();
-window.__LC={genLv:n=>gen(n),STORY,CAMP2,HEROES,startEnding:()=>startEnding(),get cast(){return cast},get END(){return END},campStory:()=>campStory(),camY0:()=>camY0(),levelClear:()=>levelClear(),mapScreen:()=>mapScreen(),WEB,inviteURL:()=>inviteURL(),get TALK(){return TALK},get HINT(){return HINT},updHint:()=>updHint(),bkAll:()=>bkAll(),SHEET,hitWorld:(a,b,c,d)=>hitWorld(a,b,c,d),NET,netTick:()=>netTick(),story:(i,d)=>story(i,d),careMenu:()=>careMenu(),careAvail:()=>careAvail(),proStart:n=>proStart(n),get DOG(){return DOG},get SUNW(){return SUNW},get FELT(){return FELT},endCut:()=>endCut(),abLock:()=>abLock(),proDone:()=>proDone(),teamUp:()=>teamUp(),get TEAMCD(){return TEAMCD},set TEAMCD(v){TEAMCD=v},get PEEK(){return PEEK},get camX(){return camX},INP1,shopScreen,extrasMenu,upOf,heroStats:h=>heroStats(h),sfx:k=>sfx(k),get meter(){return METER},get music(){return [curTrack,!!MG,AC&&AC.state]},inp,tap,_render:()=>render(),setCam:v=>{camX=v},_stop2:()=>{state='paused'},PIMG,_dp:drawHero,H:HEROES,guideStrip,ANIMS,spSet,SPR,get save(){return save},_ctx:ctx,_stop:()=>{state="paused"},get L(){return L},get P(){return P},get P2(){return P2},get MODE(){return MODE},gen:n=>gen(n),get VIEW(){return [W,VH,TOPX]},step:n=>{for(let i=0;i<n;i++)update()},dbgW:()=>[wallAhead(),groundAhead(),OPT.auto,TAP1.jump,P.fhop],killMon:m=>killMon(m),get PROF(){return PROF},INP2,TAP2,mapScreen,stick,get state(){return state},startLevel,act,killMon,_ending:()=>startEnding(),get CUT(){return CUT},get MODE(){return MODE},_drawHero:(h,x,y,o)=>drawHero(h,x,y,o),_withCtx:(g,fn)=>{const old=ctx;ctx=g;try{return fn()}finally{ctx=old}},_spPick:(h,o)=>spPick(h,o),_state:v=>{state=v},get END(){return END},get et(){return et},get score(){return score}};
+// ---------- BUILD 75 · level editing with the free Tiled map editor (mapeditor.org) ----------
+// How it fits together:
+//   gen(n) calls edHook(L,mk) just before placeExtras(). If EDITS holds an entry for level n, applyEdits() changes the
+//   freshly built level: mod (change things), del (remove things), add (new things, built like the level builder does).
+//   Things are named "<set>:<index>", the index being the position in the level exactly as the code builds it
+//   (before placeExtras, so the names do not depend on the save file, the preset or Heroic mode).
+//   exportLevel(n) describes that same fresh level as plain data; tools/level_export.py turns it into a Tiled map.
+//   tmjToEdits(map) compares a saved Tiled map with the fresh level and returns the EDIT object.
+//   Shift+L on the title screen opens the "Level test" panel. Nothing here shows for normal players.
+var EDITS=null,ED_BASE={},ED_TEST={},ED_PROBE=null,ED_OFF=0,ED_FILES=[];
+var ED_KEY='lostcrown_edits_test';
+var ED_SETS=['segs','rocks','plats','spikes','traps','iceTraps','mons','picks','decor','props','levers','gates','springs','winds','water','talks','notes','cps','goal'];
+var ED_MON=['goblin','wolf','boar','bat','bomber','shaman','knight','archer','troll','wyrm'],ED_FLY={bat:1,wyrm:1};
+var ED_SPK=['princess','spark','scholar','guardian','narrator'];
+// where a pickup's picture stands, measured from its x,y (the point that sits on the ground or at the bottom of the picture)
+var ED_PICK={gem:[11,22],heart:[11,22],seed:[11,22],treat:[11,22],flower:[11,34],chest:[14,26],reward:[14,28],crest:[14,26],hang:[14,26],door:[16,46],exit:[16,46],wonder:[11,40],mem:[11,40],item:[14,34],lamp:[6,62]};
+var ED_PICKN={gem:'gem',heart:'heart',seed:'sunflower seed',treat:'dog treat',flower:'flower',chest:'chest',reward:'treasure chest',crest:'keepsake chest',hang:'hanging chest',door:'secret door',exit:'side path',wonder:'wonder flower',mem:'memory',item:'story item',lamp:'lamp'};
+var ED_PICKFREE=['gem','heart','chest','flower'];   // kinds that can be added, deleted or swapped for each other
+var ED_DECOR=['fern','bush','mush','gmush','wheel','barrel','pillar','bones','candle','tuft','pebble','crystal','snowpine','drift'];
+var ED_PROP=['glitter','paws','poster','flag','stump','rune','sign','chain','cart','bigprint','claw','wheel','mill','sacks','stairs','anvil','forge','rider','tally','doormark','runmark','solomark','soloend'];
+var ED_ICE=52;   // an icicle trap's picture hangs this far below its y
+var ED_DROP={bat:8,wyrm:12,dragon:36};   // flyers are drawn a little below their hit box: their picture's bottom edge is this far under it
+var ED_CLS={   // Tiled classes: which set they belong to and the default value of every editable property
+  Ground:{set:'segs',layer:'Ground',d:{icy:false,slide:false}},Rock:{set:'rocks',layer:'Ground',d:{}},
+  Platform:{set:'plats',layer:'Platforms',d:{crumble:false,bridge:false,log:false,raft:false,secret:false,icy:false,moveX:0,moveY:0,speed:.02,phase:0}},
+  Spikes:{set:'spikes',layer:'Hazards',d:{}},PopUpSpikes:{set:'traps',layer:'Hazards',d:{period:150,offset:0,drum:false}},Icicle:{set:'iceTraps',layer:'Hazards',d:{}},
+  Monster:{set:'mons',layer:'Monsters',d:{kind:'goblin',patrolLeft:110,patrolRight:110}},Pickup:{set:'picks',layer:'Pickups',d:{kind:'gem'}},
+  Decor:{set:'decor',layer:'Scenery',d:{kind:'fern',scale:1}},Prop:{set:'props',layer:'Scenery',d:{kind:'glitter'}},
+  Lever:{set:'levers',layer:'Machines',d:{opens:'a',timer:0}},Gate:{set:'gates',layer:'Machines',d:{id:'a'}},Spring:{set:'springs',layer:'Machines',d:{}},
+  Wind:{set:'winds',layer:'Machines',d:{push:1,flipEvery:0}},Water:{set:'water',layer:'Water',d:{shallow:false}},
+  Talk:{set:'talks',layer:'Story',d:{speaker:'princess',text:''}},Sign:{set:'notes',layer:'Story',d:{title:'',text:''}},
+  Checkpoint:{set:'cps',layer:'Markers',d:{}},Goal:{set:'goal',layer:'Markers',d:{}}};
+var ED_LAYERCLS={Ground:'Ground',Platforms:'Platform',Hazards:'Spikes',Water:'Water'};   // a plain rectangle drawn on these layers becomes this
+// pictures in tilesets/things.tsj, in this fixed order (tile id = position in this list)
+var ED_THINGS=[].concat(ED_MON.map(t=>({key:'mon_'+t,cls:'Monster',props:{kind:t}})),
+  ['guardian','regent','dragon'].map(t=>({key:'boss_'+t,cls:'Boss',props:{}})),
+  Object.keys(ED_PICK).map(k=>({key:'pick_'+k,cls:'Pickup',props:{kind:k}})),
+  ED_DECOR.map(k=>({key:'decor_'+k,cls:'Decor',props:{kind:k}})),
+  ED_PROP.map(k=>({key:'prop_'+k,cls:'Prop',props:{kind:k}})),
+  [{key:'prop_other',cls:'Prop',props:{}},{key:'lever',cls:'Lever',props:{}},{key:'bell',cls:'Lever',props:{}},{key:'echo',cls:'Lever',props:{}},{key:'spring',cls:'Spring',props:{}},
+   {key:'icicle',cls:'Icicle',props:{}},{key:'campfire',cls:'Checkpoint',props:{}},{key:'goal',cls:'Goal',props:{}}]);
+// object templates (templates/<file>.tx) for things to ADD. A template instance in a saved map only stores what was changed,
+// so the game keeps the same table to fill in the rest.
+var ED_TPL={ground_block:{cls:'Ground',w:300,h:300,props:{}},rock:{cls:'Rock',w:40,h:40,props:{}},
+  platform:{cls:'Platform',w:120,h:12,props:{}},platform_crumbling:{cls:'Platform',w:90,h:12,props:{crumble:true}},platform_moving:{cls:'Platform',w:110,h:12,props:{moveX:120,speed:.02}},
+  platform_moving_updown:{cls:'Platform',w:110,h:12,props:{moveY:70,speed:.02}},
+  gem:{cls:'Pickup',thing:'pick_gem',props:{kind:'gem'}},heart:{cls:'Pickup',thing:'pick_heart',props:{kind:'heart'}},chest:{cls:'Pickup',thing:'pick_chest',props:{kind:'chest'}},
+  spikes:{cls:'Spikes',w:60,h:14,props:{}},popup_spikes:{cls:'PopUpSpikes',w:70,h:16,props:{}},icicle:{cls:'Icicle',thing:'icicle',props:{}},
+  spring:{cls:'Spring',thing:'spring',props:{}},checkpoint:{cls:'Checkpoint',thing:'campfire',props:{}},
+  lever:{cls:'Lever',thing:'lever',props:{opens:'new1',timer:0}},gate:{cls:'Gate',w:16,h:280,props:{id:'new1'}},wind:{cls:'Wind',w:400,h:200,props:{push:1}},
+  talk:{cls:'Talk',props:{speaker:'princess',text:'Write what she says here.'}},sign:{cls:'Sign',props:{title:'A new sign',text:'Write the hint here.'}}};
+ED_MON.forEach(t=>{ED_TPL['monster_'+t]={cls:'Monster',thing:'mon_'+t,props:{kind:t,patrolLeft:ED_FLY[t]?0:110,patrolRight:ED_FLY[t]?0:110}}});
+ED_DECOR.forEach(k=>{ED_TPL['decor_'+k]={cls:'Decor',thing:'decor_'+k,props:{kind:k,scale:1}}});
+function edList(L,s){return s==='gates'?Object.keys(L.gates).map(id=>L.gates[id]):s==='goal'?(L.goal?[L.goal]:[]):s==='rocks'?L.solids.filter(q=>q.type==='o'):(L[s]||[])}
+function edR(v){return Math.round(v*100)/100}
+function edGroundSolid(L,s){return L.solids.find(q=>q.type==='g'&&q.x===s.x&&q.y===s.y&&q.w===s.w)}
+function edIceBlock(L,c){return L.solids.find(q=>q.type==='blk'&&!q.rk&&q.w===60&&Math.abs(q.x-(c.x-30))<.01&&Math.abs(q.y-(c.y-18))<.01)}
+function edHook(L,mk){try{Object.defineProperty(L,'_mk',{value:mk,enumerable:false,configurable:true,writable:true})}catch(e){}
+  if(ED_PROBE){ED_PROBE(L,mk);return}
+  const E=!ED_OFF&&EDITS&&EDITS[L.n];if(!E)return;
+  try{applyEdits(L,E,mk)}catch(e){console.warn('Lost Crown: the edits for level '+L.n+' could not be applied ('+e.message+')')}}
+// run fn on level n exactly as the code builds it: no edits, and before placeExtras() adds its save-dependent extras
+function edFresh(n,fn){const was=ED_PROBE;let out,err;ED_PROBE=(L,mk)=>{try{out=fn(L,mk)}catch(e){err=e}};try{gen(n)}finally{ED_PROBE=was}if(err)throw err;return out}
+
+// ----- the things that can be changed, one handler per set. f holds only the fields that change.
+var ED_MOD={
+  segs(L,s,f){const g=edGroundSolid(L,s);for(const k of['x','y','w'])if(f[k]!=null)s[k]=f[k];if('slip' in f)s.slip=f.slip?true:undefined;if('slide' in f){s.slide=f.slide?true:undefined;if(f.slide)s.slip=true}
+    if(g){g.x=s.x;g.y=s.y;g.w=s.w;g.slip=s.slip;g.slide=s.slide}},
+  rocks(L,s,f){for(const k of['x','y','w','h'])if(f[k]!=null)s[k]=f[k]},
+  plats(L,p,f){if(f.x!=null)p.x=p.x0=f.x;if(f.y!=null)p.y=p.y0=f.y;if(f.w!=null)p.w=f.w;
+    for(const k of['crumble','bridge','log','raft','secret','slip'])if(k in f){if(f[k])p[k]=1;else delete p[k]}
+    if('ax' in f||'ay' in f||'spd' in f||'ph' in f){const m=Object.assign({ax:0,ay:0,spd:.02,ph:0},p.move||{});for(const k of['ax','ay','spd','ph'])if(f[k]!=null)m[k]=f[k];if(m.ax||m.ay)p.move=m;else delete p.move}},
+  spikes(L,s,f){for(const k of['x','y','w','h'])if(f[k]!=null)s[k]=f[k]},
+  traps(L,t,f){for(const k of['x','y','w','h','per','off'])if(f[k]!=null)t[k]=f[k];if('beat' in f)t.beat=!!f.beat},
+  iceTraps(L,c,f){const b=edIceBlock(L,c);for(const k of['x','y','gy'])if(f[k]!=null)c[k]=f[k];if(b){b.x=c.x-30;b.y=c.y-18}},
+  mons(L,m,f,mk){if(m.boss)return;const t=f.t&&ED_MON.includes(f.t)?f.t:m.t,cx0=m.x+m.w/2,cx=f.cx!=null?f.cx:cx0,gy=f.gy!=null?f.gy:m.gy,dx=cx-cx0;
+    let lo=f.lo!=null?f.lo:m.lo+dx,hi=f.hi!=null?f.hi:m.hi+dx;
+    if(t!==m.t&&mk){if(ED_FLY[t])lo=hi=0;else if(ED_FLY[m.t]&&(f.lo==null||f.hi==null)){lo=cx-110;hi=cx+110}
+      const keep=m.dummy,n=mk(t,lo,hi,gy,0);for(const k of Object.keys(m))delete m[k];Object.assign(m,n);if(keep){m.dummy=1;m.hp=m.max=99;m.sp=0;m.vx=0}}
+    m.gy=gy;m.y=gy-m.h;m.x=cx-m.w/2;
+    if(ED_FLY[m.t]){m.lo=m.hi=0;m.homeX=m.x;m.homeY=gy}else{m.lo=Math.min(lo,m.x);m.hi=Math.max(hi,m.x+m.w)}},
+  picks(L,p,f){const dy=f.y!=null?f.y-p.y:0;if(f.x!=null)p.x=f.x;if(f.y!=null){p.y=f.y;if(p.gy!=null)p.gy+=dy}if(f.k&&ED_PICK[f.k])p.k=f.k},
+  decor(L,o,f){for(const k of['x','y','s'])if(f[k]!=null)o[k]=f[k];if(f.k)o.k=f.k},
+  props(L,o,f){for(const k of['x','y'])if(f[k]!=null)o[k]=f[k];if(f.k)o.k=f.k},
+  levers(L,l,f){const dy=f.y!=null?f.y-l.y:0;if(f.x!=null)l.x=f.x;if(f.y!=null){l.y=f.y;if(l.gy!=null)l.gy+=dy}if(f.id!=null)l.id=String(f.id);if(f.timed!=null)l.timed=f.timed},
+  gates(L,g,f){for(const k of['x','y','w','h'])if(f[k]!=null)g[k]=f[k];if(f.id!=null&&String(f.id)!==g.id){if(L.gates[g.id]===g)delete L.gates[g.id];g.id=String(f.id);L.gates[g.id]=g}},
+  springs(L,s,f){for(const k of['x','y'])if(f[k]!=null)s[k]=f[k]},
+  winds(L,w,f){for(const k of['x','y','w','per'])if(f[k]!=null)w[k]=f[k];if(f.f!=null){w.f=w.base=f.f}},
+  water(L,w,f){const dy=f.y!=null?f.y-w.y:0;for(const k of['x0','x1','y'])if(f[k]!=null)w[k]=f[k];if(w.y1!=null)w.y1+=dy;if('shallow' in f){if(f.shallow)w.shallow=1;else delete w.shallow}},
+  talks(L,t,f){if(f.x!=null)t.x=f.x;if(f.lines)t.lines=f.lines.map(l=>l.slice())},
+  notes(L,n,f){if(f.x!=null)n.x=f.x;if(f.t!=null)n.t=f.t;if(f.s!=null)n.s=f.s},
+  cps(L,c,f){for(const k of['x','y'])if(f[k]!=null)c[k]=f[k]},
+  goal(L,g,f){for(const k of['x','y'])if(f[k]!=null)g[k]=f[k]}};
+function edRemove(a,o){const i=a.indexOf(o);if(i>=0)a.splice(i,1)}
+function edDel(L,s,o){
+  if(s==='goal'||(s==='mons'&&o.boss))return;
+  if(s==='segs'){edRemove(L.solids,edGroundSolid(L,o));edRemove(L.segs,o)}
+  else if(s==='rocks')edRemove(L.solids,o);
+  else if(s==='gates'){if(L.gates[o.id]===o)delete L.gates[o.id];edRemove(L.solids,o)}
+  else if(s==='iceTraps'){edRemove(L.solids,edIceBlock(L,o));edRemove(L.iceTraps,o)}
+  else{edRemove(L[s],o);if(s==='picks'&&L.reward===o)L.reward=null}}
+// ----- new things, each built the way the level builder builds it
+var ED_ADD={
+  segs(L,f){const s={x:f.x,w:f.w,y:f.y,slip:f.slip||f.slide?true:undefined,slide:f.slide?true:undefined};L.segs.push(s);L.solids.push({x:s.x,y:s.y,w:s.w,h:900,type:'g',slip:s.slip,slide:s.slide});return s},
+  rocks(L,f){const s={x:f.x,y:f.y,w:f.w,h:f.h,type:'o'};L.solids.push(s);return s},
+  plats(L,f){const p={x:f.x,y:f.y,w:f.w,x0:f.x,y0:f.y};for(const k of['crumble','bridge','log','raft','secret','slip'])if(f[k])p[k]=1;if(f.ax||f.ay)p.move={ax:f.ax||0,ay:f.ay||0,spd:f.spd||.02,ph:f.ph||0};L.plats.push(p);return p},
+  spikes(L,f){const s={x:f.x,y:f.y,w:f.w,h:f.h||14};L.spikes.push(s);return s},
+  traps(L,f){const t={x:f.x,y:f.y,w:f.w,h:f.h||16,per:f.per||150,off:f.off||0,beat:!!f.beat};L.traps.push(t);return t},
+  iceTraps(L,f){L.solids.push({x:f.x-30,y:f.y-18,w:60,h:18,type:'blk'});const c={x:f.x,y:f.y,gy:f.gy!=null?f.gy:f.y+170,armed:true};L.iceTraps.push(c);return c},
+  mons(L,f,mk){if(!mk||!ED_MON.includes(f.t))return null;const fly=ED_FLY[f.t],m=mk(f.t,fly?0:f.lo!=null?f.lo:f.cx-110,fly?0:f.hi!=null?f.hi:f.cx+110,f.gy,0);m.x=f.cx-m.w/2;
+    if(fly){m.homeX=m.x;m.homeY=f.gy}else{m.lo=Math.min(m.lo,m.x);m.hi=Math.max(m.hi,m.x+m.w)}L.mons.push(m);return m},
+  picks(L,f){if(!ED_PICK[f.k])return null;const p=Object.assign({},f.more||{},{k:f.k,x:f.x,y:f.y,ph:0});L.picks.push(p);return p},
+  decor(L,f){const o={x:f.x,y:f.y,s:f.s||1,v:hash(f.x),k:f.k};L.decor.push(o);return o},
+  props(L,f){const o=Object.assign({},f.more||{},{k:f.k,x:f.x,y:f.y});L.props.push(o);return o},
+  levers(L,f){const l=Object.assign({x:f.x,y:f.y,gy:f.y,id:String(f.id),timed:f.timed||0,on:false,t:0,ls:-1,tog:null},f.more||{});L.levers.push(l);return l},
+  gates(L,f){const g={x:f.x,y:f.y,w:f.w||16,h:f.h||280,type:'gate2',id:String(f.id),grp:null,pz:null,open:0,timer:0};L.gates[g.id]=g;L.solids.push(g);return g},
+  springs(L,f){const s={x:f.x,y:f.y,w:28,t:0};L.springs.push(s);return s},
+  winds(L,f){const w={x:f.x,w:f.w,f:f.f||1,base:f.f||1,per:f.per||0,y:f.y};L.winds.push(w);return w},
+  water(L,f){const w={x0:f.x0,x1:f.x1,y:f.y};if(f.shallow)w.shallow=1;L.water.push(w);return w},
+  talks(L,f){const t={x:f.x,lines:(f.lines||[]).map(l=>l.slice()),done:false};L.talks.push(t);return t},
+  notes(L,f){const n={x:f.x,t:f.t||'',s:f.s||'',done:false};L.notes.push(n);return n},
+  cps(L,f){const c={x:f.x,y:f.y,on:false};L.cps.push(c);return c}};
+function edCount(L){const fp={};for(const s of ED_SETS)fp[s]=edList(L,s).length;return fp}
+function applyEdits(L,E,mk){if(!L||!E)return L;mk=mk||L._mk;
+  const A={};for(const s of ED_SETS)A[s]=edList(L,s).slice();   // the names in E refer to the level as it was built, so take the lists before anything changes
+  if(E.fp){const bad=ED_SETS.filter(s=>E.fp[s]!=null&&E.fp[s]!==A[s].length);if(bad.length)console.warn('Lost Crown: the edits for level '+L.n+' were made for another version of this level ('+bad.map(s=>s+' '+E.fp[s]+' → '+A[s].length).join(', ')+'). They are applied anyway; please check the level.')}
+  const end0=L.segs.length?Math.max.apply(null,L.segs.map(s=>s.x+s.w)):0;let ground=0;
+  for(const s in E.mod||{}){if(!ED_MOD[s])continue;if(s==='segs')ground=1;for(const i in E.mod[s]){const o=A[s][i];if(o)ED_MOD[s](L,o,E.mod[s][i],mk)}}
+  for(const s in E.del||{}){if(!A[s])continue;if(s==='segs')ground=1;for(const i of E.del[s]){const o=A[s][i];if(o)edDel(L,s,o)}}
+  for(const s in E.add||{}){if(!ED_ADD[s])continue;if(s==='segs')ground=1;for(const f of E.add[s])ED_ADD[s](L,f,mk)}
+  if(ground&&L.segs.length){L.segs.sort((a,b)=>a.x-b.x);const end1=Math.max.apply(null,L.segs.map(s=>s.x+s.w));if(L.end===end0)L.end=end1;
+    L.bot=Math.max.apply(null,L.segs.map(s=>s.y));if(!L.tall&&(L.bot>420||Math.min.apply(null,L.segs.map(s=>s.y))<160))L.tall=1}
+  L.cp=L.cps[0]||null;L.edited=1;return L}
+
+// ----- describing a level as plain data (for the Tiled export and for comparing)
+function edGY(L,x){let q=L.segs.find(q=>x>=q.x&&x<q.x+q.w);if(!q){let b=1e9;for(const s of L.segs){const d=x<s.x?s.x-x:x-(s.x+s.w);if(d<b){b=d;q=s}}}return q?q.y:370}
+function edTalkText(lines){const one=lines.every(l=>l[0]===lines[0][0]);return lines.map(l=>(one?'':(l[0]==='*'?'narrator':l[0])+': ')+l[1]).join('\n')}
+function edTalkLines(sp,text){const out=[];let who=sp==='narrator'?'*':sp||'princess';for(let ln of String(text||'').split(/\r?\n/)){ln=ln.trim();if(!ln)continue;
+    const m=/^([A-Za-z*]+)\s*:\s*(.*)$/.exec(ln),k=m&&m[1].toLowerCase();if(m&&(ED_SPK.includes(k)||k==='*')){who=k==='narrator'?'*':k;ln=m[2]}
+    out.push([who,ln])}return out}
+function edPlatName(p){return p.croc?'crocodile':p.eagle?'eagle':p.echo?'echo ledge':p.grow!=null?'growing step':p.dry?'stepping stone':p.ride?'ride':p.raft?(p.log?'log raft':'raft'):p.log?'sinking log':p.bridge?'bridge plank':p.secret?'secret path':p.crumble?'crumbling platform':p.move?'moving platform':p.ledge?'high ledge':'platform'}
+function edDescribe(L){
+  let y0=1e9,y1=-1e9;const U=y=>{if(y<y0)y0=y;if(y>y1)y1=y};
+  for(const s of L.segs)U(s.y);for(const p of L.plats){U(p.y-(p.move?Math.abs(p.move.ay):0));U(p.y)}for(const p of L.picks)U(p.y);for(const m of L.mons)U(m.y);for(const s of L.solids)if(s.type!=='g')U(s.y);
+  for(const w of L.water)U(w.y);if(L.under)U(L.under.floor.y);
+  const Y0=Math.floor((y0-260)/10)*10,Y1=Math.ceil((y1+200)/10)*10,O=[],I=[];
+  const rec=(set,i,cls,name,shape,x,y,w,h,props,thing,ro)=>{O.push({id:set+':'+i,set,i,layer:ED_CLS[cls]?ED_CLS[cls].layer:'Monsters',cls,name,shape,x,y,w:w||0,h:h||0,props:props||{},thing:thing||null,ro:ro||0})};
+  const info=(layer,name,shape,x,y,w,h)=>{I.push({id:'info:'+I.length,set:'info',i:I.length,layer,cls:'Info',name,shape,x,y,w:w||0,h:h||0,props:{},thing:null,ro:1})};
+  L.segs.forEach((s,i)=>rec('segs',i,'Ground',s.slide?'ice slide':s.slip?'icy ground':'ground','rect',s.x,s.y,s.w,Y1-s.y,{icy:!!s.slip,slide:!!s.slide}));
+  edList(L,'rocks').forEach((s,i)=>rec('rocks',i,'Rock','rock','rect',s.x,s.y,s.w,s.h,{}));
+  L.plats.forEach((p,i)=>{const m=p.move||{};rec('plats',i,'Platform',edPlatName(p),'rect',p.x,p.y,p.w,12,{crumble:!!p.crumble,bridge:!!p.bridge,log:!!p.log,raft:!!p.raft,secret:!!p.secret,icy:!!p.slip,moveX:m.ax||0,moveY:m.ay||0,speed:m.spd!=null?m.spd:.02,phase:m.ph||0})});
+  L.spikes.forEach((s,i)=>rec('spikes',i,'Spikes','spikes','rect',s.x,s.y,s.w,s.h,{}));
+  L.traps.forEach((t,i)=>rec('traps',i,'PopUpSpikes','pop-up spikes','rect',t.x,t.y,t.w,t.h,{period:t.per,offset:t.off,drum:!!t.beat}));
+  L.iceTraps.forEach((c,i)=>rec('iceTraps',i,'Icicle','icicle','tile',c.x,c.y+ED_ICE,0,0,{},'icicle'));
+  L.mons.forEach((m,i)=>{const fly=ED_FLY[m.t];if(m.boss){rec('mons',i,'Boss','boss: '+m.t,'tile',m.x+m.w/2,m.y+m.h+(ED_DROP[m.t]||0),0,0,{},'boss_'+m.t,1);return}
+    rec('mons',i,'Monster',m.t+(m.dummy?' (practice dummy)':''),'tile',m.x+m.w/2,m.y+m.h+(ED_DROP[m.t]||0),0,0,{kind:m.t,patrolLeft:fly?0:Math.round(m.x-m.lo),patrolRight:fly?0:Math.round(m.hi-m.x-m.w)},'mon_'+m.t)});
+  L.picks.forEach((p,i)=>{const a=ED_PICK[p.k]||[11,22];rec('picks',i,'Pickup',(ED_PICKN[p.k]||p.k)+(p.hero?' ('+p.hero+')':p.k==='exit'?' to '+(lvName(p.to)||p.to):p.it?': '+p.it:''),'tile',p.x+a[0],p.y+a[1],0,0,{kind:p.k},ED_PICK[p.k]?'pick_'+p.k:'prop_other')});
+  L.decor.forEach((o,i)=>rec('decor',i,'Decor',o.k,'tile',o.x,o.y,0,0,{kind:o.k,scale:edR(o.s)},ED_DECOR.includes(o.k)?'decor_'+o.k:'prop_other'));
+  L.props.forEach((o,i)=>rec('props',i,'Prop',o.k+(o.h?' ('+o.h+')':''),'tile',o.x,o.y,0,0,{kind:o.k},ED_PROP.includes(o.k)?'prop_'+o.k:'prop_other'));
+  L.levers.forEach((l,i)=>rec('levers',i,'Lever',(l.bell?'bell':l.echo?'echo crystal':'lever')+' '+l.id,'tile',l.x,l.y,0,0,{opens:String(l.id),timer:l.timed||0},l.bell?'bell':l.echo?'echo':'lever'));
+  edList(L,'gates').forEach((g,i)=>rec('gates',i,'Gate','gate '+g.id,'rect',g.x,g.y,g.w,g.h,{id:String(g.id)}));
+  L.springs.forEach((s,i)=>rec('springs',i,'Spring','spring','tile',s.x+14,s.y,0,0,{},'spring'));
+  L.winds.forEach((w,i)=>rec('winds',i,'Wind',w.per?'storm wind':'wind','rect',w.x,w.y-200,w.w,200,{push:w.base,flipEvery:w.per||0}));
+  L.water.forEach((w,i)=>rec('water',i,'Water',w.shallow?'pond (shallow)':w.drain?'flooded (drains)':'river','rect',w.x0,w.y,w.x1-w.x0,Y1-w.y,{shallow:!!w.shallow}));
+  L.talks.forEach((t,i)=>rec('talks',i,'Talk','talk: '+String(t.lines[0]&&t.lines[0][1]||'').slice(0,28),'point',t.x,edGY(L,t.x)-100,0,0,{speaker:t.lines[0]?(t.lines[0][0]==='*'?'narrator':t.lines[0][0]):'princess',text:edTalkText(t.lines)}));
+  L.notes.forEach((n,i)=>rec('notes',i,'Sign','sign: '+n.t,'point',n.x,edGY(L,n.x)-140,0,0,{title:n.t||'',text:n.s||''}));
+  L.cps.forEach((c,i)=>rec('cps',i,'Checkpoint','campfire','tile',c.x,c.y,0,0,{},'campfire'));
+  if(L.goal)rec('goal',0,'Goal',L.n===10?'crown pedestal':'goal flag','tile',L.goal.x,L.goal.y,0,0,{},'goal');
+  if(L.segs[0])info('Markers','start (players begin here)','point',92,L.segs[0].y);
+  for(const c of L.chases)info('Markers','chase: '+c.kind+' (from left edge to right edge)','rect',c.trig,edGY(L,c.trig)-240,c.end-c.trig,30);
+  if(L.arena)info('Markers','boss arena','rect',L.arena.x,L.arena.y-300,L.arena.w,300);
+  if(L.gateR)info('Markers','boss gate','rect',L.gateR.x,L.gateR.y,L.gateR.w,L.gateR.h);
+  for(const c of L.cuts)info('Markers','story scene starts here','point',c.x,edGY(L,c.x)-180);
+  if(L.dogMeet)info('Markers','Sunny waits here','point',L.dogMeet.x,L.dogMeet.y-20);
+  for(const r of L.rooms)info('Ground','secret room','rect',r.x,r.y,r.w,r.h);
+  for(const b of L.solids)if(b.type==='blk'&&!b.rk&&!L.iceTraps.some(c=>edIceBlock(L,c)===b))info('Ground','stone block','rect',b.x,b.y,b.w,b.h);
+  if(L.under)info('Ground','lower floor','rect',L.under.x0,L.under.floor.y,L.under.x1-L.under.x0,Y1-L.under.floor.y);
+  for(const g of L.glows||[])info('Machines','glowcap light','point',g.x,g.y-20);
+  for(const p of L.petSpots)info('Markers','pet spot: '+p.k,'point',p.x,p.y-10);
+  return {v:1,n:L.n,name:L.lv.name,part:L.lv.part,bg:L.lv.bg,sky:L.th.sky,end:L.end,bounds:{x0:0,y0:Y0,x1:L.end,y1:Y1},fp:edCount(L),objs:O,info:I}}
+function exportLevel(n){let Lr=null;const D=edFresh(n,L=>{Lr=L;return edDescribe(L)});
+  // what placeExtras() adds afterwards cannot be edited, but the editor should show where it goes (with a default save file)
+  const info=(layer,name,shape,x,y,w,h)=>D.info.push({id:'info:'+D.info.length,set:'info',i:D.info.length,layer,cls:'Info',name,shape,x,y,w:w||0,h:h||0,props:{},thing:null,ro:1});
+  if(Lr&&Lr.champ&&Lr.champ.s){const q=Lr.champ.s;info('Markers','mini-boss '+(Lr.champ.m.champ||'')+': the game puts it on this ground and removes other monsters here','rect',q.x,q.y-130,q.w,130)}
+  for(const M of (Lr&&Lr.mounts)||[])info('Markers','ride: '+M.k+' (the game places it)','point',M.x,M.y-30);
+  return D}
+// the fields the game works with, from a described thing (the inverse of edDescribe)
+function edFields(r,mw){const p=r.props,x=edR(r.x),y=edR(r.y),w=edR(r.w),h=edR(r.h);switch(r.set){
+  case'segs':return {x,y,w,slip:!!(p.icy||p.slide),slide:!!p.slide};
+  case'rocks':case'spikes':return {x,y,w,h};
+  case'plats':return {x,y,w,crumble:!!p.crumble,bridge:!!p.bridge,log:!!p.log,raft:!!p.raft,secret:!!p.secret,slip:!!p.icy,ax:+p.moveX||0,ay:+p.moveY||0,spd:+p.speed||0,ph:+p.phase||0};
+  case'traps':return {x,y,w,h,per:Math.max(20,Math.round(+p.period||150)),off:Math.round(+p.offset||0),beat:!!p.drum};
+  case'iceTraps':return {x,y:edR(r.y-ED_ICE)};
+  case'mons':{const t=String(p.kind),fly=ED_FLY[t],mwid=mw(t);return {t,cx:x,gy:edR(r.y-(ED_DROP[t]||0)),lo:fly?0:edR(x-mwid/2-(+p.patrolLeft||0)),hi:fly?0:edR(x+mwid/2+(+p.patrolRight||0))}}
+  case'picks':{const k=String(p.kind),a=ED_PICK[k]||[11,22];return {k,x:edR(r.x-a[0]),y:edR(r.y-a[1])}}
+  case'decor':return {k:String(p.kind),x,y,s:edR(+p.scale||1)};
+  case'props':return {k:String(p.kind),x,y};
+  case'levers':return {x,y,id:String(p.opens),timed:Math.max(0,Math.round(+p.timer||0))};
+  case'gates':return {x,y,w,h,id:String(p.id)};
+  case'springs':return {x:edR(r.x-14),y};
+  case'winds':return {x,w,y:edR(r.y+r.h),f:+p.push||0,per:Math.max(0,Math.round(+p.flipEvery||0))};
+  case'water':return {x0:x,x1:edR(r.x+r.w),y,shallow:!!p.shallow};
+  case'talks':return {x,lines:edTalkLines(p.speaker,p.text)};
+  case'notes':return {x,t:String(p.title||''),s:String(p.text||'')};
+  case'cps':case'goal':return {x,y}}return {}}
+var ED_POS=['x','y','cx','gy','lo','hi','w','h','x0','x1'];   // positions and sizes: Tiled keeps long decimals, so compare loosely; everything else exactly
+function edSame(a,b,k){return typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<(k==null||ED_POS.includes(k)?.06:5e-4):JSON.stringify(a)===JSON.stringify(b)}
+
+// ----- Tiled map (.tmj, parsed JSON) -> EDIT object
+function tmjToEdits(T){
+  if(!T||T.type!=='map'||!Array.isArray(T.layers))throw new Error('This is not a Tiled map saved as .tmj');
+  const MP={};for(const q of T.properties||[])MP[q.name]=q.value;const n=+MP.level,ox=+MP.ox||0,oy=+MP.oy||0;
+  if(!(n>=0)||MP.level==null)throw new Error('This map does not say which level it is (its "level" property is missing)');
+  const ST=String(MP.storyTalks||'').split(',').filter(Boolean);   // talks whose wording a story scene looks for (marked by the exporter): locked
+  const ts=(T.tilesets||[]).find(t=>/things\.tsj$/.test(t.source||'')||t.name==='things'),fg=ts?ts.firstgid:1;
+  const objs=[];(function walk(ls){for(const l of ls){if(l.type==='group')walk(l.layers||[]);else if(l.type==='objectgroup')for(const o of l.objects||[])objs.push([o,l.name])}})(T.layers);
+  objs.sort((a,b)=>a[0].id-b[0].id);
+  return edFresh(n,(L,mk)=>{
+    const D=edDescribe(L),byId={},seen={},E={v:1,n,fp:D.fp,mod:{},del:{},add:{}},warn=[],MW={},mw=t=>MW[t]||(MW[t]=ED_MON.includes(t)?mk(t,0,0,0,0).w:24);
+    for(const r of D.objs.concat(D.info))byId[r.id]=r;
+    const PR=o=>{const p={};for(const q of o.properties||[])p[q.name]=q.value;return p};
+    const nm=r=>'“'+r.name+'” ('+r.id+')',changed=[],added=[];
+    for(const [o,layer] of objs){const op=PR(o),id=op._id,tpl=o.template?ED_TPL[String(o.template).replace(/^.*[\\/]/,'').replace(/\.[a-z]+$/i,'')]:null;
+      const th=o.gid!=null?ED_THINGS[(o.gid&0x1fffffff)-fg]:tpl&&tpl.thing?ED_THINGS.find(q=>q.key===tpl.thing):null,old=id&&!seen[id]?byId[id]:null;
+      if(id&&/^info:/.test(id)){if(old){seen[id]=1;if(Math.abs(o.x-ox-old.x)>.5||Math.abs(o.y-oy-old.y)>.5)warn.push(nm(old)+' cannot be moved here yet; it stays where it was.')}continue}
+      if(o.template&&!tpl&&!old){warn.push('An object made from the unknown template '+o.template+' was skipped.');continue}
+      let cls=o.type||o.class||(old&&old.cls)||(tpl&&tpl.cls)||(th&&th.cls)||(o.gid==null&&!o.point&&ED_LAYERCLS[layer])||'';
+      if(old&&old.ro){seen[id]=1;if(Math.abs(o.x-ox-old.x)>.5||Math.abs(o.y-oy-old.y)>.5)warn.push(nm(old)+' cannot be changed yet; it stays as it was.');continue}
+      if(old&&old.set==='talks'&&(ST.includes(id)||op._story)){seen[id]=1;if(Math.abs(o.x-ox-old.x)>.5||(op.text!=null&&op.text!==old.props.text))warn.push(nm(old)+' starts a story scene, so it is locked: it stays as it was. Ask Claude to change it.');continue}
+      const C=ED_CLS[cls];if(!C){warn.push('“'+(o.name||'object '+o.id)+'” on layer '+layer+' was skipped: '+(cls?'the game does not know the class '+cls:'it has no class')+'.');continue}
+      if(old&&C.set!==old.set){warn.push(nm(old)+' was changed into a '+cls+'. That is not possible; it stays as it was.');seen[id]=1;continue}
+      const props=Object.assign({},C.d,old?old.props:{},!old&&th?th.props:{},!old&&tpl?tpl.props:{});for(const k in op)if(k[0]!=='_')props[k]=op[k];
+      let w=o.width!=null?+o.width:tpl&&tpl.w||0,h=o.height!=null?+o.height:tpl&&tpl.h||0;
+      const tile=o.gid!=null||!!(tpl&&tpl.thing);if(o.ellipse||o.polygon||o.polyline)warn.push('“'+(o.name||cls)+'” is not a rectangle; its outer box is used.');
+      if(cls==='Decor'&&tile&&o.width!=null&&op._w!=null&&Math.abs(o.width-op._w)>.5)props.scale=edR((+props.scale||1)*o.width/op._w);   // a picture resized by dragging
+      const r={id:old?id:null,set:C.set,cls,name:o.name||(old&&old.name)||(props.kind?String(props.kind):'')||(tpl&&String(o.template).replace(/^.*[\\/]/,'').replace(/\.[a-z]+$/i,''))||cls,x:o.x-ox,y:o.y-oy,w:tile||o.point?0:w,h:tile||o.point?0:h,props};
+      if(C.set==='mons'&&!ED_MON.includes(String(props.kind))){warn.push('“'+r.name+'”: '+props.kind+' is not a monster kind that can be placed. '+(old?'It stays as it was.':'It was skipped.'));if(old)seen[id]=1;continue}
+      if(C.set==='picks'){const k=String(props.kind),k0=old&&old.props.kind;if(old?(k!==k0&&!(ED_PICKFREE.includes(k)&&(ED_PICKFREE.includes(k0)||k0==='seed'||k0==='treat'))):!ED_PICKFREE.includes(k)){
+          warn.push(old?nm(old)+' cannot change its kind to '+k+'; it keeps its kind.':'A new “'+k+'” pickup cannot be added yet; it was skipped.');if(old)props.kind=k0;else continue}}
+      if(C.set==='decor'&&!ED_DECOR.includes(String(props.kind))){warn.push('“'+r.name+'”: unknown scenery kind '+props.kind+'.');if(old)props.kind=old.props.kind;else continue}
+      if(C.set==='goal'&&!old){warn.push('A level has only one goal; the extra one was skipped.');continue}
+      if(C.set==='talks'&&!edTalkLines(props.speaker,props.text).length){if(old){warn.push(nm(old)+' has no text now; its old text is kept.');props.text=old.props.text;props.speaker=old.props.speaker}else continue}
+      if(old){seen[id]=1;const f0=edFields(Object.assign({},old,{set:old.set}),mw),f1=edFields(r,mw),f={};
+        for(const k in f1)if(!edSame(f1[k],f0[k],k))f[k]=f1[k];
+        if(C.set==='mons'&&('cx' in f||'t' in f)&&!ED_FLY[f1.t]){f.lo=f1.lo;f.hi=f1.hi}
+        if(Object.keys(f).length){(E.mod[C.set]=E.mod[C.set]||{})[old.i]=f;changed.push({r,old,f,f1});}}
+      else{const f=edFields(r,mw);if((C.set==='segs'||C.set==='plats'||C.set==='rocks'||C.set==='spikes'||C.set==='traps'||C.set==='gates'||C.set==='winds'||C.set==='water')&&!(r.w>0)){warn.push('A new “'+r.name+'” has no size; it was skipped.');continue}
+        if(id&&byId[id]){const src=byId[id];if(C.set==='props'){const so=L.props[src.i];if(so&&so.h)f.more={h:so.h}}if(C.set==='levers'){const so=L.levers[src.i];if(so&&(so.bell||so.echo||so.tog)){warn.push('A copy of '+nm(src)+' was skipped: bells, echo crystals and puzzle levers cannot be copied yet.');continue}}}   // a copy of an existing thing
+        (E.add[C.set]=E.add[C.set]||[]).push(f);added.push({r,f})}}
+    // things that are no longer in the map
+    const keep={picks:k=>!ED_PICKFREE.includes(k)&&k!=='seed'&&k!=='treat'};
+    for(const r of D.objs){if(seen[r.id])continue;
+      if(r.ro||r.set==='goal'||(r.set==='picks'&&keep.picks(r.props.kind))||(r.set==='segs'&&r.i===0)||(r.set==='talks'&&ST.includes(r.id))){warn.push(nm(r)+' cannot be deleted; it was put back.');continue}
+      (E.del[r.set]=E.del[r.set]||[]).push(r.i)}
+    for(const s in E.del)E.del[s].sort((a,b)=>a-b);
+    // stand the moved and new things on the ground as it will be after these edits
+    const G={v:1,n,mod:{},del:{},add:{}};for(const s of['segs','rocks','plats'])for(const k of['mod','del','add'])if(E[k][s])G[k][s]=E[k][s];applyEdits(L,G,mk);
+    const tops=[];for(const s of L.segs)tops.push({x:s.x,w:s.w,y:s.y,g:1});for(const p of L.plats)tops.push({x:p.x,w:p.w,y:p.y,mv:!!p.move});for(const b of L.solids)if(b.type==='o'||b.type==='blk')tops.push({x:b.x,w:b.w,y:b.y});
+    const sup=(x,y,tol)=>{let best=null;for(const t of tops)if(x>=t.x-1&&x<=t.x+t.w+1&&Math.abs(t.y-y)<=tol&&(!best||Math.abs(t.y-y)<Math.abs(best.y-y)))best=t;return best};
+    const below=(x,y)=>{let best=null;for(const t of tops)if(t.g&&x>=t.x&&x<=t.x+t.w&&t.y>y&&(!best||t.y<best.y))best=t;return best};
+    const stand=(q,isNew)=>{const {r,f}=q,s=r.set,old=q.old,moved=isNew||['x','y','cx','gy','t','w','h','x0','x1'].some(k=>k in f);if(!moved)return;const full=isNew?f:q.f1;
+      if(s==='mons'){if(ED_FLY[full.t])return;const t=sup(full.cx,full.gy,30);if(!t){warn.push('“'+r.name+'” at x '+Math.round(full.cx)+' is not standing on ground or a platform. It will walk on air there.');return}
+        const hw=mw(full.t)/2;let lo=Math.max(full.lo,t.x+8),hi=Math.min(full.hi,t.x+t.w-8);if(hi-lo<hw*2){lo=Math.min(lo,full.cx-hw);hi=Math.max(hi,full.cx+hw)}
+        if(!edSame(t.y,full.gy)||isNew)f.gy=t.y;f.lo=edR(lo);f.hi=edR(hi);return}
+      if(s==='cps'||s==='springs'||s==='goal'||s==='decor'||s==='props'||(s==='levers'&&isNew)){const cx=s==='springs'?full.x+14:full.x,t=sup(cx,full.y,30);
+        if(t){if(!edSame(t.y,full.y))f.y=t.y}else if(s==='cps'||s==='springs'||s==='goal')warn.push('“'+r.name+'” at x '+Math.round(cx)+' is not standing on ground or a platform.');return}
+      if(s==='spikes'||s==='traps'){const t=sup(full.x+full.w/2,full.y+full.h,30);if(t&&!edSame(t.y-full.h,full.y))f.y=edR(t.y-full.h);return}
+      if(s==='iceTraps'){const t=below(full.x,full.y);if(t)f.gy=t.y;else warn.push('“'+r.name+'” at x '+Math.round(full.x)+' has no ground under it to fall onto.')}};
+    for(const q of changed)stand(q,false);for(const q of added)stand(q,true);
+    for(const k of['mod','del','add'])for(const s in E[k])if(!(Array.isArray(E[k][s])?E[k][s].length:Object.keys(E[k][s]).length))delete E[k][s];
+    if(warn.length)E.warn=warn;return E})}
+function edStats(E){let moved=0,changed=0,added=0,deleted=0;const pos=['x','y','cx','gy','x0','x1','w','h'];
+  for(const s in E.mod||{})for(const i in E.mod[s]){const f=E.mod[s][i];if(pos.some(k=>k in f))moved++;if(Object.keys(f).some(k=>!pos.includes(k)&&k!=='lo'&&k!=='hi'))changed++;else if(!pos.some(k=>k in f))changed++}
+  for(const s in E.add||{})added+=E.add[s].length;for(const s in E.del||{})deleted+=E.del[s].length;return {moved,changed,added,deleted,total:moved+changed+added+deleted,warn:(E.warn||[]).length}}
+function edEmpty(E){return !E||!edStats(E).total}
+
+// ----- where edits come from: levels/edits.json (baked in by the lead) and a local test copy (this browser only)
+function edNorm(o){const out={};if(!o||typeof o!=='object')return out;const put=e=>{if(e&&typeof e==='object'&&e.n!=null&&!edEmpty(e))out[e.n]=e};
+  if(Array.isArray(o))o.forEach(put);else if(o.levels)for(const k in o.levels)put(o.levels[k]);else if(o.n!=null&&(o.mod||o.add||o.del))put(o);else for(const k in o)put(o[k]);return out}
+function edMerge(){EDITS=Object.assign({},ED_BASE,ED_TEST);edTag()}
+function edStore(){try{if(Object.keys(ED_TEST).length)localStorage.setItem(ED_KEY,JSON.stringify({v:1,levels:ED_TEST}));else localStorage.removeItem(ED_KEY)}catch(e){}edMerge()}
+function edTag(){let t=document.getElementById('edTag');const ns=Object.keys(ED_TEST);if(!ns.length){if(t)t.remove();return}
+  if(!t){t=document.createElement('div');t.id='edTag';t.style.cssText='position:fixed;right:6px;bottom:4px;font:700 11px system-ui,sans-serif;color:#9fe8ff;opacity:.8;z-index:50;pointer-events:none';document.body.appendChild(t)}
+  t.textContent='TEST EDITS · level '+ns.join(', ')}
+function edLvName(n){let m=null;try{m=n===0?TRAINLV:n===40?GBLV:n>50&&n<70?XLV[n-51]:n>20?PROLV[n-21]:n>10?BONUSLV[n-11]:LV[n-1]}catch(e){}return (m&&m.name)||'Level '+n}
+// ----- the "Level test" panel (Shift+L on the title screen or the map)
+function edEsc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function edRead(file){return file.text().then(txt=>{const it={name:file.name,E:null,err:null};
+    try{if(/^\s*</.test(txt))throw new Error('This file was saved in the .tmx format. In Tiled use File › Save As and pick “JSON map files (*.tmj)”.');
+      let T;try{T=JSON.parse(txt)}catch(e){throw new Error('This file is not a Tiled .tmj map.')}it.E=tmjToEdits(T)}catch(e){it.err=e.message||String(e)}
+    ED_FILES=ED_FILES.filter(q=>q.name!==it.name&&!(it.E&&q.E&&q.E.n===it.E.n));ED_FILES.push(it);return it})}
+function edFilesIn(list){return Promise.all([].slice.call(list||[]).map(edRead)).then(edPanelDraw)}
+function edPanelDraw(){const p=document.getElementById('edPanel');if(!p)return;const B='font:800 14px Nunito,system-ui,sans-serif;border:0;border-radius:999px;padding:8px 14px;margin:4px 6px 4px 0;cursor:pointer;';
+  const rows=ED_FILES.map((it,i)=>{if(it.err)return `<div class="edf" style="background:#3a2030;border-radius:10px;padding:10px 12px;margin:8px 0"><b>${edEsc(it.name)}</b><div style="color:#ffb4a8">${edEsc(it.err)}</div><button data-ed="rm" data-i="${i}" style="${B}background:#55506a;color:#fff">Remove</button></div>`;
+    const E=it.E,s=edStats(E);return `<div class="edf" data-n="${E.n}" style="background:#2a2740;border-radius:10px;padding:10px 12px;margin:8px 0"><b>${edEsc(it.name)}</b> · Level ${E.n} · ${edEsc(edLvName(E.n))}
+      <div class="eds">${s.total?`${s.moved} moved or resized, ${s.changed} changed, ${s.added} added, ${s.deleted} deleted`:'No changes found in this file.'}${s.warn?` · <span style="color:#ffd27a">${s.warn} warning${s.warn>1?'s':''}</span>`:''}</div>
+      ${(E.warn||[]).length?'<ul style="margin:6px 0 2px 18px;padding:0;color:#ffd27a;font-size:13px">'+E.warn.slice(0,12).map(w=>'<li>'+edEsc(w)+'</li>').join('')+(E.warn.length>12?'<li>… and '+(E.warn.length-12)+' more</li>':'')+'</ul>':''}
+      <button data-ed="play" data-i="${i}" style="${B}background:#d5aa43;color:#2a1c08">▶ Play this level</button><button data-ed="rm" data-i="${i}" style="${B}background:#55506a;color:#fff">Remove</button></div>`}).join('');
+  const tn=Object.keys(ED_TEST),bn=Object.keys(ED_BASE);
+  p.querySelector('#edList').innerHTML=rows||'<div style="opacity:.7;margin:10px 0">No files chosen yet.</div>';
+  p.querySelector('#edStore').innerHTML=`Test edits on this computer: <b>${tn.length?'level '+tn.join(', '):'none'}</b>${bn.length?' · built into the game: level '+bn.join(', '):''}`}
+function edPanel(show){let p=document.getElementById('edPanel');if(p){if(show!==true)p.remove();return}if(show===false)return;
+  const B='font:800 14px Nunito,system-ui,sans-serif;border:0;border-radius:999px;padding:8px 14px;margin:4px 6px 4px 0;cursor:pointer;';
+  p=document.createElement('div');p.id='edPanel';p.style.cssText='position:fixed;inset:0;z-index:400;background:rgba(14,12,24,.96);color:#f3e9d2;font:15px/1.45 Nunito,system-ui,sans-serif;overflow:auto;padding:18px;text-align:left';
+  p.innerHTML=`<div style="max-width:780px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font:900 24px Nunito,system-ui,sans-serif;color:#ffe08a">🛠 Level test</h2><button data-ed="close" style="${B}background:#55506a;color:#fff">Close ✕</button></div>
+    <p style="margin:8px 0">Choose the level files you saved in Tiled (their names end in <b>.tmj</b>), or drop them onto this box. Nothing is sent anywhere: the test copy stays on this computer.</p>
+    <div id="edDrop" style="border:2px dashed #8a84a8;border-radius:12px;padding:16px;text-align:center"><input type="file" id="edFile" multiple accept=".tmj,.json,application/json" style="font:inherit;color:inherit"><div style="opacity:.7;margin-top:6px">…or drop .tmj files here</div></div>
+    <div id="edList"></div><div id="edStore" style="margin:12px 0 6px"></div>
+    <button data-ed="clear" style="${B}background:#7a3a4a;color:#fff">Clear test edits</button><button data-ed="dl" style="${B}background:#3a6a8a;color:#fff">⬇ Download edits.json</button>
+    <div style="opacity:.65;font-size:13px;margin-top:8px">“Download edits.json” saves every tested level in one file for Claude to build into the game. Press Shift+L or Esc to close.</div></div>`;
+  document.body.appendChild(p);
+  p.querySelector('#edFile').addEventListener('change',e=>{edFilesIn(e.target.files);e.target.value=''});
+  const d=p.querySelector('#edDrop');p.addEventListener('dragover',e=>{e.preventDefault();d.style.borderColor='#ffe08a'});p.addEventListener('dragleave',()=>{d.style.borderColor='#8a84a8'});
+  p.addEventListener('drop',e=>{e.preventDefault();d.style.borderColor='#8a84a8';edFilesIn(e.dataTransfer&&e.dataTransfer.files)});
+  p.addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(!b)return;const a=b.dataset.ed,it=ED_FILES[+b.dataset.i];
+    if(a==='close')edPanel();
+    else if(a==='rm'){ED_FILES.splice(+b.dataset.i,1);edPanelDraw()}
+    else if(a==='clear'){ED_TEST={};edStore();edPanelDraw()}
+    else if(a==='dl'){const blob=new Blob([JSON.stringify({v:1,build:BUILD,levels:EDITS||{}},null,1)],{type:'application/json'}),u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='edits.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+    else if(a==='play'&&it&&it.E){const n=it.E.n;if(edEmpty(it.E))delete ED_TEST[n];else ED_TEST[n]=it.E;edStore();edPanel();if(NET.on)return;MODE='normal';RUSH=null;score=0;runTime=0;levelStartScore=0;startLevel(n)}});
+  edPanelDraw()}
+addEventListener('keydown',e=>{const open=!!document.getElementById('edPanel');
+  if(open){e.stopImmediatePropagation();if(e.code==='Escape'||(e.shiftKey&&e.code==='KeyL')){e.preventDefault();edPanel()}return}
+  if(e.shiftKey&&e.code==='KeyL'&&!e.repeat&&state==='title'&&!(remap&&remap.kind==='key')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')){e.preventDefault();e.stopImmediatePropagation();edPanel(true)}},true);
+addEventListener('keyup',e=>{if(document.getElementById('edPanel'))e.stopImmediatePropagation()},true);
+// ----- tools for level_export.py (never used while playing)
+function edDraw(o){const L0=L,sx=camX,sy=camY,sf=frame;if(o.L)L=o.L;camX=o.x||0;camY=o.y||0;if(o.frame!=null)frame=o.frame;const pk=L.picks;if(o.picks===false)L.picks=[];
+  try{ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(scaleF,0,0,scaleF,0,0);ctx.translate(0,TOPX-camY);drawWorld();if(o.mons)for(const m of L.mons)drawMon(m)}
+  finally{L.picks=pk;ctx.setTransform(1,0,0,1,0,0);L=L0;camX=sx;camY=sy;frame=sf}return {w:cv.width,h:cv.height,scale:scaleF,top:TOPX}}
+function edOpen(n){ED_OFF++;try{startLevel(n)}finally{ED_OFF--}state='paused';return L.n}
+function edIcon(key){let S=null,mk=null;const was=ED_PROBE;ED_PROBE=(l,m)=>{S=l;mk=m};try{gen(1)}finally{ED_PROBE=was}
+  for(const k of['segs','solids','plats','spikes','mons','picks','decor','props','talks','notes','levers','springs','winds','traps','iceTraps','water','cps','chases','petSpots','rooms','cuts','mounts'])S[k]=[];S.gates={};S.goal={x:-99999,y:0};S.under=null;S.reward=null;S.champ=null;
+  const X=0,Y=300,m=/^([a-z]+)_(.+)$/.exec(key)||[0,key,''],a=m[1],k=m[2];let mons=0;
+  if(a==='mon'){ED_ADD.mons(S,{t:k,cx:X,gy:Y-(ED_DROP[k]||0)},mk);const q=S.mons[0];q.face=-1;q.ph=0;mons=1}
+  else if(a==='boss'){const q=mkBoss0(k,0,Y);q.x=X-q.w/2;q.y=Y-q.h-(ED_DROP[k]||0);S.mons.push(q);mons=1}
+  else if(a==='pick'){const an=ED_PICK[k];ED_ADD.picks(S,{k,x:X-an[0],y:Y-an[1],more:k==='crest'?{hero:'princess'}:k==='exit'?{to:11,txt:''}:k==='wonder'?{w:'float'}:k==='item'?{it:Object.keys(ITEMS)[0]}:k==='mem'?{id:'m1'}:k==='lamp'?{lit:0}:k==='hang'?{gy:Y}:{}})}
+  else if(a==='decor')ED_ADD.decor(S,{k,x:X,y:Y,s:1});
+  else if(a==='prop'){if(k!=='other')ED_ADD.props(S,{k,x:X,y:Y,more:k==='poster'?{h:'princess'}:{}})}
+  else if(key==='lever'||key==='bell'||key==='echo')ED_ADD.levers(S,{x:X,y:Y,id:'a',more:key==='bell'?{bell:2}:key==='echo'?{echo:420}:{}});
+  else if(key==='spring')ED_ADD.springs(S,{x:X-14,y:Y});
+  else if(key==='icicle')ED_ADD.iceTraps(S,{x:X,y:Y-ED_ICE,gy:Y+200});
+  else if(key==='campfire')ED_ADD.cps(S,{x:X,y:Y});
+  else if(key==='goal')S.goal={x:X,y:Y};
+  edDraw({L:S,x:-400,y:0,frame:0,mons});return {x:(X+400)*scaleF,y:(Y+TOPX)*scaleF,scale:scaleF}}
+function edCatalog(){return {sets:ED_SETS,classes:ED_CLS,things:ED_THINGS,templates:ED_TPL,enums:{MonsterType:ED_MON,PickupKind:Object.keys(ED_PICK),DecorKind:ED_DECOR,PropKind:ED_PROP,Speaker:ED_SPK},pickFree:ED_PICKFREE,pickNames:ED_PICKN,
+  levels:[0,1,2,3,4,5,6,7,8,9,10].concat(BONUSLV.map((q,i)=>11+i),PROLV.map((q,i)=>21+i),[40],XLV.map((q,i)=>51+i)),ice:ED_ICE}}
+try{ED_TEST=edNorm(JSON.parse(localStorage.getItem(ED_KEY)||'null'))}catch(e){ED_TEST={}}
+edMerge();
+(async()=>{try{if(location.protocol==='file:')return;const r=await fetch('levels/edits.json?v='+BUILD+'&t='+Date.now(),{cache:'no-store'});if(!r.ok)return;ED_BASE=edNorm(await r.json());edMerge();
+  if(state==='intro'&&MODE==='normal'&&!NET.on&&L&&ED_BASE[L.n]&&!ED_TEST[L.n]&&!L.edited)startLevel(L.n)}catch(e){}})();
+window.__LC={applyEdits:(L,E)=>applyEdits(L,E),tmjToEdits:T=>tmjToEdits(T),get EDITS(){return EDITS},exportLevel:n=>exportLevel(n),_ed:{draw:edDraw,open:edOpen,icon:edIcon,catalog:edCatalog,stats:edStats,panel:edPanel,fresh:(n,fn)=>edFresh(n,fn),get files(){return ED_FILES},get test(){return ED_TEST},get base(){return ED_BASE}},genLv:n=>gen(n),STORY,CAMP2,HEROES,startEnding:()=>startEnding(),get cast(){return cast},get END(){return END},campStory:()=>campStory(),camY0:()=>camY0(),levelClear:()=>levelClear(),mapScreen:()=>mapScreen(),WEB,inviteURL:()=>inviteURL(),get TALK(){return TALK},get HINT(){return HINT},updHint:()=>updHint(),bkAll:()=>bkAll(),SHEET,hitWorld:(a,b,c,d)=>hitWorld(a,b,c,d),NET,netTick:()=>netTick(),story:(i,d)=>story(i,d),careMenu:()=>careMenu(),careAvail:()=>careAvail(),proStart:n=>proStart(n),get DOG(){return DOG},get SUNW(){return SUNW},get FELT(){return FELT},endCut:()=>endCut(),abLock:()=>abLock(),proDone:()=>proDone(),teamUp:()=>teamUp(),get TEAMCD(){return TEAMCD},set TEAMCD(v){TEAMCD=v},get PEEK(){return PEEK},get camX(){return camX},INP1,shopScreen,extrasMenu,upOf,heroStats:h=>heroStats(h),sfx:k=>sfx(k),get meter(){return METER},get music(){return [curTrack,!!MG,AC&&AC.state]},inp,tap,_render:()=>render(),setCam:v=>{camX=v},_stop2:()=>{state='paused'},PIMG,_dp:drawHero,H:HEROES,guideStrip,ANIMS,spSet,SPR,get save(){return save},_ctx:ctx,_stop:()=>{state="paused"},get L(){return L},get P(){return P},get P2(){return P2},get MODE(){return MODE},gen:n=>gen(n),get VIEW(){return [W,VH,TOPX]},step:n=>{for(let i=0;i<n;i++)update()},dbgW:()=>[wallAhead(),groundAhead(),OPT.auto,TAP1.jump,P.fhop],killMon:m=>killMon(m),get PROF(){return PROF},INP2,TAP2,mapScreen,stick,get state(){return state},startLevel,act,killMon,_ending:()=>startEnding(),get CUT(){return CUT},get MODE(){return MODE},_drawHero:(h,x,y,o)=>drawHero(h,x,y,o),_withCtx:(g,fn)=>{const old=ctx;ctx=g;try{return fn()}finally{ctx=old}},_spPick:(h,o)=>spPick(h,o),_state:v=>{state=v},get END(){return END},get et(){return et},get score(){return score}};
 titleScreen();requestAnimationFrame(loop);
 })();
 </script>
