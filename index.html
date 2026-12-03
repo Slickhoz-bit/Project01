@@ -1229,7 +1229,7 @@ const SHEET={},PORT={};HORDER.forEach(h=>SHEET[h]={});
 // images: try the small WebP copy first, fall back to the PNG
 const FXI={};
 function fxImg(k,x,y,o){if(!FXI[k]||OPT.lite&&k!=='pillar')return;FX.push(Object.assign({k:'img',im:k,x,y,t:0,life:20,sc:1,dir:1,rise:0},o||{}))}
-const BUILD='82';
+const BUILD='85';
 const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
 function imgSrc(img,png){let alt=false;const w=png.replace(/\.png$/,'.webp');const prev=img.onerror;img.onerror=e=>{if(!alt&&/\.webp(\?|$)/.test(img.src)){alt=true;img.src=png+'?v='+BUILD}else if(prev)prev(e)};img.src=(WEBP&&w!==png?w:png)+'?v='+BUILD}
 ['slash','star','dust','pillar'].forEach(k=>{const i=new Image();i.onload=()=>FXI[k]=i;imgSrc(i,'fx/'+k+'.png')});
@@ -1251,7 +1251,8 @@ async function spLoadAll(){
 function spPick(hero,o){
   const S=((artMode()==='sheet'||hero==='guardian')&&SHEET[hero]&&SHEET[hero].idle?SHEET:SPR)[hero];if(!S||!S.idle)return null;const H=HEROES[hero],spd=Math.abs(o.vx||0);
   const has=a=>S[a]?a:null;let a,prog=null;
-  if(o.down){a=has('defeat')||has('hurt')||'idle';prog=Math.min(1,o.down/55)}
+  if(o.pose!=null&&S.poses){a='poses';prog=(o.pose+.5)/S.poses.n}
+  else if(o.down){a=has('defeat')||has('hurt')||'idle';prog=Math.min(1,o.down/55)}
   else if(o.hurt&&!o.swingT)a=has('hurt')||'idle';
   else if(o.swingT>0){a=(o.combo&&has('attack2'))||has('attack')||'idle';prog=1-o.swingT/H.swT}
   else if(o.throwT>0&&S.throw){a='throw';prog=clamp(1-o.throwT/14,0,.99)}
@@ -1439,11 +1440,12 @@ var PROIN={spark:'Sunny leads the Spark into Whispering Woods. She still has pin
 function proFix(){const S=STORY.pro;if(!S._o)S._o=S.lines.map(l=>l.slice());const h=save.proHero||'princess';S.lines=S._o.map(([sp,t],i)=>i===0&&PROIN[h]?['_',PROIN[h]]:[sp==='princess'?h:sp,h==='spark'?(/Wanted posters/.test(t)?'There are pictures on the trees. Pictures of US!':/First my sisters/.test(t)?'Somebody crossed out the crown. Sisters first. Then that. Sunny, come ON.':t.replace('Under the words','Under the pictures')):t])}
 function story(id,done){if(id==='pro')proFix();const S=STORY[id];if(!S){done&&done();return}storyQ={id,i:0,done};save.story=save.story||{};save.story[id]=1;persist();storyPage()}
 function storyPage(){const q=storyQ,S=STORY[q.id],[h,txt]=S.lines[q.i],H=HEROES[h]||{name:'',rc:'#e8d9b0'};const scn=!!(L&&(state==='ending'||state==='clear'));if(scn)banner=null;
-  const img=!HEROES[h]?'<div class="stp" style="display:flex;align-items:center;justify-content:center;font-size:40px">📖</div>':PORT[h]?`<img class="stp" src="sheet/portrait_${h}.png" alt="">`:`<canvas data-hero="${h}" class="stp"></canvas>`;
+  const pic=!scn&&!HEROES[h]?storyPic(q.id,q.i,txt):null;
+  const img=pic?`<canvas class="stp" data-pose="${pic.k}" data-who="${pic.who.join(',')}" style="height:auto;max-height:min(170px,34vh);width:auto;max-width:${pic.who.length>1?'min(340px,48vw)':'min(170px,30vw)'}"></canvas>`:!HEROES[h]?'<div class="stp" style="display:flex;align-items:center;justify-content:center;font-size:40px">📖</div>':PORT[h]?`<img class="stp" src="sheet/portrait_${h}.png" alt="">`:`<canvas data-hero="${h}" class="stp"></canvas>`;
   if(scn){sceneSetup(q.id);showMenu(`<div class="txt story scene" style="--rc:${H.rc}"><span class="small" style="opacity:.8">${S.title} · ${q.i+1}/${S.lines.length}</span> <button data-act="stnext">${q.i<S.lines.length-1?'Next ▶':'Continue ▶'}</button><button class="alt" data-act="stskip">Skip</button></div>`);say(txt,h);return}
   showMenu(`<div class="txt story" style="--rc:${H.rc}"><div class="kick">${S.title}</div><div class="strow ${q.i%2?'flip':''}">${img}<div class="bubble"><b>${H.name}</b><p>${txt}</p></div></div>
   <div class="dots">${S.lines.map((_,k)=>`<i class="${k===q.i?'on':''}"></i>`).join('')}</div><button data-act="stnext">${q.i<S.lines.length-1?'Next ▶':'Continue ▶'}</button><button class="alt" data-act="stskip">Skip</button><button class="alt" data-act="stback">Back</button>${!OPT.voice&&q.i===0&&(q.id==='bridge'||q.id==='pro')?'<br><button class="alt" data-act="voiceon">🔊 Read the story to me</button>':''}</div>`);
-  say(txt,h)}
+  paintPose();say(txt,h)}
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('#menu'))return;if(CUT)cutTap();else if(storyQ&&SCENE&&(state==='ending'||state==='clear'))sceneTap()},{passive:true});
 function sceneTap(){if(!(storyQ&&SCENE&&(state==='ending'||state==='clear')))return;if(frame-(sceneTap.t||-99)<18)return;sceneTap.t=frame;act('stnext')}
 function storyEnd(){const q=storyQ;storyQ=null;SCENE=null;menu.classList.remove('scene');try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}if(TTS)try{TTS.stop()}catch(e){};q&&q.done&&q.done()}
@@ -4344,6 +4346,24 @@ function sceneSetup(id){if(SCENE&&SCENE.id===id)return;if(state==='ending'){SCEN
   const slots=[-58,52,-108];const cast=others.map((h,i)=>({hero:h,x:cx+slots[i],y:gy,face:slots[i]<0?1:-1}));
   SCENE={id,stage:'camp',cast,dog:(id==='celebrate'||id==='sunnybye')?{x:cx+105,y:gy,face:-1,t:0,sit:30,trail:[],ward:1,bark:0,heart:0,vx:0,old:id==='sunnybye',asleep:id==='sunnybye',happy:0}:null};
   camX=clamp(cx-W/2,0,L.end-W)}
+// story poses (plain clothes, no weapons): which drawn pose each sister holds on each line of an acted scene
+function storyPose(h){if(!storyQ)return null;const id=storyQ.id,i=storyQ.i,S=STORY[id];if(!S||!S.lines[i])return null;const sp=S.lines[i][0],fi=w=>S.lines.findIndex(l=>l[1].indexOf(w)>=0),young=h==='spark'||h==='princess';
+  if(id==='celebrate'){const st=fi('feet up'),bu=fi('They buried');if(st<0)return null;if(i<st-1)return (Math.floor(frame/24)+h.length)%2?7:8;if(i<=st)return 9;if(i===st+1)return 11;if(bu<0||i<bu)return young?12:13;return sp===h?15:14}
+  if(id==='sunnybye'){if(i===0)return 9;if(i===1)return 11;if(i>=S.lines.length-1)return 14;return young?12:13}
+  if(id==='bury')return sp===h?15:14;
+  if(id==='end'&&/We did it/.test(S.lines[i][1]))return 20;
+  return null}
+// storybook pages: a picture of the sisters for the narrated lines of the prologue
+function storyPic(id,i,t){let k=null,who=HORDER.slice();
+  if(id==='bridge')k=i===0?0:/CRACK/.test(t)?1:/river took/.test(t)?2:/jumped in/.test(t)?3:/When they woke/.test(t)?25:null;
+  else if(/^p(spark|scholar|guardian|princess)$/.test(id)&&i===0){who=[id.slice(1)];k={princess:24,guardian:23,spark:26,scholar:4}[who[0]]}
+  if(k==null||!who.every(h=>SHEET[h]&&SHEET[h].poses))return null;return{k,who}}
+function paintPose(){const c=document.querySelector('canvas[data-pose]');if(!c)return;const k=+c.dataset.pose,hs=c.dataset.who.split(','),B=Math.max(...hs.map(h=>SHEET[h].poses.base));
+  const t=document.createElement('canvas'),g=t.getContext('2d');t.width=hs.reduce((a,h)=>a+SHEET[h].poses.img.width/SHEET[h].poses.n,0);t.height=B+6;let x=0;
+  for(const h of hs){const s=SHEET[h].poses,cw=s.img.width/s.n;g.drawImage(s.img,k*cw,0,cw,s.img.height,x,B-s.base,cw,s.img.height);x+=cw}
+  let x0=0,y0=0,x1=t.width,y1=t.height;try{const d=g.getImageData(0,0,t.width,t.height).data,W=t.width,H=t.height;let a=W,b=H,e=0,f=0;for(let y=0;y<H;y+=2)for(let X=0;X<W;X+=2)if(d[(y*W+X)*4+3]>40){if(X<a)a=X;if(X>e)e=X;if(y<b)b=y;if(y>f)f=y}
+    if(e>a){x0=Math.max(0,a-10);y0=Math.max(0,b-10);x1=Math.min(W,e+12);y1=Math.min(H,f+8)}}catch(e){}
+  c.width=x1-x0;c.height=y1-y0;c.getContext('2d').drawImage(t,x0,y0,x1-x0,y1-y0,0,0,x1-x0,y1-y0)}
 function sceneLine(){if(!storyQ)return null;const S=STORY[storyQ.id];return S?S.lines[storyQ.i]:null}
 function sceneSpeaker(){const l=sceneLine();return l?l[0]:null}
 function sceneBeat(word){const S=storyQ&&STORY[storyQ.id];if(!S)return -1;return S.lines.findIndex(l=>l[1].indexOf(word)>=0)}
@@ -4371,7 +4391,7 @@ function drawSceneDialogue(){const l=sceneLine();if(!l||!SCENE)return;const[h,t]
 function drawSceneCast(){if(!SCENE||SCENE.stage!=='camp'||!P||!storyQ)return;const sp=sceneSpeaker(),A=sceneAnchor(sp),cel=SCENE.id==='celebrate',still=cel?sceneBeat('feet up'):-1,i=storyQ.i;
   const party=cel&&(still<0||i<still);
   for(const c of SCENE.cast){const x=c.x-camX;let face=c.face;if(A&&sp!==c.hero&&Math.abs(A.x-x)>12)face=A.x>x?1:-1;
-    ctx.save();drawHero(c.hero,x,c.y,{face,vx:0,vy:0,onG:true,swingT:0,castT:0,throwT:0,still:1,happy:party,talk:sp===c.hero,act2:1});ctx.restore()}
+    ctx.save();drawHero(c.hero,x,c.y,{face,vx:0,vy:0,onG:true,swingT:0,castT:0,throwT:0,still:1,happy:party,talk:sp===c.hero,act2:1,pose:storyPose(c.hero)});ctx.restore()}
   if(SCENE.dog){const D=SCENE.dog;D.t++;if(A)D.face=A.x<D.x-camX?-1:1;if(D.asleep){D.sit=60;D.old=1}else if(party){D.happy=(D.happy||0)+1;D.sit=30}else{D.sit=30;D.happy=0}
     const x=D.x-camX;dogSprite(D,x);
     if(D.asleep&&frame%50<25){ctx.save();ctx.font='700 12px Nunito, sans-serif';ctx.fillStyle='#e8d9b0';ctx.fillText('z',x+18,D.y-44);ctx.fillText('Z',x+26,D.y-56);ctx.restore()}}}
@@ -5179,11 +5199,11 @@ function drawHUD(){
   drawHint();champBar();if(Math.abs(PEEK)>60&&state==='play'){prEyes(PEEK>0?W-34:34,H/2-60,20)}
   if(L.bossOn&&L.boss&&!L.boss.dead){ctx.fillStyle='rgba(15,12,22,.6)';rr(W/2-160,H-36,320,24,8);ctx.fill();ctx.fillStyle='#ff4d4d';ctx.fillRect(W/2-154,H-28,308*L.boss.hp/L.boss.max,8);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 11px Nunito';ctx.fillText(BOSSNAME[L.boss.t],W/2,H-40);ctx.textAlign='left'}
 }
-function heroOpts(){if(P._lf!==P.face){if(P._lf!=null)P.turnT=7;P._lf=P.face}if(P.turnT>0)P.turnT--;let sc={};if(CUT){sc={talk:!!(CUT.say&&CUT.say[0]===P.hero),still:1}}if(SCENE&&SCENE.stage==='camp'&&storyQ){const sp=sceneSpeaker(),A=sceneAnchor(sp),x=P.x+P.w/2-camX;if(A&&sp!==P.hero&&Math.abs(A.x-x)>12)P.face=A.x>x?1:-1;const cel=SCENE.id==='celebrate',still=cel?sceneBeat('feet up'):-1;sc={talk:sp===P.hero,happy:cel&&(still<0||storyQ.i<still),still:1}}return Object.assign({combo:P.combo||0,ride:P.ride?P.ride.k:null,turnT:P.turnT||0,sph:P.sph,sq:P.sq,lean:P.lean,rp:P.rp,cl:P.cl,blink:(frame%197)<7,face:P.face,vx:P.vx,vy:P.vy,onG:P.onGround,swingT:P.swingT,swordOut:P.swordOut,throwT:P.throwT,castT:P.castT,castT0:P.castT0,hurt:P.inv>70||P.down>0,down:P.down,queen:P.queen,det:L.mons.some(m=>!m.dead&&Math.abs(m.x-P.x)<220)||P.swingT>0,act2:L.n>=4,wind:L.th.wind,blocking:P.blocking,dash:P.dashT>0,dashT:P.dashT,blockT:P.blockT,flip:P.flip,birdOut:!!BIRD},sc)}
+function heroOpts(){if(P._lf!==P.face){if(P._lf!=null)P.turnT=7;P._lf=P.face}if(P.turnT>0)P.turnT--;let sc={};if(CUT){sc={talk:!!(CUT.say&&CUT.say[0]===P.hero),still:1}}if(SCENE&&SCENE.stage==='camp'&&storyQ){const sp=sceneSpeaker(),A=sceneAnchor(sp),x=P.x+P.w/2-camX;if(A&&sp!==P.hero&&Math.abs(A.x-x)>12)P.face=A.x>x?1:-1;const cel=SCENE.id==='celebrate',still=cel?sceneBeat('feet up'):-1;sc={talk:sp===P.hero,happy:cel&&(still<0||storyQ.i<still),still:1,pose:storyPose(P.hero)}}return Object.assign({combo:P.combo||0,ride:P.ride?P.ride.k:null,turnT:P.turnT||0,sph:P.sph,sq:P.sq,lean:P.lean,rp:P.rp,cl:P.cl,blink:(frame%197)<7,face:P.face,vx:P.vx,vy:P.vy,onG:P.onGround,swingT:P.swingT,swordOut:P.swordOut,throwT:P.throwT,castT:P.castT,castT0:P.castT0,hurt:P.inv>70||P.down>0,down:P.down,queen:P.queen,det:L.mons.some(m=>!m.dead&&Math.abs(m.x-P.x)<220)||P.swingT>0,act2:L.n>=4,wind:L.th.wind,blocking:P.blocking,dash:P.dashT>0,dashT:P.dashT,blockT:P.blockT,flip:P.flip,birdOut:!!BIRD},sc)}
 function drawPlayerFx(){
     if(P.fairy>0){const bx=P.x+P.w/2-camX,by=P.y+P.h/2,a=P.fairy<120&&frame%10<5?.25:.6;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle='#ffd6f5';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(bx,by,P.h*.75,0,7);ctx.stroke();ctx.restore();if(frame%6===0)parts.push({x:P.x+P.w/2+(Math.random()-.5)*50,y:P.y+Math.random()*P.h,vx:0,vy:-.4,life:30,c:'#ffd6f5',s:2.5,g:0})}
     if(P.bubble>0){const bx=P.x+P.w/2-camX,by=P.y+P.h/2;ctx.save();ctx.globalAlpha=Math.min(1,P.bubble/20);glow(bx,by,50,'200,230,255',.35);ctx.strokeStyle='rgba(220,240,255,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by,38+Math.sin(frame*.2)*2,0,7);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(bx-14,by-18,6,3,-.6,0,7);ctx.fill();ctx.restore()}
-    if(state==='ending'&&cast){drawEndCast();{const sp=sceneSpeaker(),A=sceneAnchor(sp);for(const c of cast){let face=c.face||1;if(A&&sp!==c.hero&&Math.abs(A.x-(c.x-camX))>12)face=A.x>c.x-camX?1:-1;drawHero(c.hero,c.x-camX,c.y,{face,vx:0,vy:0,onG:true,swingT:0,castT:0,throwT:0,alpha:c.a,queen:c.queen,happy:END&&END.cT>=0,talk:sp===c.hero,act2:1})}}}
+    if(state==='ending'&&cast){drawEndCast();{const sp=sceneSpeaker(),A=sceneAnchor(sp);for(const c of cast){let face=c.face||1;if(A&&sp!==c.hero&&Math.abs(A.x-(c.x-camX))>12)face=A.x>c.x-camX?1:-1;drawHero(c.hero,c.x-camX,c.y,{face,vx:0,vy:0,onG:true,swingT:0,castT:0,throwT:0,alpha:c.a,queen:c.queen,happy:END&&END.cT>=0,talk:sp===c.hero,act2:1,pose:storyPose(c.hero)})}}}
     else if(!(P.inv>0&&!P.down&&Math.floor(P.inv/4)%2))drawHero(P.hero,P.x+P.w/2-camX,P.y+P.h,heroOpts()),drawHat(P);
   if(TS){ctx.save();ctx.translate(TS.x-camX,TS.y);ctx.rotate(TS.r*(TS.vx<0?-1:1));ctx.translate(0,8);swordShape(24);ctx.restore()}
   if(BIRD){if(useMSP('kestrel')){ctx.save();ctx.translate(BIRD.x-camX,BIRD.y);ctx.scale(sgn(BIRD.vx)||1,1);drawCreature('kestrel','walk',null,'center');ctx.restore()}else bird(BIRD.x-camX,BIRD.y,sgn(BIRD.vx),Math.sin(frame*.8))}

@@ -229,10 +229,10 @@
  },
  "guardian_victory": {
   "file": "guardian_victory.png",
-  "frames": 2,
-  "fps": 5,
+  "frames": 4,
+  "fps": 6,
   "ppu": 2.0,
-  "base": 175.0
+  "base": 265.0
  },
  "guardian_throw": {
   "file": "guardian_throw.png",
@@ -364,5 +364,40 @@
   "fps": 12,
   "ppu": 2.0,
   "base": 168.0
+ },
+ "princess_poses": {
+  "file": "princess_poses.png",
+  "frames": 27,
+  "fps": 1,
+  "ppu": 2.0,
+  "base": 149.0
+ },
+ "spark_poses": {
+  "file": "spark_poses.png",
+  "frames": 27,
+  "fps": 1,
+  "ppu": 2.0,
+  "base": 131.0
+ },
+ "scholar_poses": {
+  "file": "scholar_poses.png",
+  "frames": 27,
+  "fps": 1,
+  "ppu": 2.0,
+  "base": 185.0
+ },
+ "guardian_poses": {
+  "file": "guardian_poses.png",
+  "frames": 27,
+  "fps": 1,
+  "ppu": 2.0,
+  "base": 203.0
+ },
+ "guardian_attack2": {
+  "file": "guardian_attack2.png",
+  "frames": 6,
+  "fps": 20,
+  "ppu": 2.0,
+  "base": 179.0
  }
 }
