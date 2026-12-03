@@ -86,9 +86,11 @@
  "spark_idle": {
   "file": "spark_idle.png",
   "frames": 8,
-  "fps": 6,
+  "fps": 2.5,
   "ppu": 2.0,
-  "base": 110.5
+  "base": 110.5,
+  "seq": [0,1,3,5,6,7],
+  "blink": [4,4,4,4,4,4,4,4]
  },
  "spark_walk": {
   "file": "spark_walk.png",
@@ -96,8 +98,8 @@
   "fps": 12,
   "ppu": 2.0,
   "base": 113.7,
-  "cyc": 43.0,
-  "maxfps": 24
+  "cyc": 42.0,
+  "sub": [1,3,5,7]
  },
  "spark_run": {
   "file": "spark_run.png",
@@ -106,7 +108,7 @@
   "ppu": 2.0,
   "base": 109.1,
   "cyc": 37.0,
-  "maxfps": 36
+  "sub": [0,2,4,6]
  },
  "spark_jump": {
   "file": "spark_jump.png",
@@ -127,7 +129,8 @@
   "frames": 8,
   "fps": 18,
   "ppu": 2.0,
-  "base": 113.4
+  "base": 113.4,
+  "seq": [2,2,2,4,4,4,4,4,6,6,6,6]
  },
  "spark_hurt": {
   "file": "spark_hurt.png",
@@ -155,7 +158,8 @@
   "frames": 8,
   "fps": 14,
   "ppu": 2.0,
-  "base": 107.3
+  "base": 107.3,
+  "seq": [2,2,2,3,3,3,4,4,4,4]
  },
  "spark_cast": {
   "file": "spark_cast.png",
@@ -169,35 +173,42 @@
   "frames": 6,
   "fps": 10,
   "ppu": 2.0,
-  "base": 115.4
+  "base": 115.4,
+  "seq": [0,0,0,1,1,1,2,2,2,3,3,3,3],
+  "out": 5
  },
  "spark_attack2": {
   "file": "spark_attack2.png",
   "frames": 6,
   "fps": 16,
   "ppu": 2.0,
-  "base": 136.6
+  "base": 136.6,
+  "seq": [1,1,1,2,2,2,3,3,3,4,4,4]
  },
  "scholar_idle": {
   "file": "scholar_idle.png",
-  "frames": 5,
-  "fps": 6,
+  "frames": 6,
+  "fps": 4,
   "ppu": 2.0,
-  "base": 168.0
+  "base": 168.0,
+  "seq": [0,0,0,1,2,2,2,1],
+  "blink": [3,4,5]
  },
  "scholar_walk": {
   "file": "scholar_walk.png",
   "frames": 6,
   "fps": 10,
   "ppu": 2.0,
-  "base": 168.0
+  "base": 168.0,
+  "cyc": 50.0
  },
  "scholar_run": {
   "file": "scholar_run.png",
   "frames": 4,
   "fps": 13,
   "ppu": 2.0,
-  "base": 169.0
+  "base": 169.0,
+  "cyc": 64.0
  },
  "scholar_jump": {
   "file": "scholar_jump.png",
@@ -218,7 +229,8 @@
   "frames": 4,
   "fps": 18,
   "ppu": 2.0,
-  "base": 169.0
+  "base": 169.0,
+  "seq": [0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,3,3,3,3]
  },
  "scholar_hurt": {
   "file": "scholar_hurt.png",
@@ -246,35 +258,41 @@
   "frames": 5,
   "fps": 16,
   "ppu": 2.0,
-  "base": 168.0
+  "base": 168.0,
+  "seq": [2,2,2,3,3,3,3,4,4,4]
  },
  "scholar_attack2": {
   "file": "scholar_attack2.png",
   "frames": 5,
   "fps": 18,
   "ppu": 2.0,
-  "base": 186.0
+  "base": 186.0,
+  "seq": [2,2,2,2,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4]
  },
  "guardian_idle": {
   "file": "guardian_idle.png",
-  "frames": 8,
-  "fps": 6,
+  "frames": 6,
+  "fps": 4,
   "ppu": 2.0,
-  "base": 185.0
+  "base": 185.0,
+  "seq": [0,0,0,1,2,2,2,1],
+  "blink": [3,4,5]
  },
  "guardian_walk": {
   "file": "guardian_walk.png",
   "frames": 6,
   "fps": 11,
   "ppu": 2.0,
-  "base": 184.0
+  "base": 184.0,
+  "cyc": 60.0
  },
  "guardian_run": {
   "file": "guardian_run.png",
   "frames": 6,
   "fps": 14,
   "ppu": 2.0,
-  "base": 184.0
+  "base": 184.0,
+  "cyc": 96.0
  },
  "guardian_jump": {
   "file": "guardian_jump.png",
@@ -295,7 +313,8 @@
   "frames": 4,
   "fps": 20,
   "ppu": 2.0,
-  "base": 189.0
+  "base": 189.0,
+  "seq": [0,0,0,0,0,1,1,1,1,1,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3]
  },
  "guardian_hurt": {
   "file": "guardian_hurt.png",
@@ -316,15 +335,8 @@
   "frames": 4,
   "fps": 6,
   "ppu": 2.0,
-  "base": 265.0
- },
- "guardian_throw": {
-  "file": "guardian_throw.png",
-  "frames": 5,
-  "fps": 16,
-  "ppu": 1.4298,
-  "base": 116.6,
-  "sway": "guardian_throw_sway.png"
+  "base": 265.0,
+  "seq": [0,1,2,3,2,3,2,3,2,1]
  },
  "guardian_cast": {
   "file": "guardian_cast.png",
@@ -346,8 +358,7 @@
   "fps": 12,
   "ppu": 2.0,
   "base": 133.0,
-  "cyc": 39.0,
-  "maxfps": 24
+  "cyc": 48.0
  },
  "princess_run": {
   "file": "princess_run.png",
@@ -355,22 +366,24 @@
   "fps": 16,
   "ppu": 2.0,
   "base": 130.0,
-  "cyc": 39.0,
-  "maxfps": 36
+  "cyc": 66.0,
+  "sub": [0,2,4,6]
  },
  "princess_attack": {
   "file": "princess_attack.png",
   "frames": 8,
   "fps": 18,
   "ppu": 2.0,
-  "base": 148.0
+  "base": 148.0,
+  "seq": [2,2,2,2,4,4,4,4,5,5,5,5,6,6,6,6,7,7,7,7,7,7]
  },
  "princess_cast": {
   "file": "princess_cast.png",
   "frames": 4,
   "fps": 10,
   "ppu": 2.0,
-  "base": 129.0
+  "base": 129.0,
+  "seq": [1,1,1,2,2,2,2,2,3,3,3,3,3,3]
  },
  "princess_hurt": {
   "file": "princess_hurt.png",
@@ -396,9 +409,10 @@
  "princess_idle": {
   "file": "princess_idle.png",
   "frames": 10,
-  "fps": 5,
+  "fps": 3,
   "ppu": 2.0,
-  "base": 129.0
+  "base": 129.0,
+  "seq": [0,9,8,7,6,5,4,3,2,1,8,9]
  },
  "princess_queen": {
   "file": "princess_queen.png",
@@ -412,14 +426,16 @@
   "frames": 6,
   "fps": 16,
   "ppu": 2.0,
-  "base": 129.0
+  "base": 129.0,
+  "seq": [1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,5,5]
  },
  "princess_throw": {
   "file": "princess_throw.png",
   "frames": 4,
   "fps": 12,
   "ppu": 2.0,
-  "base": 134.0
+  "base": 134.0,
+  "seq": [1,1,1,2,2,2,2,3,3,3,3,3]
  },
  "princess_jump": {
   "file": "princess_jump.png",
@@ -435,25 +451,20 @@
   "ppu": 2.0,
   "base": 145.0
  },
- "princess_land": {
-  "file": "princess_land.png",
-  "frames": 2,
-  "fps": 12,
-  "ppu": 2.0,
-  "base": 120.0
- },
  "scholar_cast": {
   "file": "scholar_cast.png",
   "frames": 4,
   "fps": 12,
   "ppu": 2.0,
-  "base": 168.0
+  "base": 168.0,
+  "seq": [1,1,1,2,2,2,2,2,2,3,3,3,3,3,3,3]
  },
  "guardian_attack2": {
   "file": "guardian_attack2.png",
   "frames": 6,
   "fps": 20,
   "ppu": 2.0,
-  "base": 179.0
+  "base": 179.0,
+  "seq": [1,1,1,1,1,2,2,2,2,2,3,3,3,3,3,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5]
  }
 }
