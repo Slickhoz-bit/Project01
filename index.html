@@ -236,7 +236,7 @@ const BOSSNAME={guardian:'THE FOREST GUARDIAN',regent:'THE IRON REGENT',dragon:'
 const HEROES={
  princess:{name:'The Princess',sub:'The Hidden Heir',w:24,h:50,hearts:5,speed:4.2,jump:12.2,res:5,regen:420,rc:'#D5AA43',swT:16,swCd:22,reach:44,dmg:2,hold:2.0,btn:[['⚔️','SWING'],['🗡️','THROW'],['✨','MAGIC']],desc:'<b>Balanced.</b> Swing her sword, throw it like a boomerang, and cast pendant magic that breaks any shield.'},
  spark:{name:'The Spark',sub:'The Youngest',w:22,h:44,hearts:4,speed:5.2,jump:12,res:4,regen:240,rc:'#7cc8ff',swT:10,swCd:12,reach:34,dmg:2,hold:2.3,btn:[['⚔️','SLASH'],['🗡️','KNIVES'],['💨','DASH']],desc:'<b>Fast, and braver than she feels.</b> Double jump, quick dagger slashes, throwing knives, and a dash that zips right through enemies.'},
- scholar:{name:'The Scholar',sub:'The Thoughtful One',w:24,h:52,hearts:5,speed:4.0,jump:12.2,res:6,regen:300,rc:'#7fe6d4',swT:16,swCd:20,reach:42,dmg:1,hold:.35,btn:[['🪄','STAFF'],['🐦','BIRD'],['🦊','FOX']],desc:'<b>Clever and kind.</b> Her bluebird pecks foes and fetches treasure, her spirit fox hunts enemies, and only she can walk the glowing hidden paths.'},
+ scholar:{name:'The Scholar',sub:'The Thoughtful One',w:24,h:52,hearts:5,speed:4.0,jump:12.2,res:6,regen:300,rc:'#7fe6d4',swT:16,swCd:20,reach:42,dmg:1,hold:.35,btn:[['🪄','STAFF'],['🐦','BIRD'],['🦊','FOX']],desc:'<b>Clever and kind.</b> Her kestrel pecks foes and fetches treasure, her spirit fox hunts enemies, and only she can walk the glowing hidden paths.'},
  guardian:{name:'The Guardian',sub:'The Eldest',w:28,h:58,hearts:7,speed:3.9,jump:12,res:4,regen:480,rc:'#ffb45a',swT:20,swCd:30,reach:58,dmg:4,hold:2.1,btn:[['⚔️','CLEAVE'],['🛡️','BLOCK'],['📯','RALLY']],desc:'<b>Strong and steady.</b> A heavy cleave that smashes shields, a shield block for attacks from the front, and a rally cry that stuns foes and heals.'}
 };
 const HORDER=['princess','spark','scholar','guardian'];
@@ -1133,7 +1133,7 @@ const REWARDS={
  scholar:[R('Moss the Squirrel','pet',{pet:'squirrel'}),R('Book of Beasts','book',{fx:'power'}),R('Grove-blessed Shawl','armor'),R('Bramble the Hedgehog','pet',{pet:'hedgehog'}),R('Codex of Keys','book',{fx:'regen'}),R("Archivist's Robe",'armor'),R('Sky Atlas','book',{fx:'res'}),R('Lumen the Glow Moth','pet',{pet:'moth'}),R('Snowbear Fur Mantle','armor'),R('Starlight Lexicon','book',{fx:'power'})],
  guardian:[R('Oakheart Bracers','armor'),R('Shadow the Wolf Pup','pet',{pet:'wolfpup'}),R('Tome of the Old Oaks','book',{fx:'power'}),R("Knight's Pauldrons",'armor'),R('Iron the Badger','pet',{pet:'badger'}),R('Oath of the Royal Guard','book',{fx:'res'}),R('Brave the Eagle','pet',{pet:'eagle'}),R('Crystal-forged Gauntlets','armor'),R('Bjorn the Bear Cub','pet',{pet:'bearcub'}),R('Dragonscale Shield','armor')]
 };
-const POWERTXT={princess:'magic bolts pierce through enemies and hit harder',spark:'one more mid-air jump',scholar:'spirit fox stays longer and the bluebird pecks harder',guardian:'rally heals more and stuns longer'};
+const POWERTXT={princess:'magic bolts pierce through enemies and hit harder',spark:'one more mid-air jump',scholar:'spirit fox stays longer and the kestrel pecks harder',guardian:'rally heals more and stuns longer'};
 function rewardText(h,r){if(r.type==='armor')return 'Armor · +1 max heart';if(r.type==='pet')return 'Companion · '+JOBTXT[PETS[r.pet].job];
   return 'Magic book · '+(r.fx==='res'?'+1 max '+(h==='guardian'?'courage':'power'):r.fx==='regen'?'special power refills faster':POWERTXT[h])}
 function rIcon(r){return r.type==='pet'?PETS[r.pet].icon:TYPEICON[r.type]}
@@ -1229,7 +1229,7 @@ const SHEET={},PORT={};HORDER.forEach(h=>SHEET[h]={});
 // images: try the small WebP copy first, fall back to the PNG
 const FXI={};
 function fxImg(k,x,y,o){if(!FXI[k]||OPT.lite&&k!=='pillar')return;FX.push(Object.assign({k:'img',im:k,x,y,t:0,life:20,sc:1,dir:1,rise:0},o||{}))}
-const BUILD='78';
+const BUILD='80';
 const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
 function imgSrc(img,png){let alt=false;const w=png.replace(/\.png$/,'.webp');const prev=img.onerror;img.onerror=e=>{if(!alt&&/\.webp(\?|$)/.test(img.src)){alt=true;img.src=png+'?v='+BUILD}else if(prev)prev(e)};img.src=(WEBP&&w!==png?w:png)+'?v='+BUILD}
 ['slash','star','dust','pillar'].forEach(k=>{const i=new Image();i.onload=()=>FXI[k]=i;imgSrc(i,'fx/'+k+'.png')});
@@ -1255,7 +1255,7 @@ function spPick(hero,o){
   else if(o.hurt&&!o.swingT)a=has('hurt')||'idle';
   else if(o.swingT>0){a=(o.combo&&has('attack2'))||has('attack')||'idle';prog=1-o.swingT/H.swT}
   else if(o.throwT>0&&S.throw){a='throw';prog=clamp(1-o.throwT/14,0,.99)}
-  else if(o.castT>0||o.throwT>0)a=has('cast')||has('attack')||'idle';
+  else if(o.castT>0||o.throwT>0){a=has('cast')||has('attack')||'idle';if(o.castT>0&&o.castT0)prog=clamp(1-o.castT/o.castT0,0,.99)}
   else if(o.dash){a=has('dash')||has('run')||'idle';if(a==='dash'&&o.dashT>0)prog=clamp(1-o.dashT/13,0,.99)}
   else if(o.blocking)a=has('block')||'idle';
   else if(o.queen&&S.queen)a='queen';
@@ -3817,10 +3817,10 @@ function updPlayer(){const vyPre=P.vy,faceWas=P.face,HH=HEROES[P.hero];
   if(tap.magic&&!abLock()){
     const cost=P.hero==='scholar'||P.hero==='guardian'?2:1;
     if(P.mp<cost){sfx('empty');popText(P.x+P.w/2,P.y-8,P.hero==='guardian'?'Not enough courage':'Not ready')}
-    else if(P.hero==='princess'){P.mp--;P.castT=14;pshots.push({k:'bolt',x:P.x+P.w/2+P.face*14,y:P.y+22,vx:P.face*8.5,vy:0,life:95,dmg:3+P.power,src:'magic',pierce:P.power>0,hits:new Set()});sfx('magic')}
+    else if(P.hero==='princess'){P.mp--;P.castT=P.castT0=14;pshots.push({k:'bolt',x:P.x+P.w/2+P.face*14,y:P.y+22,vx:P.face*8.5,vy:0,life:95,dmg:3+P.power,src:'magic',pierce:P.power>0,hits:new Set()});sfx('magic')}
     else if(P.hero==='spark'){if(!P.dashT){P.mp--;P.dashT=13;P.dashId++;P.swingT=0;sfx('dash')}}
-    else if(P.hero==='scholar'){if(!FOX){P.mp-=2;P.castT=16;FOX={x:P.x+P.w/2+P.face*20,y:P.y+P.h-12,face:P.face,life:Math.round(360*(1+.5*P.power)),cd:new Map()};sfx('fox');burst(FOX.x,FOX.y,'#bff6ff',18,3)}}
-    else if(P.hero==='guardian'){P.mp-=2;P.castT=24;sfx('rally');shake=10;fxImg('pillar',P.x+P.w/2,P.y+P.h+4,{anchor:'bottom',life:42,sc:.9,grow:.15});P.hearts=Math.min(P.max,P.hearts+1+P.power);RINGS.push({x:P.x+P.w/2,y:P.y+P.h/2,r:10,sp:14,life:40});popText(P.x+P.w/2,P.y-10,'RALLY!');
+    else if(P.hero==='scholar'){if(!FOX){P.mp-=2;P.castT=P.castT0=16;FOX={x:P.x+P.w/2+P.face*20,y:P.y+P.h-12,face:P.face,life:Math.round(360*(1+.5*P.power)),cd:new Map()};sfx('fox');burst(FOX.x,FOX.y,'#bff6ff',18,3)}}
+    else if(P.hero==='guardian'){P.mp-=2;P.castT=P.castT0=24;sfx('rally');shake=10;fxImg('pillar',P.x+P.w/2,P.y+P.h+4,{anchor:'bottom',life:42,sc:.9,grow:.15});P.hearts=Math.min(P.max,P.hearts+1+P.power);RINGS.push({x:P.x+P.w/2,y:P.y+P.h/2,r:10,sp:14,life:40});popText(P.x+P.w/2,P.y-10,'RALLY!');
       for(const m of L.mons){if(m.dead)continue;if(m.x+m.w>camX-20&&m.x<camX+W+20){m.stun=(m.boss?60:160)+P.power*60;hitMon(m,1,'magic',sgn(m.x-P.x))}}}
   }
   if(P.mp<P.res){if(++P.mpT>=P.regen){P.mpT=0;P.mp++}}else P.mpT=0;
@@ -4429,11 +4429,11 @@ function shieldShape(){ctx.lineWidth=1.4;ctx.strokeStyle=INK;ctx.beginPath();ctx
   ctx.strokeStyle=PAL.gold;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-6,-11);ctx.lineTo(6,-11);ctx.lineTo(6,2);ctx.quadraticCurveTo(0,11,-6,2);ctx.closePath();ctx.stroke();
   ctx.fillStyle=PAL.green;ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(4,-2);ctx.lineTo(0,6);ctx.lineTo(-4,-2);ctx.closePath();ctx.fill();ctx.strokeStyle=INK}
 function bird(x,y,face,flap){ctx.save();ctx.translate(x,y);ctx.scale(face,1);ctx.lineWidth=1;ctx.strokeStyle=INK;
-  ctx.beginPath();ctx.ellipse(0,0,5,3.6,0,0,7);fs('#3d8fe0');ctx.fillStyle='#f3efe0';ctx.beginPath();ctx.ellipse(1.5,1.4,3,1.8,0,0,7);ctx.fill();
-  ctx.beginPath();ctx.arc(3.6,-2.2,2.6,0,7);fs('#3d8fe0');ctx.fillStyle='#f2a33a';ctx.beginPath();ctx.moveTo(5.8,-2.6);ctx.lineTo(8.2,-1.8);ctx.lineTo(5.8,-1.2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(0,0,5,3.6,0,0,7);fs('#b9783f');ctx.fillStyle='#f3efe0';ctx.beginPath();ctx.ellipse(1.5,1.4,3,1.8,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(3.6,-2.2,2.6,0,7);fs('#b9783f');ctx.fillStyle='#f2a33a';ctx.beginPath();ctx.moveTo(5.8,-2.6);ctx.lineTo(8.2,-1.8);ctx.lineTo(5.8,-1.2);ctx.fill();
   ctx.fillStyle=INK;ctx.beginPath();ctx.arc(4.4,-2.8,.6,0,7);ctx.fill();
-  ctx.beginPath();ctx.moveTo(-1,-1);ctx.lineTo(-6,-1-(flap||0)*5);ctx.lineTo(1,1);ctx.closePath();fs('#2d72c0');
-  ctx.beginPath();ctx.moveTo(-4,0);ctx.lineTo(-8.5,-1.5);ctx.lineTo(-8,1.5);ctx.closePath();fs('#2d72c0');ctx.restore()}
+  ctx.beginPath();ctx.moveTo(-1,-1);ctx.lineTo(-6,-1-(flap||0)*5);ctx.lineTo(1,1);ctx.closePath();fs('#8a5a34');
+  ctx.beginPath();ctx.moveTo(-4,0);ctx.lineTo(-8.5,-1.5);ctx.lineTo(-8,1.5);ctx.closePath();fs('#8a5a34');ctx.restore()}
 function foxShape(x,y,face,a){ctx.save();ctx.translate(x,y);ctx.scale(face,1);ctx.globalAlpha*=a;
   const g=ctx.createRadialGradient(0,0,2,0,0,26);g.addColorStop(0,'rgba(190,246,255,.55)');g.addColorStop(1,'rgba(190,246,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,26,0,7);ctx.fill();
   const run=Math.sin(frame*.4)*3;ctx.strokeStyle='rgba(120,200,230,.9)';ctx.lineWidth=1.2;
@@ -4648,7 +4648,7 @@ async function monLoad(){try{const r=await fetch('mon/manifest.json?v='+BUILD+'&
 monLoad();
 // on-screen height (world px) of each creature's walk pose
 const MH={goblin:44,wolf:46,boar:46,bat:28,bomber:46,shaman:64,knight:88,archer:78,troll:116,wyrm:46,guardian:150,regent:116,dragon:132,
-  foxkit:22,owl:22,hawk:24,hare:24,firefly:16,mouse:16,pbat:20,squirrel:22,hedgehog:16,moth:18,wolfpup:24,badger:20,eagle:28,bearcub:28,bluebird:16,spiritfox:40};
+  foxkit:22,owl:22,hawk:24,hare:24,firefly:16,mouse:16,pbat:20,squirrel:22,hedgehog:16,moth:18,wolfpup:24,badger:20,eagle:28,bearcub:28,kestrel:22,spiritfox:40};
 function useMSP(t){return artMode()!=='anim'&&MSP[t]&&MSP[t].a.walk}
 // stride per walk cycle, as a multiple of the creature's height (four-legged runners cover more ground per cycle)
 const STRIDE={wolf:1.7,boar:1.3,foxkit:1.7,wolfpup:1.7,badger:1.4,bearcub:1.2,hedgehog:1.3,mouse:1.8,squirrel:1.8,hare:2.2,spiritfox:1.7,troll:.8,knight:.85,goblin:.9,bomber:.9,archer:.85,shaman:.8,regent:.75,guardian:.75};
@@ -5179,14 +5179,14 @@ function drawHUD(){
   drawHint();champBar();if(Math.abs(PEEK)>60&&state==='play'){prEyes(PEEK>0?W-34:34,H/2-60,20)}
   if(L.bossOn&&L.boss&&!L.boss.dead){ctx.fillStyle='rgba(15,12,22,.6)';rr(W/2-160,H-36,320,24,8);ctx.fill();ctx.fillStyle='#ff4d4d';ctx.fillRect(W/2-154,H-28,308*L.boss.hp/L.boss.max,8);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 11px Nunito';ctx.fillText(BOSSNAME[L.boss.t],W/2,H-40);ctx.textAlign='left'}
 }
-function heroOpts(){if(P._lf!==P.face){if(P._lf!=null)P.turnT=7;P._lf=P.face}if(P.turnT>0)P.turnT--;let sc={};if(CUT){sc={talk:!!(CUT.say&&CUT.say[0]===P.hero),still:1}}if(SCENE&&SCENE.stage==='camp'&&storyQ){const sp=sceneSpeaker(),A=sceneAnchor(sp),x=P.x+P.w/2-camX;if(A&&sp!==P.hero&&Math.abs(A.x-x)>12)P.face=A.x>x?1:-1;const cel=SCENE.id==='celebrate',still=cel?sceneBeat('feet up'):-1;sc={talk:sp===P.hero,happy:cel&&(still<0||storyQ.i<still),still:1}}return Object.assign({combo:P.combo||0,ride:P.ride?P.ride.k:null,turnT:P.turnT||0,sph:P.sph,sq:P.sq,lean:P.lean,rp:P.rp,cl:P.cl,blink:(frame%197)<7,face:P.face,vx:P.vx,vy:P.vy,onG:P.onGround,swingT:P.swingT,swordOut:P.swordOut,throwT:P.throwT,castT:P.castT,hurt:P.inv>70||P.down>0,down:P.down,queen:P.queen,det:L.mons.some(m=>!m.dead&&Math.abs(m.x-P.x)<220)||P.swingT>0,act2:L.n>=4,wind:L.th.wind,blocking:P.blocking,dash:P.dashT>0,dashT:P.dashT,flip:P.flip,birdOut:!!BIRD},sc)}
+function heroOpts(){if(P._lf!==P.face){if(P._lf!=null)P.turnT=7;P._lf=P.face}if(P.turnT>0)P.turnT--;let sc={};if(CUT){sc={talk:!!(CUT.say&&CUT.say[0]===P.hero),still:1}}if(SCENE&&SCENE.stage==='camp'&&storyQ){const sp=sceneSpeaker(),A=sceneAnchor(sp),x=P.x+P.w/2-camX;if(A&&sp!==P.hero&&Math.abs(A.x-x)>12)P.face=A.x>x?1:-1;const cel=SCENE.id==='celebrate',still=cel?sceneBeat('feet up'):-1;sc={talk:sp===P.hero,happy:cel&&(still<0||storyQ.i<still),still:1}}return Object.assign({combo:P.combo||0,ride:P.ride?P.ride.k:null,turnT:P.turnT||0,sph:P.sph,sq:P.sq,lean:P.lean,rp:P.rp,cl:P.cl,blink:(frame%197)<7,face:P.face,vx:P.vx,vy:P.vy,onG:P.onGround,swingT:P.swingT,swordOut:P.swordOut,throwT:P.throwT,castT:P.castT,castT0:P.castT0,hurt:P.inv>70||P.down>0,down:P.down,queen:P.queen,det:L.mons.some(m=>!m.dead&&Math.abs(m.x-P.x)<220)||P.swingT>0,act2:L.n>=4,wind:L.th.wind,blocking:P.blocking,dash:P.dashT>0,dashT:P.dashT,flip:P.flip,birdOut:!!BIRD},sc)}
 function drawPlayerFx(){
     if(P.fairy>0){const bx=P.x+P.w/2-camX,by=P.y+P.h/2,a=P.fairy<120&&frame%10<5?.25:.6;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle='#ffd6f5';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(bx,by,P.h*.75,0,7);ctx.stroke();ctx.restore();if(frame%6===0)parts.push({x:P.x+P.w/2+(Math.random()-.5)*50,y:P.y+Math.random()*P.h,vx:0,vy:-.4,life:30,c:'#ffd6f5',s:2.5,g:0})}
     if(P.bubble>0){const bx=P.x+P.w/2-camX,by=P.y+P.h/2;ctx.save();ctx.globalAlpha=Math.min(1,P.bubble/20);glow(bx,by,50,'200,230,255',.35);ctx.strokeStyle='rgba(220,240,255,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by,38+Math.sin(frame*.2)*2,0,7);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(bx-14,by-18,6,3,-.6,0,7);ctx.fill();ctx.restore()}
     if(state==='ending'&&cast){drawEndCast();{const sp=sceneSpeaker(),A=sceneAnchor(sp);for(const c of cast){let face=c.face||1;if(A&&sp!==c.hero&&Math.abs(A.x-(c.x-camX))>12)face=A.x>c.x-camX?1:-1;drawHero(c.hero,c.x-camX,c.y,{face,vx:0,vy:0,onG:true,swingT:0,castT:0,throwT:0,alpha:c.a,queen:c.queen,happy:END&&END.cT>=0,talk:sp===c.hero,act2:1})}}}
     else if(!(P.inv>0&&!P.down&&Math.floor(P.inv/4)%2))drawHero(P.hero,P.x+P.w/2-camX,P.y+P.h,heroOpts()),drawHat(P);
   if(TS){ctx.save();ctx.translate(TS.x-camX,TS.y);ctx.rotate(TS.r*(TS.vx<0?-1:1));ctx.translate(0,8);swordShape(24);ctx.restore()}
-  if(BIRD){if(useMSP('bluebird')){ctx.save();ctx.translate(BIRD.x-camX,BIRD.y);ctx.scale(sgn(BIRD.vx)||1,1);drawCreature('bluebird','walk',null,'center');ctx.restore()}else bird(BIRD.x-camX,BIRD.y,sgn(BIRD.vx),Math.sin(frame*.8))}
+  if(BIRD){if(useMSP('kestrel')){ctx.save();ctx.translate(BIRD.x-camX,BIRD.y);ctx.scale(sgn(BIRD.vx)||1,1);drawCreature('kestrel','walk',null,'center');ctx.restore()}else bird(BIRD.x-camX,BIRD.y,sgn(BIRD.vx),Math.sin(frame*.8))}
   if(FOX&&useMSP('spiritfox')){ctx.save();ctx.translate(FOX.x-camX,FOX.y+12);ctx.scale(FOX.face,1);ctx.globalAlpha=Math.min(1,FOX.life/30)*.92;glowLocal(0,-18,34,'190,246,255',.4);drawCreature('spiritfox','walk',null,'feet');ctx.restore()}
   else if(FOX){if(PIMG.fox&&artMode()==='paint'){const M=PMETA.fox,k=1/M.ppu,w=M.w*k,h=M.h*k;ctx.save();ctx.translate(FOX.x-camX,FOX.y+8);ctx.scale(FOX.face,1);ctx.globalAlpha=Math.min(1,FOX.life/30);glowLocal(0,-h*.5,30,'190,246,255',.45);ctx.drawImage(PIMG.fox,-w/2,-h+Math.sin(frame*.4)*1.2,w,h);ctx.restore()}else foxShape(FOX.x-camX,FOX.y,FOX.face,Math.min(1,FOX.life/30))}
 }

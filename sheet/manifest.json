@@ -106,33 +106,29 @@
   "file": "scholar_walk.png",
   "frames": 6,
   "fps": 10,
-  "ppu": 1.8837,
-  "base": 171.0,
-  "sway": "scholar_walk_sway.png"
+  "ppu": 2.0,
+  "base": 168.0
  },
  "scholar_run": {
   "file": "scholar_run.png",
-  "frames": 6,
+  "frames": 4,
   "fps": 13,
-  "ppu": 1.9131,
-  "base": 169.5,
-  "sway": "scholar_run_sway.png"
+  "ppu": 2.0,
+  "base": 169.0
  },
  "scholar_jump": {
   "file": "scholar_jump.png",
-  "frames": 5,
+  "frames": 3,
   "fps": 11,
-  "ppu": 1.7802,
-  "base": 169.5,
-  "sway": "scholar_jump_sway.png"
+  "ppu": 2.0,
+  "base": 173.0
  },
  "scholar_fall": {
   "file": "scholar_fall.png",
-  "frames": 2,
-  "fps": 6,
-  "ppu": 1.7754,
-  "base": 169.5,
-  "sway": "scholar_fall_sway.png"
+  "frames": 4,
+  "fps": 8,
+  "ppu": 2.0,
+  "base": 178.0
  },
  "scholar_attack": {
   "file": "scholar_attack.png",
@@ -375,5 +371,12 @@
   "fps": 12,
   "ppu": 2.0,
   "base": 120.0
+ },
+ "scholar_cast": {
+  "file": "scholar_cast.png",
+  "frames": 4,
+  "fps": 12,
+  "ppu": 2.0,
+  "base": 168.0
  }
 }
