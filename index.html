@@ -1229,7 +1229,7 @@ const SHEET={},PORT={};HORDER.forEach(h=>SHEET[h]={});
 // images: try the small WebP copy first, fall back to the PNG
 const FXI={};
 function fxImg(k,x,y,o){if(!FXI[k]||OPT.lite&&k!=='pillar')return;FX.push(Object.assign({k:'img',im:k,x,y,t:0,life:20,sc:1,dir:1,rise:0},o||{}))}
-const BUILD='77';
+const BUILD='78';
 const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
 function imgSrc(img,png){let alt=false;const w=png.replace(/\.png$/,'.webp');const prev=img.onerror;img.onerror=e=>{if(!alt&&/\.webp(\?|$)/.test(img.src)){alt=true;img.src=png+'?v='+BUILD}else if(prev)prev(e)};img.src=(WEBP&&w!==png?w:png)+'?v='+BUILD}
 ['slash','star','dust','pillar'].forEach(k=>{const i=new Image();i.onload=()=>FXI[k]=i;imgSrc(i,'fx/'+k+'.png')});
@@ -1274,7 +1274,7 @@ function spPick(hero,o){
   else{const t=Math.floor(frame*s.fps/60);fi=(ANIMS[a]||{}).loop?t%n:Math.min(n-1,t%(n+6))}
   return{s,fi:((fi%n)+n)%n,a}}
 // strips drawn at a smaller build than the hero's idle are evened out here (head size measured by tests/t51_proportions.py)
-const SIZEFIX={princess_fall:.9,princess_jump:.96,scholar_hurt:1.12,guardian_block:1.16};
+const SIZEFIX={princess_fall:.9,princess_jump:.96,guardian_block:1.16};
 function spMeta(s){const fh=s.img.height,f=s.src&&s.src.indexOf('sheet/')===0?(SIZEFIX[s.src.slice(6).replace(/\.\w+$/,'')]||1):1;return{k:f/(s.ppu||fh/128/SP_K),base:s.base!=null?s.base:SP_BASE/128*fh}}
 // Cape follow-through: the back part of the cape is a separate layer drawn behind the body and skewed from the shoulders,
 // so it streams back when running, lifts when falling and drifts when standing.

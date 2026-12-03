@@ -97,11 +97,10 @@
  },
  "scholar_idle": {
   "file": "scholar_idle.png",
-  "frames": 6,
-  "fps": 7,
-  "ppu": 1.8837,
-  "base": 169.5,
-  "sway": "scholar_idle_sway.png"
+  "frames": 5,
+  "fps": 6,
+  "ppu": 2.0,
+  "base": 168.0
  },
  "scholar_walk": {
   "file": "scholar_walk.png",
@@ -137,58 +136,45 @@
  },
  "scholar_attack": {
   "file": "scholar_attack.png",
-  "frames": 6,
+  "frames": 4,
   "fps": 18,
-  "ppu": 1.5978,
-  "base": 169.5,
-  "sway": "scholar_attack_sway.png"
+  "ppu": 2.0,
+  "base": 169.0
  },
  "scholar_hurt": {
   "file": "scholar_hurt.png",
-  "frames": 3,
-  "fps": 9,
-  "ppu": 1.5876,
-  "base": 169.5,
-  "sway": "scholar_hurt_sway.png"
+  "frames": 4,
+  "fps": 10,
+  "ppu": 2.0,
+  "base": 172.0
  },
  "scholar_defeat": {
   "file": "scholar_defeat.png",
-  "frames": 5,
+  "frames": 6,
   "fps": 8,
-  "ppu": 1.5876,
-  "base": 169.5
+  "ppu": 2.0,
+  "base": 168.0
  },
  "scholar_victory": {
   "file": "scholar_victory.png",
   "frames": 4,
   "fps": 7,
-  "ppu": 1.5147,
-  "base": 169.5,
-  "sway": "scholar_victory_sway.png"
+  "ppu": 2.0,
+  "base": 190.0
  },
  "scholar_throw": {
   "file": "scholar_throw.png",
-  "frames": 6,
+  "frames": 5,
   "fps": 16,
-  "ppu": 1.5978,
-  "base": 169.5,
-  "sway": "scholar_throw_sway.png"
- },
- "scholar_cast": {
-  "file": "scholar_cast.png",
-  "frames": 6,
-  "fps": 12,
-  "ppu": 1.6152,
-  "base": 171.0,
-  "sway": "scholar_cast_sway.png"
+  "ppu": 2.0,
+  "base": 168.0
  },
  "scholar_attack2": {
   "file": "scholar_attack2.png",
-  "frames": 6,
+  "frames": 5,
   "fps": 18,
-  "ppu": 1.6233,
-  "base": 148.5,
-  "sway": "scholar_attack2_sway.png"
+  "ppu": 2.0,
+  "base": 186.0
  },
  "guardian_idle": {
   "file": "guardian_idle.png",
