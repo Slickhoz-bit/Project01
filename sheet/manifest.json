@@ -61,11 +61,10 @@
  },
  "spark_victory": {
   "file": "spark_victory.png",
-  "frames": 4,
+  "frames": 6,
   "fps": 7,
-  "ppu": 2.2707,
-  "base": 168.9,
-  "sway": "spark_victory_sway.png"
+  "ppu": 2.0,
+  "base": 136.6
  },
  "spark_throw": {
   "file": "spark_throw.png",
@@ -174,78 +173,66 @@
  },
  "guardian_idle": {
   "file": "guardian_idle.png",
-  "frames": 9,
-  "fps": 7,
-  "ppu": 1.6591,
-  "base": 150.7,
-  "sway": "guardian_idle_sway.png"
+  "frames": 8,
+  "fps": 6,
+  "ppu": 2.0,
+  "base": 185.0
  },
  "guardian_walk": {
   "file": "guardian_walk.png",
-  "frames": 9,
-  "fps": 12,
-  "ppu": 1.5784,
-  "base": 135.6,
-  "cyc": 45.7,
-  "maxfps": 41,
-  "sway": "guardian_walk_sway.png"
+  "frames": 6,
+  "fps": 11,
+  "ppu": 2.0,
+  "base": 184.0
  },
  "guardian_run": {
   "file": "guardian_run.png",
-  "frames": 9,
-  "fps": 16,
-  "ppu": 1.5231,
-  "base": 126.5,
-  "cyc": 55.4,
-  "maxfps": 50,
-  "sway": "guardian_run_sway.png"
+  "frames": 6,
+  "fps": 14,
+  "ppu": 2.0,
+  "base": 184.0
  },
  "guardian_jump": {
   "file": "guardian_jump.png",
-  "frames": 6,
+  "frames": 3,
   "fps": 11,
-  "ppu": 1.1332,
-  "base": 120.0,
-  "sway": "guardian_jump_sway.png"
+  "ppu": 2.0,
+  "base": 201.0
  },
  "guardian_fall": {
   "file": "guardian_fall.png",
-  "frames": 6,
+  "frames": 4,
   "fps": 8,
-  "ppu": 1.0497,
-  "base": 120.0,
-  "sway": "guardian_fall_sway.png"
+  "ppu": 2.0,
+  "base": 270.0
  },
  "guardian_attack": {
   "file": "guardian_attack.png",
-  "frames": 9,
-  "fps": 22,
-  "ppu": 1.4484,
-  "base": 136.7,
-  "sway": "guardian_attack_sway.png"
+  "frames": 4,
+  "fps": 20,
+  "ppu": 2.0,
+  "base": 189.0
  },
  "guardian_hurt": {
   "file": "guardian_hurt.png",
-  "frames": 4,
+  "frames": 3,
   "fps": 9,
-  "ppu": 1.3559,
-  "base": 105.3,
-  "sway": "guardian_hurt_sway.png"
+  "ppu": 2.0,
+  "base": 173.0
  },
  "guardian_defeat": {
   "file": "guardian_defeat.png",
   "frames": 5,
-  "fps": 9,
-  "ppu": 1.0981,
-  "base": 96
+  "fps": 8,
+  "ppu": 2.0,
+  "base": 186.0
  },
  "guardian_victory": {
   "file": "guardian_victory.png",
-  "frames": 7,
-  "fps": 7,
-  "ppu": 1.2114,
-  "base": 133.8,
-  "sway": "guardian_victory_sway.png"
+  "frames": 2,
+  "fps": 5,
+  "ppu": 2.0,
+  "base": 175.0
  },
  "guardian_throw": {
   "file": "guardian_throw.png",
@@ -257,18 +244,17 @@
  },
  "guardian_cast": {
   "file": "guardian_cast.png",
-  "frames": 7,
+  "frames": 5,
   "fps": 12,
-  "ppu": 1.2114,
-  "base": 133.8,
-  "sway": "guardian_cast_sway.png"
+  "ppu": 2.0,
+  "base": 210.0
  },
  "guardian_block": {
   "file": "guardian_block.png",
-  "frames": 1,
-  "fps": 5,
-  "ppu": 1.6591,
-  "base": 105.7
+  "frames": 3,
+  "fps": 10,
+  "ppu": 2.0,
+  "base": 163.0
  },
  "princess_walk": {
   "file": "princess_walk.png",
