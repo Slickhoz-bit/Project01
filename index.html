@@ -1229,7 +1229,7 @@ const SHEET={},PORT={};HORDER.forEach(h=>SHEET[h]={});
 // images: try the small WebP copy first, fall back to the PNG
 const FXI={};
 function fxImg(k,x,y,o){if(!FXI[k]||OPT.lite&&k!=='pillar')return;FX.push(Object.assign({k:'img',im:k,x,y,t:0,life:20,sc:1,dir:1,rise:0},o||{}))}
-const BUILD='76';
+const BUILD='77';
 const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
 function imgSrc(img,png){let alt=false;const w=png.replace(/\.png$/,'.webp');const prev=img.onerror;img.onerror=e=>{if(!alt&&/\.webp(\?|$)/.test(img.src)){alt=true;img.src=png+'?v='+BUILD}else if(prev)prev(e)};img.src=(WEBP&&w!==png?w:png)+'?v='+BUILD}
 ['slash','star','dust','pillar'].forEach(k=>{const i=new Image();i.onload=()=>FXI[k]=i;imgSrc(i,'fx/'+k+'.png')});
@@ -1256,7 +1256,7 @@ function spPick(hero,o){
   else if(o.swingT>0){a=(o.combo&&has('attack2'))||has('attack')||'idle';prog=1-o.swingT/H.swT}
   else if(o.throwT>0&&S.throw){a='throw';prog=clamp(1-o.throwT/14,0,.99)}
   else if(o.castT>0||o.throwT>0)a=has('cast')||has('attack')||'idle';
-  else if(o.dash)a=has('dash')||has('run')||'idle';
+  else if(o.dash){a=has('dash')||has('run')||'idle';if(a==='dash'&&o.dashT>0)prog=clamp(1-o.dashT/13,0,.99)}
   else if(o.blocking)a=has('block')||'idle';
   else if(o.queen&&S.queen)a='queen';
   else if(o.queen)a='idle';
@@ -1274,7 +1274,7 @@ function spPick(hero,o){
   else{const t=Math.floor(frame*s.fps/60);fi=(ANIMS[a]||{}).loop?t%n:Math.min(n-1,t%(n+6))}
   return{s,fi:((fi%n)+n)%n,a}}
 // strips drawn at a smaller build than the hero's idle are evened out here (head size measured by tests/t51_proportions.py)
-const SIZEFIX={princess_fall:.9,princess_jump:.96,spark_hurt:1.08,scholar_hurt:1.12,guardian_block:1.16};
+const SIZEFIX={princess_fall:.9,princess_jump:.96,scholar_hurt:1.12,guardian_block:1.16};
 function spMeta(s){const fh=s.img.height,f=s.src&&s.src.indexOf('sheet/')===0?(SIZEFIX[s.src.slice(6).replace(/\.\w+$/,'')]||1):1;return{k:f/(s.ppu||fh/128/SP_K),base:s.base!=null?s.base:SP_BASE/128*fh}}
 // Cape follow-through: the back part of the cape is a separate layer drawn behind the body and skewed from the shoulders,
 // so it streams back when running, lifts when falling and drifts when standing.
@@ -5179,7 +5179,7 @@ function drawHUD(){
   drawHint();champBar();if(Math.abs(PEEK)>60&&state==='play'){prEyes(PEEK>0?W-34:34,H/2-60,20)}
   if(L.bossOn&&L.boss&&!L.boss.dead){ctx.fillStyle='rgba(15,12,22,.6)';rr(W/2-160,H-36,320,24,8);ctx.fill();ctx.fillStyle='#ff4d4d';ctx.fillRect(W/2-154,H-28,308*L.boss.hp/L.boss.max,8);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 11px Nunito';ctx.fillText(BOSSNAME[L.boss.t],W/2,H-40);ctx.textAlign='left'}
 }
-function heroOpts(){if(P._lf!==P.face){if(P._lf!=null)P.turnT=7;P._lf=P.face}if(P.turnT>0)P.turnT--;let sc={};if(CUT){sc={talk:!!(CUT.say&&CUT.say[0]===P.hero),still:1}}if(SCENE&&SCENE.stage==='camp'&&storyQ){const sp=sceneSpeaker(),A=sceneAnchor(sp),x=P.x+P.w/2-camX;if(A&&sp!==P.hero&&Math.abs(A.x-x)>12)P.face=A.x>x?1:-1;const cel=SCENE.id==='celebrate',still=cel?sceneBeat('feet up'):-1;sc={talk:sp===P.hero,happy:cel&&(still<0||storyQ.i<still),still:1}}return Object.assign({combo:P.combo||0,ride:P.ride?P.ride.k:null,turnT:P.turnT||0,sph:P.sph,sq:P.sq,lean:P.lean,rp:P.rp,cl:P.cl,blink:(frame%197)<7,face:P.face,vx:P.vx,vy:P.vy,onG:P.onGround,swingT:P.swingT,swordOut:P.swordOut,throwT:P.throwT,castT:P.castT,hurt:P.inv>70||P.down>0,down:P.down,queen:P.queen,det:L.mons.some(m=>!m.dead&&Math.abs(m.x-P.x)<220)||P.swingT>0,act2:L.n>=4,wind:L.th.wind,blocking:P.blocking,dash:P.dashT>0,flip:P.flip,birdOut:!!BIRD},sc)}
+function heroOpts(){if(P._lf!==P.face){if(P._lf!=null)P.turnT=7;P._lf=P.face}if(P.turnT>0)P.turnT--;let sc={};if(CUT){sc={talk:!!(CUT.say&&CUT.say[0]===P.hero),still:1}}if(SCENE&&SCENE.stage==='camp'&&storyQ){const sp=sceneSpeaker(),A=sceneAnchor(sp),x=P.x+P.w/2-camX;if(A&&sp!==P.hero&&Math.abs(A.x-x)>12)P.face=A.x>x?1:-1;const cel=SCENE.id==='celebrate',still=cel?sceneBeat('feet up'):-1;sc={talk:sp===P.hero,happy:cel&&(still<0||storyQ.i<still),still:1}}return Object.assign({combo:P.combo||0,ride:P.ride?P.ride.k:null,turnT:P.turnT||0,sph:P.sph,sq:P.sq,lean:P.lean,rp:P.rp,cl:P.cl,blink:(frame%197)<7,face:P.face,vx:P.vx,vy:P.vy,onG:P.onGround,swingT:P.swingT,swordOut:P.swordOut,throwT:P.throwT,castT:P.castT,hurt:P.inv>70||P.down>0,down:P.down,queen:P.queen,det:L.mons.some(m=>!m.dead&&Math.abs(m.x-P.x)<220)||P.swingT>0,act2:L.n>=4,wind:L.th.wind,blocking:P.blocking,dash:P.dashT>0,dashT:P.dashT,flip:P.flip,birdOut:!!BIRD},sc)}
 function drawPlayerFx(){
     if(P.fairy>0){const bx=P.x+P.w/2-camX,by=P.y+P.h/2,a=P.fairy<120&&frame%10<5?.25:.6;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle='#ffd6f5';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(bx,by,P.h*.75,0,7);ctx.stroke();ctx.restore();if(frame%6===0)parts.push({x:P.x+P.w/2+(Math.random()-.5)*50,y:P.y+Math.random()*P.h,vx:0,vy:-.4,life:30,c:'#ffd6f5',s:2.5,g:0})}
     if(P.bubble>0){const bx=P.x+P.w/2-camX,by=P.y+P.h/2;ctx.save();ctx.globalAlpha=Math.min(1,P.bubble/20);glow(bx,by,50,'200,230,255',.35);ctx.strokeStyle='rgba(220,240,255,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by,38+Math.sin(frame*.2)*2,0,7);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(bx-14,by-18,6,3,-.6,0,7);ctx.fill();ctx.restore()}
