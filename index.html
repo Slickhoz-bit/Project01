@@ -1229,12 +1229,12 @@ const SHEET={},PORT={};HORDER.forEach(h=>SHEET[h]={});
 // images: try the small WebP copy first, fall back to the PNG
 const FXI={};
 function fxImg(k,x,y,o){if(!FXI[k]||OPT.lite&&k!=='pillar')return;FX.push(Object.assign({k:'img',im:k,x,y,t:0,life:20,sc:1,dir:1,rise:0},o||{}))}
-const BUILD='85';
+const BUILD='87';
 const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
 function imgSrc(img,png){let alt=false;const w=png.replace(/\.png$/,'.webp');const prev=img.onerror;img.onerror=e=>{if(!alt&&/\.webp(\?|$)/.test(img.src)){alt=true;img.src=png+'?v='+BUILD}else if(prev)prev(e)};img.src=(WEBP&&w!==png?w:png)+'?v='+BUILD}
 ['slash','star','dust','pillar'].forEach(k=>{const i=new Image();i.onload=()=>FXI[k]=i;imgSrc(i,'fx/'+k+'.png')});
 async function sheetLoad(){try{const r=await fetch('sheet/manifest.json?v='+BUILD+'&t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=await r.json();
-  await Promise.all(Object.keys(m).map(k=>new Promise(res=>{const i=k.indexOf('_'),h=k.slice(0,i),a=k.slice(i+1),e=m[k];if(!SHEET[h])return res();const img=new Image();img.onload=()=>{SHEET[h][a]={img,n:e.frames,fps:e.fps,ppu:e.ppu,base:e.base,src:'sheet/'+e.file,cyc:e.cyc,maxfps:e.maxfps};if(e.sway){const sw=new Image();sw.onload=()=>{if(SHEET[h][a])SHEET[h][a].sway=sw};imgSrc(sw,'sheet/'+e.sway)}res()};img.onerror=res;imgSrc(img,'sheet/'+e.file)})).concat(
+  await Promise.all(Object.keys(m).map(k=>new Promise(res=>{const i=k.indexOf('_'),h=k.slice(0,i),a=k.slice(i+1),e=m[k];if(!SHEET[h])return res();const img=new Image();img.onload=()=>{SHEET[h][a]={img,n:e.frames,fps:e.fps,ppu:e.ppu,base:e.base,src:'sheet/'+e.file,cyc:e.cyc,maxfps:e.maxfps};if(a.indexOf('poses')===0)storyPicRefresh();if(e.sway){const sw=new Image();sw.onload=()=>{if(SHEET[h][a])SHEET[h][a].sway=sw};imgSrc(sw,'sheet/'+e.sway)}res()};img.onerror=res;imgSrc(img,'sheet/'+e.file)})).concat(
     HORDER.map(h=>new Promise(res=>{const img=new Image();img.onload=()=>{PORT[h]=img;res()};img.onerror=res;imgSrc(img,'sheet/portrait_'+h+'.png')}))));
   if(menu.querySelector('canvas[data-hero]'))paintPortraits()}catch(e){}}
 sheetLoad();
@@ -1248,11 +1248,12 @@ async function spLoadAll(){
   if(!spDB)await spOpen();if(!spDB)return;
   try{const st=spDB.transaction('s','readonly').objectStore('s');const req=st.openCursor();req.onsuccess=e=>{const c=e.target.result;if(!c)return;const [h,a]=c.key.split('_');if(SPR[h]&&ANIMS[a])spSet(h,a,c.value.src,c.value.n,c.value.fps,c.value.ppu,c.value.base);c.continue()}}catch(e){}
 }
+// story poses live in strips of nine (poses0, poses1, ...) so no image is wider than a phone can draw; they are used in every art mode
+function posePick(h,k){const s=SHEET[h]&&SHEET[h]['poses'+Math.floor(k/9)];return s&&k%9<s.n?{s,fi:k%9,a:'poses'}:null}
 function spPick(hero,o){
   const S=((artMode()==='sheet'||hero==='guardian')&&SHEET[hero]&&SHEET[hero].idle?SHEET:SPR)[hero];if(!S||!S.idle)return null;const H=HEROES[hero],spd=Math.abs(o.vx||0);
   const has=a=>S[a]?a:null;let a,prog=null;
-  if(o.pose!=null&&S.poses){a='poses';prog=(o.pose+.5)/S.poses.n}
-  else if(o.down){a=has('defeat')||has('hurt')||'idle';prog=Math.min(1,o.down/55)}
+  if(o.down){a=has('defeat')||has('hurt')||'idle';prog=Math.min(1,o.down/55)}
   else if(o.hurt&&!o.swingT)a=has('hurt')||'idle';
   else if(o.swingT>0){a=(o.combo&&has('attack2'))||has('attack')||'idle';prog=1-o.swingT/H.swT}
   else if(o.throwT>0&&S.throw){a='throw';prog=clamp(1-o.throwT/14,0,.99)}
@@ -1440,8 +1441,8 @@ var PROIN={spark:'Sunny leads the Spark into Whispering Woods. She still has pin
 function proFix(){const S=STORY.pro;if(!S._o)S._o=S.lines.map(l=>l.slice());const h=save.proHero||'princess';S.lines=S._o.map(([sp,t],i)=>i===0&&PROIN[h]?['_',PROIN[h]]:[sp==='princess'?h:sp,h==='spark'?(/Wanted posters/.test(t)?'There are pictures on the trees. Pictures of US!':/First my sisters/.test(t)?'Somebody crossed out the crown. Sisters first. Then that. Sunny, come ON.':t.replace('Under the words','Under the pictures')):t])}
 function story(id,done){if(id==='pro')proFix();const S=STORY[id];if(!S){done&&done();return}storyQ={id,i:0,done};save.story=save.story||{};save.story[id]=1;persist();storyPage()}
 function storyPage(){const q=storyQ,S=STORY[q.id],[h,txt]=S.lines[q.i],H=HEROES[h]||{name:'',rc:'#e8d9b0'};const scn=!!(L&&(state==='ending'||state==='clear'));if(scn)banner=null;
-  const pic=!scn&&!HEROES[h]?storyPic(q.id,q.i,txt):null;
-  const img=pic?`<canvas class="stp" data-pose="${pic.k}" data-who="${pic.who.join(',')}" style="height:auto;max-height:min(170px,34vh);width:auto;max-width:${pic.who.length>1?'min(340px,48vw)':'min(170px,30vw)'}"></canvas>`:!HEROES[h]?'<div class="stp" style="display:flex;align-items:center;justify-content:center;font-size:40px">📖</div>':PORT[h]?`<img class="stp" src="sheet/portrait_${h}.png" alt="">`:`<canvas data-hero="${h}" class="stp"></canvas>`;
+  const pic=!scn?storyPic(q.id,q.i,txt,h):null;
+  const img=pic?storyPicHTML(pic):!HEROES[h]?'<div class="stp" style="display:flex;align-items:center;justify-content:center;font-size:40px">📖</div>':PORT[h]?`<img class="stp" src="sheet/portrait_${h}.png" alt="">`:`<canvas data-hero="${h}" class="stp"></canvas>`;
   if(scn){sceneSetup(q.id);showMenu(`<div class="txt story scene" style="--rc:${H.rc}"><span class="small" style="opacity:.8">${S.title} · ${q.i+1}/${S.lines.length}</span> <button data-act="stnext">${q.i<S.lines.length-1?'Next ▶':'Continue ▶'}</button><button class="alt" data-act="stskip">Skip</button></div>`);say(txt,h);return}
   showMenu(`<div class="txt story" style="--rc:${H.rc}"><div class="kick">${S.title}</div><div class="strow ${q.i%2?'flip':''}">${img}<div class="bubble"><b>${H.name}</b><p>${txt}</p></div></div>
   <div class="dots">${S.lines.map((_,k)=>`<i class="${k===q.i?'on':''}"></i>`).join('')}</div><button data-act="stnext">${q.i<S.lines.length-1?'Next ▶':'Continue ▶'}</button><button class="alt" data-act="stskip">Skip</button><button class="alt" data-act="stback">Back</button>${!OPT.voice&&q.i===0&&(q.id==='bridge'||q.id==='pro')?'<br><button class="alt" data-act="voiceon">🔊 Read the story to me</button>':''}</div>`);
@@ -1449,8 +1450,8 @@ function storyPage(){const q=storyQ,S=STORY[q.id],[h,txt]=S.lines[q.i],H=HEROES[
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('#menu'))return;if(CUT)cutTap();else if(storyQ&&SCENE&&(state==='ending'||state==='clear'))sceneTap()},{passive:true});
 function sceneTap(){if(!(storyQ&&SCENE&&(state==='ending'||state==='clear')))return;if(frame-(sceneTap.t||-99)<18)return;sceneTap.t=frame;act('stnext')}
 function storyEnd(){const q=storyQ;storyQ=null;SCENE=null;menu.classList.remove('scene');try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}if(TTS)try{TTS.stop()}catch(e){};q&&q.done&&q.done()}
-function storyMenu(){const ids=['pro','castle','mountain','end'].filter(k=>(save.story||{})[k]);
-  showMenu(`<div class="txt"><h2>The Story So Far</h2><div class="sub">Replay a scene.</div>${ids.length?ids.map(k=>`<button class="alt" data-act="stplay" data-n="${k}">${STORY[k].title}</button>`).join('<br>'):'<div class="small">Scenes appear here as you reach them.</div>'}<br><button data-act="title">Back</button></div>`)}
+function storyMenu(){const ids=['bridge','pspark','pscholar','pguardian','pprincess','pro','celebrate','castle','mountain','sunnybye','bury','end'].filter(k=>STORY[k]&&((save.story||{})[k]||(k[0]==='p'&&k!=='pro'&&save.proHero)||(k==='bridge'&&save.proHero)||(k==='celebrate'&&save.reunited)||((k==='sunnybye'||k==='bury')&&save.sunnyGone)));
+  showMenu(`<div class="txt"><h2>The Story So Far</h2><div class="sub">Replay a scene.</div>${ids.length?ids.map(k=>`<button class="alt" data-act="stplay" data-n="${k}">${STORY[k].title}</button>`).join(' '):'<div class="small">Scenes appear here as you reach them.</div>'}<br><button data-act="title">Back</button></div>`)}
 // ---------- grown-up check: a sum young children can't answer, before links, data and deletions ----------
 let GROWN=false;
 function parentGate(ok,cancel){const a=12+Math.floor(Math.random()*30),b=11+Math.floor(Math.random()*30),ans=a+b;const ch=[ans,ans+10,ans-9].sort(()=>Math.random()-.5);
@@ -4336,7 +4337,7 @@ let camY=0;function camY0(){return camY}
 function inUnder(e){const u=L.under;return !!(u&&e&&e.x+e.w>u.x0&&e.x<u.x1)}
 function fallY(e){if(L.tall&&!inUnder(e)){let m=-1e9;const cx=e.x+e.w/2;for(const q of L.segs)if(q.x<cx+700&&q.x+q.w>cx-700&&q.y>m)m=q.y;if(m<-1e8)for(const q of L.segs)if(q.x<cx+2200&&q.x+q.w>cx-2200&&q.y>m)m=q.y;for(const w of L.water)if(w.x0<cx&&w.x1>cx&&w.y>m)m=w.y;return Math.max(m,-1e8)+170}return H+60+(inUnder(e)?L.under.deep+300:0)}
 function cutTap(){if(!CUT||CUT.i<0)return;const st=CUT.steps[CUT.i];if(st&&st.say){if(frame-(cutTap.t||-99)<15)return;cutTap.t=frame;cutNext()}}
-function drawCutCast(){if(!CUT||!P)return;for(const c of CUT.cast){const x=c.x-camX;if(x<-80||x>W+80)continue;ctx.save();drawHero(c.hero,x,c.y,{face:c.face,vx:c.vx,vy:0,onG:true,swingT:0,castT:0,throwT:0,sph:c.sph,rp:c.rp,still:!c.vx,talk:!!(CUT.say&&CUT.say[0]===c.hero),act2:1});ctx.restore();if(c.alert>0)emo('❗',x,c.y-HEROES[c.hero].h-12-Math.abs(Math.sin(c.alert*.3))*4,18)}
+function drawCutCast(){if(!CUT||!P)return;for(const c of CUT.cast){const x=c.x-camX;if(x<-80||x>W+80)continue;ctx.save();drawHero(c.hero,x,c.y,{face:c.face,vx:c.vx,vy:0,onG:true,swingT:0,castT:0,throwT:0,sph:c.sph,rp:c.rp,still:!c.vx,talk:!!(CUT.say&&CUT.say[0]===c.hero),act2:1,pose:c.vx?null:cutPose(c.hero)});ctx.restore();if(c.alert>0)emo('❗',x,c.y-HEROES[c.hero].h-12-Math.abs(Math.sin(c.alert*.3))*4,18)}
   if(P.alertT>0)emo('❗',P.x+P.w/2-camX,P.y-12-Math.abs(Math.sin(P.alertT*.3))*4,18)}
 function drawCutDialogue(){if(!CUT||!CUT.say)return;const[h,t]=CUT.say,A=cutAnchor(h);if(!A)return;const Hh=HEROES[h];drawSpeech(A.x,A.y+Math.sin(frame*.1)*1.2,Hh?Hh.name:'',Hh?Hh.rc:'#7a7f8a',t)}
 
@@ -4346,21 +4347,33 @@ function sceneSetup(id){if(SCENE&&SCENE.id===id)return;if(state==='ending'){SCEN
   const slots=[-58,52,-108];const cast=others.map((h,i)=>({hero:h,x:cx+slots[i],y:gy,face:slots[i]<0?1:-1}));
   SCENE={id,stage:'camp',cast,dog:(id==='celebrate'||id==='sunnybye')?{x:cx+105,y:gy,face:-1,t:0,sit:30,trail:[],ward:1,bark:0,heart:0,vx:0,old:id==='sunnybye',asleep:id==='sunnybye',happy:0}:null};
   camX=clamp(cx-W/2,0,L.end-W)}
-// story poses (plain clothes, no weapons): which drawn pose each sister holds on each line of an acted scene
-function storyPose(h){if(!storyQ)return null;const id=storyQ.id,i=storyQ.i,S=STORY[id];if(!S||!S.lines[i])return null;const sp=S.lines[i][0],fi=w=>S.lines.findIndex(l=>l[1].indexOf(w)>=0),young=h==='spark'||h==='princess';
-  if(id==='celebrate'){const st=fi('feet up'),bu=fi('They buried');if(st<0)return null;if(i<st-1)return (Math.floor(frame/24)+h.length)%2?7:8;if(i<=st)return 9;if(i===st+1)return 11;if(bu<0||i<bu)return young?12:13;return sp===h?15:14}
-  if(id==='sunnybye'){if(i===0)return 9;if(i===1)return 11;if(i>=S.lines.length-1)return 14;return young?12:13}
-  if(id==='bury')return sp===h?15:14;
-  if(id==='end'&&/We did it/.test(S.lines[i][1]))return 20;
+// story poses (plain clothes, no weapons): which drawn pose each sister holds on each line of a story scene.
+// 0 market 1 startled 2 terrified 3 washed ashore 4 waking 5 calling 6 run to hug 7,8 dance 9 campfire 10 asleep 11 shock 12 crying 13 kneeling
+// 14 goodbye 15 laying flower 16 thinking 17 discovery 18 cold 19 stern 20 we did it 21 crowned 22 crawling out 23 getting up 24 scared 25 sad 26 soaked
+function storyPoseAt(id,i,h,pg){const S=STORY[id];if(!S||!S.lines[i])return null;const sp=S.lines[i][0],t=S.lines[i][1],me=sp===h,nar=!HEROES[sp],fi=w=>S.lines.findIndex(l=>l[1].indexOf(w)>=0),young=h==='spark'||h==='princess';
+  if(id==='bridge'){if(i===0)return 0;if(/river took/.test(t))return 2;if(/jumped in/.test(t))return 3;if(/When they woke/.test(t))return 25;if(/CRACK/.test(t))return 1;if(me)return /market|worth it/.test(t)?0:16;return null}
+  if(/^p(spark|scholar|guardian|princess)$/.test(id)){if(h!==id.slice(1))return null;if(i===0)return {princess:24,guardian:23,spark:26,scholar:4}[h];return me?5:null}
+  if(id==='pro'){if(!me)return null;return /are they here|Sunny, come ON/.test(t)?5:/First my sisters|Sisters first/.test(t)?19:16}
+  if(id==='celebrate'){const st=fi('feet up'),bu=fi('They buried');if(st<0)return null;if(i<st-1){if(pg&&me)return /missed you/.test(t)?6:/all together/.test(t)?20:9;return (pg?h.length:Math.floor(frame/24)+h.length)%2?7:8}if(i<=st)return i===st?10:9;if(i===st+1)return 11;if(bu<0||i<bu)return young?12:13;return me?15:14}
+  if(id==='sunnybye'){if(i===0)return 10;if(i===1)return 11;if(i>=S.lines.length-1)return 14;return young?12:13}
+  if(id==='bury')return me?15:14;
+  if(id==='castle'){if(i<4)return pg&&!me?null:(h==='guardian'?19:h==='spark'?20:16);return me&&(h==='scholar'||h==='spark')?17:16}
+  if(id==='mountain'){if(i>=S.lines.length-1)return 18;if(/Last one/.test(t))return me?20:18;return me&&h==='scholar'?17:16}
+  if(id==='end'){const a=fi('It was me'),b=fi('It does not'),cr=fi('four small crowns'),sta=fi('statue of Sunny'),br=fi('hand in hand');if(/We did it/.test(t))return 20;if(a>=0&&i>=a-1&&i<=b)return i<a?11:19;if(cr>=0&&i>b&&i<cr)return me&&h==='scholar'?17:16;if(cr>=0&&i>=cr&&i<sta)return 21;if(sta>=0&&i===sta)return 15;if(sta>=0&&i>sta&&i<br)return me?15:14;if(pg&&me&&br>=0&&i>br)return 21;return null}
   return null}
-// storybook pages: a picture of the sisters for the narrated lines of the prologue
-function storyPic(id,i,t){let k=null,who=HORDER.slice();
-  if(id==='bridge')k=i===0?0:/CRACK/.test(t)?1:/river took/.test(t)?2:/jumped in/.test(t)?3:/When they woke/.test(t)?25:null;
-  else if(/^p(spark|scholar|guardian|princess)$/.test(id)&&i===0){who=[id.slice(1)];k={princess:24,guardian:23,spark:26,scholar:4}[who[0]]}
-  if(k==null||!who.every(h=>SHEET[h]&&SHEET[h].poses))return null;return{k,who}}
-function paintPose(){const c=document.querySelector('canvas[data-pose]');if(!c)return;const k=+c.dataset.pose,hs=c.dataset.who.split(','),B=Math.max(...hs.map(h=>SHEET[h].poses.base));
-  const t=document.createElement('canvas'),g=t.getContext('2d');t.width=hs.reduce((a,h)=>a+SHEET[h].poses.img.width/SHEET[h].poses.n,0);t.height=B+6;let x=0;
-  for(const h of hs){const s=SHEET[h].poses,cw=s.img.width/s.n;g.drawImage(s.img,k*cw,0,cw,s.img.height,x,B-s.base,cw,s.img.height);x+=cw}
+function storyPose(h){return storyQ?storyPoseAt(storyQ.id,storyQ.i,h,0):null}
+// in-level danger cutscenes: everyone startles when the danger shows itself
+function cutPose(h){if(!CUT)return null;const q=CUT.steps[CUT.i];return q&&q.fx?1:null}
+// storybook pages: a picture for each line. Whole-group drawings for the moments the sisters hold on to each other.
+const GROUPPIC=[['bridge',/CRACK/,'huddle'],['celebrate',/all together again/,'hug'],['celebrate',/It isn.t fair/,'comfort'],['sunnybye',/It.s not fair|No\. It isn.t/,'comfort'],['end',/hand in hand/,'hands'],['mountain',/We stay together/,'huddle']];
+function storyPic(id,i,t,sp){const g=GROUPPIC.find(g=>g[0]===id&&g[1].test(t));if(g)return{img:g[2]};
+  const who=(HEROES[sp]?[sp]:HORDER).filter(h=>{const k=storyPoseAt(id,i,h,1);return k!=null&&posePick(h,k)});if(!who.length)return null;return{k:who.map(h=>storyPoseAt(id,i,h,1)),who}}
+function storyPicHTML(pic){return pic.img?`<img class="stp" src="sheet/group_${pic.img}.webp?v=${BUILD}" alt="" style="height:auto;max-height:min(170px,34vh);width:auto;max-width:min(340px,48vw)">`:`<canvas class="stp" data-pose="${pic.k.join(',')}" data-who="${pic.who.join(',')}" style="height:auto;max-height:min(170px,34vh);width:auto;max-width:${pic.who.length>1?'min(340px,48vw)':'min(170px,30vw)'}"></canvas>`}
+// pose sheets can arrive after a story page is already open (slow phone connection): put the picture in when they land
+function storyPicRefresh(){try{if(!storyQ||(L&&(state==='ending'||state==='clear')))return;const row=menu.querySelector('.strow');if(!row||row.querySelector('img[src*="group_"]'))return;const l=STORY[storyQ.id].lines[storyQ.i],pic=storyPic(storyQ.id,storyQ.i,l[1],l[0]);if(!pic)return;const cv=row.querySelector('canvas[data-pose]');if(cv&&pic.who&&cv.dataset.who===pic.who.join(','))return;const old=row.querySelector('.stp');if(old){old.outerHTML=storyPicHTML(pic);paintPose()}}catch(e){}}
+function paintPose(){const c=document.querySelector('canvas[data-pose]');if(!c)return;const ks=c.dataset.pose.split(',').map(Number),hs=c.dataset.who.split(','),ps=hs.map((h,i)=>posePick(h,ks[i]));if(ps.some(p=>!p))return;const B=Math.max(...ps.map(p=>p.s.base));
+  const t=document.createElement('canvas'),g=t.getContext('2d');t.width=ps.reduce((a,p)=>a+p.s.img.width/p.s.n,0);t.height=B+6;let x=0;
+  for(const p of ps){const s=p.s,cw=s.img.width/s.n;g.drawImage(s.img,p.fi*cw,0,cw,s.img.height,x,B-s.base,cw,s.img.height);x+=cw}
   let x0=0,y0=0,x1=t.width,y1=t.height;try{const d=g.getImageData(0,0,t.width,t.height).data,W=t.width,H=t.height;let a=W,b=H,e=0,f=0;for(let y=0;y<H;y+=2)for(let X=0;X<W;X+=2)if(d[(y*W+X)*4+3]>40){if(X<a)a=X;if(X>e)e=X;if(y<b)b=y;if(y>f)f=y}
     if(e>a){x0=Math.max(0,a-10);y0=Math.max(0,b-10);x1=Math.min(W,e+12);y1=Math.min(H,f+8)}}catch(e){}
   c.width=x1-x0;c.height=y1-y0;c.getContext('2d').drawImage(t,x0,y0,x1-x0,y1-y0,0,0,x1-x0,y1-y0)}
@@ -4512,8 +4525,8 @@ function armWeapon(o,H,sh,armLen,sleeve,glove,wfn){
 function drawHero(hero,x,y,o){
   const H=HEROES[hero];o.hero=hero;
   ctx.save();ctx.translate(x,y);if(o.alpha!=null)ctx.globalAlpha*=o.alpha;
-  if(!o.noSprite&&artMode()==='paint'&&!(hero==='guardian'&&SHEET.guardian&&SHEET.guardian.idle)&&PIMG[(PAINTMAP[hero]||{}).idle]){if(o.down)ctx.globalAlpha*=1-Math.max(0,(o.down-55)/30);ctx.scale(o.face,1);if(o.flip>0){ctx.translate(0,-24);ctx.rotate((1-o.flip/22)*Math.PI*2);ctx.translate(0,24)}const sq=o.sq||1;ctx.scale(1+(1-sq)*.5,sq);if(drawPainted(hero,o)){ctx.restore();return}}
-  const sp=(o.noSprite||artMode()==='paint'&&hero!=='guardian')?null:spPick(hero,o);
+  if(!o.noSprite&&artMode()==='paint'&&!(o.pose!=null&&posePick(hero,o.pose))&&!(hero==='guardian'&&SHEET.guardian&&SHEET.guardian.idle)&&PIMG[(PAINTMAP[hero]||{}).idle]){if(o.down)ctx.globalAlpha*=1-Math.max(0,(o.down-55)/30);ctx.scale(o.face,1);if(o.flip>0){ctx.translate(0,-24);ctx.rotate((1-o.flip/22)*Math.PI*2);ctx.translate(0,24)}const sq=o.sq||1;ctx.scale(1+(1-sq)*.5,sq);if(drawPainted(hero,o)){ctx.restore();return}}
+  const sp=(o.pose!=null&&posePick(hero,o.pose))||((o.noSprite||artMode()==='paint'&&hero!=='guardian')?null:spPick(hero,o));
   if(sp){if(o.down)ctx.globalAlpha*=1-Math.max(0,(o.down-55)/30);if(o.turnT>0){const k=o.turnT/7;ctx.scale(1-Math.sin(k*Math.PI)*.45,1+Math.sin(k*Math.PI)*.04)}ctx.scale(o.face,1);
     if(o.ride==='deer'){const mv=Math.abs(o.vx||0)>1||!o.onG;ctx.translate(0,mv?-Math.abs(Math.sin(frame*.35))*3:Math.sin(frame*.05)*.6);ctx.rotate(mv?.06:0)}else if(o.ride==='eagle'){ctx.translate(0,Math.sin(frame*.16)*1.5);ctx.rotate(.08)}else if(o.ride==='cart')ctx.rotate(Math.sin(frame*.4)*.025);
     if(o.flip>0){ctx.translate(0,-24);ctx.rotate((1-o.flip/22)*Math.PI*2);ctx.translate(0,24)}
@@ -5199,7 +5212,7 @@ function drawHUD(){
   drawHint();champBar();if(Math.abs(PEEK)>60&&state==='play'){prEyes(PEEK>0?W-34:34,H/2-60,20)}
   if(L.bossOn&&L.boss&&!L.boss.dead){ctx.fillStyle='rgba(15,12,22,.6)';rr(W/2-160,H-36,320,24,8);ctx.fill();ctx.fillStyle='#ff4d4d';ctx.fillRect(W/2-154,H-28,308*L.boss.hp/L.boss.max,8);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 11px Nunito';ctx.fillText(BOSSNAME[L.boss.t],W/2,H-40);ctx.textAlign='left'}
 }
-function heroOpts(){if(P._lf!==P.face){if(P._lf!=null)P.turnT=7;P._lf=P.face}if(P.turnT>0)P.turnT--;let sc={};if(CUT){sc={talk:!!(CUT.say&&CUT.say[0]===P.hero),still:1}}if(SCENE&&SCENE.stage==='camp'&&storyQ){const sp=sceneSpeaker(),A=sceneAnchor(sp),x=P.x+P.w/2-camX;if(A&&sp!==P.hero&&Math.abs(A.x-x)>12)P.face=A.x>x?1:-1;const cel=SCENE.id==='celebrate',still=cel?sceneBeat('feet up'):-1;sc={talk:sp===P.hero,happy:cel&&(still<0||storyQ.i<still),still:1,pose:storyPose(P.hero)}}return Object.assign({combo:P.combo||0,ride:P.ride?P.ride.k:null,turnT:P.turnT||0,sph:P.sph,sq:P.sq,lean:P.lean,rp:P.rp,cl:P.cl,blink:(frame%197)<7,face:P.face,vx:P.vx,vy:P.vy,onG:P.onGround,swingT:P.swingT,swordOut:P.swordOut,throwT:P.throwT,castT:P.castT,castT0:P.castT0,hurt:P.inv>70||P.down>0,down:P.down,queen:P.queen,det:L.mons.some(m=>!m.dead&&Math.abs(m.x-P.x)<220)||P.swingT>0,act2:L.n>=4,wind:L.th.wind,blocking:P.blocking,dash:P.dashT>0,dashT:P.dashT,blockT:P.blockT,flip:P.flip,birdOut:!!BIRD},sc)}
+function heroOpts(){if(P._lf!==P.face){if(P._lf!=null)P.turnT=7;P._lf=P.face}if(P.turnT>0)P.turnT--;let sc={};if(CUT){sc={talk:!!(CUT.say&&CUT.say[0]===P.hero),still:1,pose:cutPose(P.hero)}}if(SCENE&&SCENE.stage==='camp'&&storyQ){const sp=sceneSpeaker(),A=sceneAnchor(sp),x=P.x+P.w/2-camX;if(A&&sp!==P.hero&&Math.abs(A.x-x)>12)P.face=A.x>x?1:-1;const cel=SCENE.id==='celebrate',still=cel?sceneBeat('feet up'):-1;sc={talk:sp===P.hero,happy:cel&&(still<0||storyQ.i<still),still:1,pose:storyPose(P.hero)}}return Object.assign({combo:P.combo||0,ride:P.ride?P.ride.k:null,turnT:P.turnT||0,sph:P.sph,sq:P.sq,lean:P.lean,rp:P.rp,cl:P.cl,blink:(frame%197)<7,face:P.face,vx:P.vx,vy:P.vy,onG:P.onGround,swingT:P.swingT,swordOut:P.swordOut,throwT:P.throwT,castT:P.castT,castT0:P.castT0,hurt:P.inv>70||P.down>0,down:P.down,queen:P.queen,det:L.mons.some(m=>!m.dead&&Math.abs(m.x-P.x)<220)||P.swingT>0,act2:L.n>=4,wind:L.th.wind,blocking:P.blocking,dash:P.dashT>0,dashT:P.dashT,blockT:P.blockT,flip:P.flip,birdOut:!!BIRD},sc)}
 function drawPlayerFx(){
     if(P.fairy>0){const bx=P.x+P.w/2-camX,by=P.y+P.h/2,a=P.fairy<120&&frame%10<5?.25:.6;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle='#ffd6f5';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(bx,by,P.h*.75,0,7);ctx.stroke();ctx.restore();if(frame%6===0)parts.push({x:P.x+P.w/2+(Math.random()-.5)*50,y:P.y+Math.random()*P.h,vx:0,vy:-.4,life:30,c:'#ffd6f5',s:2.5,g:0})}
     if(P.bubble>0){const bx=P.x+P.w/2-camX,by=P.y+P.h/2;ctx.save();ctx.globalAlpha=Math.min(1,P.bubble/20);glow(bx,by,50,'200,230,255',.35);ctx.strokeStyle='rgba(220,240,255,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by,38+Math.sin(frame*.2)*2,0,7);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(bx-14,by-18,6,3,-.6,0,7);ctx.fill();ctx.restore()}

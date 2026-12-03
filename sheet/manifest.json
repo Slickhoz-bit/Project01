@@ -1,4 +1,88 @@
 {
+ "princess_poses0": {
+  "file": "princess_poses0.png",
+  "frames": 9,
+  "fps": 1,
+  "ppu": 2.0,
+  "base": 149.0
+ },
+ "princess_poses1": {
+  "file": "princess_poses1.png",
+  "frames": 9,
+  "fps": 1,
+  "ppu": 2.0,
+  "base": 149.0
+ },
+ "princess_poses2": {
+  "file": "princess_poses2.png",
+  "frames": 9,
+  "fps": 1,
+  "ppu": 2.0,
+  "base": 149.0
+ },
+ "spark_poses0": {
+  "file": "spark_poses0.png",
+  "frames": 9,
+  "fps": 1,
+  "ppu": 2.0,
+  "base": 131.0
+ },
+ "spark_poses1": {
+  "file": "spark_poses1.png",
+  "frames": 9,
+  "fps": 1,
+  "ppu": 2.0,
+  "base": 131.0
+ },
+ "spark_poses2": {
+  "file": "spark_poses2.png",
+  "frames": 9,
+  "fps": 1,
+  "ppu": 2.0,
+  "base": 131.0
+ },
+ "scholar_poses0": {
+  "file": "scholar_poses0.png",
+  "frames": 9,
+  "fps": 1,
+  "ppu": 2.0,
+  "base": 185.0
+ },
+ "scholar_poses1": {
+  "file": "scholar_poses1.png",
+  "frames": 9,
+  "fps": 1,
+  "ppu": 2.0,
+  "base": 185.0
+ },
+ "scholar_poses2": {
+  "file": "scholar_poses2.png",
+  "frames": 9,
+  "fps": 1,
+  "ppu": 2.0,
+  "base": 185.0
+ },
+ "guardian_poses0": {
+  "file": "guardian_poses0.png",
+  "frames": 9,
+  "fps": 1,
+  "ppu": 2.0,
+  "base": 203.0
+ },
+ "guardian_poses1": {
+  "file": "guardian_poses1.png",
+  "frames": 9,
+  "fps": 1,
+  "ppu": 2.0,
+  "base": 203.0
+ },
+ "guardian_poses2": {
+  "file": "guardian_poses2.png",
+  "frames": 9,
+  "fps": 1,
+  "ppu": 2.0,
+  "base": 203.0
+ },
  "spark_idle": {
   "file": "spark_idle.png",
   "frames": 8,
@@ -364,34 +448,6 @@
   "fps": 12,
   "ppu": 2.0,
   "base": 168.0
- },
- "princess_poses": {
-  "file": "princess_poses.png",
-  "frames": 27,
-  "fps": 1,
-  "ppu": 2.0,
-  "base": 149.0
- },
- "spark_poses": {
-  "file": "spark_poses.png",
-  "frames": 27,
-  "fps": 1,
-  "ppu": 2.0,
-  "base": 131.0
- },
- "scholar_poses": {
-  "file": "scholar_poses.png",
-  "frames": 27,
-  "fps": 1,
-  "ppu": 2.0,
-  "base": 185.0
- },
- "guardian_poses": {
-  "file": "guardian_poses.png",
-  "frames": 27,
-  "fps": 1,
-  "ppu": 2.0,
-  "base": 203.0
  },
  "guardian_attack2": {
   "file": "guardian_attack2.png",
