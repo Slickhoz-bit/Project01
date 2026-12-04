@@ -1245,7 +1245,7 @@ const SHEET={},PORT={};HORDER.forEach(h=>SHEET[h]={});
 // images: try the small WebP copy first, fall back to the PNG
 const FXI={};
 function fxImg(k,x,y,o){if(!FXI[k]||OPT.lite&&k!=='pillar')return;FX.push(Object.assign({k:'img',im:k,x,y,t:0,life:20,sc:1,dir:1,rise:0},o||{}))}
-const BUILD='89';
+const BUILD='90';
 const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
 function imgSrc(img,png){let alt=false;const w=png.replace(/\.png$/,'.webp');const prev=img.onerror;img.onerror=e=>{if(!alt&&/\.webp(\?|$)/.test(img.src)){alt=true;img.src=png+'?v='+BUILD}else if(prev)prev(e)};img.src=(WEBP&&w!==png?w:png)+'?v='+BUILD}
 // --- build 88 loading order ---
@@ -1645,9 +1645,8 @@ STORY.bridge={title:'Prologue · The Bridge',bg:'#22303c',lines:[
  ['_','When they woke on the banks, far from one another, Mother and Father were gone.']]};
 STORY.pspark={title:'Prologue · The Spark',bg:'#22303c',lines:[['_','When the Spark opened her eyes, she was all alone, clinging to a rock in the river.']]};
 var PROLV=[
- {name:'The Riverbank',part:'Prologue · The Spark',bg:'forest',pool:[],tip:'Hop across the river on stones, rafts and crocodiles. Look for a friend at the end!',wonder:'float',pro:1,hero:'spark',mus:'forest:1',dog:'meet',
-  meet:[['*','A white and yellow dog paddles out of the river and shakes herself dry… all over the Spark!'],['spark','SUNNY! You swam! You’re all wet. And warm.'],['*','It is their own Sunny, with river mud up to her ears.'],['spark','Can you find the others? You always find me.'],['spark','Okay, Sunny. Let’s go!']]},
- {name:'Tumbling Rapids',part:'Prologue · The Spark',bg:'cliffs',pool:[],tip:'Wet rocks crumble and sway. Slow down, count, then jump!',wonder:'float',pro:1,hero:'spark',mus:'forest:2',dog:'with'},
+ {name:'The Riverbank',part:'Prologue · The Spark',bg:'forest',pool:[],tip:'Hop across the river on stones, rafts and crocodiles.',wonder:'float',pro:1,hero:'spark',mus:'forest:1'},
+ {name:'Tumbling Rapids',part:'Prologue · The Spark',bg:'cliffs',pool:[],tip:'Wet rocks crumble and sway. Slow down, count, then jump!',wonder:'float',pro:1,hero:'spark',mus:'forest:2',dog:'meet',meet:[['*','A white and yellow dog paddles out of the river and shakes herself dry… all over the Spark!'],['spark','SUNNY! You swam! You’re all wet. And warm.'],['*','It is their own Sunny, with river mud up to her ears.'],['spark','Can you find the others? You always find me.'],['spark','Okay, Sunny. Let’s go!']],_m:1},
  {name:'The Hollow Oak',part:'Prologue · The Spark',bg:'grove',pool:[],tip:'Climb the giant tree. Something blue is caught in its branches…',wonder:'float',pro:1,hero:'spark',mus:'forest:3',dog:'with',
   endCh:'From the treetop, the Spark spots a red ribbon blowing toward the forest. Sunny leads her there, to a warm campfire. “Stay,” Sunny seems to say, and then she runs off to find the next sister.'}];
 var PROB=[
@@ -1676,12 +1675,15 @@ var PROB=[
   B.g(560,370,s=>{s.mon('goblin',260,{r:80});s.pick('gem',420,34)});
   B.g(420,340,s=>s.pick('gem',200,34));
   B.g(400,310);
-  B.talk(-300,[['spark','Something is swimming toward me…']]);
-  B.g(700,310,s=>s.dog(380));
+  B.talk(-300,[['spark','Still nobody. Just me and the river.'],['spark','I’ll keep going. Somebody has to be somewhere.']]);
+  B.g(700,310);
   B.finish(560,310)},
  // P2 · Tumbling Rapids — TIMING. Crumbling rocks → bobbing rocks you must count → the flood chase.
  B=>{B.g(600,370,s=>{s.pick('gem',250,34);s.pick('gem',330,34)});
-  B.talk(-540,[['spark','Come on, Sunny! Hurry! Hurry hurry hurry!'],['*','Sunny barks and sits down. She won’t go any faster.']]);
+  B.talk(-540,[['spark','Still just me. And the river is getting louder.']]);
+  B.talk(-170,[['spark','Something is swimming toward me…']]);
+  B.g(520,370,s=>s.dog(300));
+  B.talk(-110,[['spark','Come on, Sunny! Hurry! Hurry hurry hurry!'],['*','Sunny barks and sits down. She won’t go any faster.']]);
   B.note(0,'Crumbling rocks','Wet rocks crumble after you land. Keep moving, but look first!');
   B.gap(460,G=>{G.plat(80,330,80,{crumble:1});G.plat(220,300,80,{crumble:1});G.plat(360,330,80,{crumble:1});G.pick('gem',260,250)});
   B.g(520,370,s=>{s.cp(60);s.mon('goblin',380,{r:80})});
@@ -1745,19 +1747,16 @@ STORY.pscholar={title:'Prologue · The Scholar',bg:'#2a3a3a',lines:[['_','Far aw
 STORY.pguardian={title:'Prologue · The Guardian',bg:'#3a2e22',lines:[['_','Downstream, the river threw the Guardian against the great wheel of an old mill.'],['guardian','Spark? Princess? Scholar?! …Answer me!']]};
 STORY.pprincess={title:'Prologue · The Princess',bg:'#1e2230',lines:[['_','The Princess was carried farthest of all, over the waterfall and into the dark caves behind it.']]};
 PROLV.push(
- {name:'Mist Marsh',part:'Prologue · The Scholar',bg:'forest',pool:[],tip:'Fog hides the way, but the Scholar can see faint glowing stones. Follow them!',wonder:'float',pro:1,hero:'scholar',mus:'forest:2',dog:'meet',fog:1,
-  meet:[['*','A bark in the fog… then a white tail appears out of the mist.'],['scholar','Sunny?! Sunny! You found me!'],['*','Their own old dog, soaked through. She pushes her nose into the Scholar’s hand and wags.'],['scholar','Can you lead the way, Sunny? I’ll follow you.']]},
- {name:'The Old Ferry House',part:'Prologue · The Scholar',bg:'forest',pool:[],tip:'Pull levers to open gates. Some close again, so be quick!',wonder:'float',pro:1,hero:'scholar',mus:'castle:4',dog:'with'},
+ {name:'Mist Marsh',part:'Prologue · The Scholar',bg:'forest',pool:[],tip:'Fog hides the way, but the Scholar can see faint glowing stones. Follow them!',wonder:'float',pro:1,hero:'scholar',mus:'forest:2',fog:1},
+ {name:'The Old Ferry House',part:'Prologue · The Scholar',bg:'forest',pool:[],tip:'Pull levers to open gates. Some close again, so be quick!',wonder:'float',pro:1,hero:'scholar',mus:'castle:4',dog:'meet',meet:[['*','A bark across the water… then a white tail appears on the landing.'],['scholar','Sunny?! Sunny! You found me!'],['*','Their own old dog, soaked through. She pushes her nose into the Scholar’s hand and wags.'],['scholar','Can you lead the way, Sunny? I’ll follow you.']],_m:1},
  {name:'The Heron’s Nest',part:'Prologue · The Scholar',bg:'grove',pool:[],tip:'Something is crying in the reeds. A new friend could help you reach far levers.',wonder:'float',pro:1,hero:'scholar',mus:'forest:3',dog:'with',
   endCh:'Sunny leads the Scholar into the forest, to a second campfire. “Stay,” Sunny seems to say. Then she runs off down the river to find the next sister.'},
- {name:'The Waterwheel',part:'Prologue · The Guardian',bg:'forest',pool:[],tip:'Wait for the mill paddles to come up, then hop on.',wonder:'float',pro:1,hero:'guardian',mus:'forest:1',dog:'meet',
-  meet:[['*','Sunny sits in the path, wet and grey-muzzled, and will not move.'],['guardian','Sunny. Go home. I have to do this alone.'],['*','Sunny just wags her tail. Home is wherever the girls are.'],['guardian','…Fine. You can come. Just this once.'],['*','The Guardian walks a little slower, so the old dog can keep up.']]},
- {name:'Mill Cellars',part:'Prologue · The Guardian',bg:'dungeon',pool:[],tip:'Break cracked walls. Someone small might help you with the high levers.',wonder:'float',pro:1,hero:'guardian',mus:'castle:5',dog:'with',dark:1},
+ {name:'The Waterwheel',part:'Prologue · The Guardian',bg:'forest',pool:[],tip:'Wait for the mill paddles to come up, then hop on.',wonder:'float',pro:1,hero:'guardian',mus:'forest:1'},
+ {name:'Mill Cellars',part:'Prologue · The Guardian',bg:'dungeon',pool:[],tip:'Break cracked walls. Someone small might help you with the high levers.',wonder:'float',pro:1,hero:'guardian',mus:'castle:5',dog:'meet',meet:[['*','Sunny sits in the cellar doorway, wet and grey-muzzled, and will not move.'],['guardian','Sunny. Go home. I have to do this alone.'],['*','Sunny just wags her tail. Home is wherever the girls are.'],['guardian','…Fine. You can come. Just this once.'],['*','The Guardian walks a little slower, so the old dog can keep up.']],_m:1,dark:1},
  {name:'The Miller’s Forge',part:'Prologue · The Guardian',bg:'castle',pool:[],tip:'Find your armour, block the arrows, and run when the roof comes down!',wonder:'float',pro:1,hero:'guardian',mus:'castle:6',dog:'with',pip:1,
   endCh:'A cloaked rider watches from the hill, then vanishes. Sunny leads the Guardian and Pip toward the forest. Then she runs off one last time, to find the sister who was carried farthest.'},
- {name:'Behind the Falls',part:'Prologue · The Princess',bg:'cave',pool:[],tip:'Wet rock is slippery. Watch for drips from the ceiling.',wonder:'float',pro:1,hero:'princess',mus:'mountain:8',dog:'meet',
-  meet:[['*','Soft paws pad through the cave. Sunny, the family’s old dog, licks the tears from the Princess’s face.'],['princess','Sunny! You came all this way?'],['*','Sunny lies down beside her, warm and steady, just like at home.'],['princess','Sunny. Let’s find the way out together.']]},
- {name:'Echo Caverns',part:'Prologue · The Princess',bg:'cave',pool:[],tip:'Light every lantern. The light helps you, and anyone looking for you.',wonder:'float',pro:1,hero:'princess',mus:'mountain:8',dog:'with',dark:1},
+ {name:'Behind the Falls',part:'Prologue · The Princess',bg:'cave',pool:[],tip:'Wet rock is slippery. Watch for drips from the ceiling.',wonder:'float',pro:1,hero:'princess',mus:'mountain:8'},
+ {name:'Echo Caverns',part:'Prologue · The Princess',bg:'cave',pool:[],tip:'Light every lantern. The light helps you, and anyone looking for you.',wonder:'float',pro:1,hero:'princess',mus:'mountain:8',dog:'meet',meet:[['*','Soft paws pad through the cave. Sunny, the family’s old dog, licks the tears from the Princess’s face.'],['princess','Sunny! You came all this way?'],['*','Sunny lies down beside her, warm and steady, just like at home.'],['princess','Sunny. Let’s find the way out together.']],_m:1,dark:1},
  {name:'The Wrecked Carriage',part:'Prologue · The Princess',bg:'castle',pool:[],tip:'Something from the carriage is waiting for you. Jump and throw to hit high levers.',wonder:'float',pro:1,hero:'princess',mus:'castle:6',dog:'with',
   endCh:'Sunny leads the Princess into Whispering Woods, where her sisters are waiting by the campfires.'});
 PROB.push(
@@ -1780,13 +1779,15 @@ PROB.push(
   B.g(520,350,s=>{s.cp(60);s.pick('heart',300,30)});
   B.pond(520,350,s=>{s.plat(70,50,90,{crumble:1,log:1});s.plat(210,50,90,{crumble:1,log:1});s.plat(350,50,90,{crumble:1,log:1})});
   B.g(480,350,s=>{s.mon('goblin',200,{r:60});s.mon('goblin',380,{r:60})});
-  B.talk(-300,[['scholar','Wait… I hear something. Barking!']]);
+  B.talk(-300,[['scholar','No footprints here but mine. I really am on my own.'],['scholar','Then I’ll find the way myself. One step, then the next.']]);
   B.g(400,350);
-  B.g(700,350,s=>s.dog(400));
+  B.g(700,350);
   B.finish(560,350)},
  // P5 · The Old Ferry House — LEVER PUZZLES, one at a time
  B=>{B.g(600,370,s=>{s.pick('gem',250,34);s.pick('gem',330,34)});
   B.talk(-540,[['scholar','An old ferry house. The ferry could take me across… but look at all these levers.']]);
+  B.talk(-170,[['scholar','Wait… I hear something. Barking!']]);
+  B.g(520,370,s=>s.dog(300));
   B.note(0,'Levers and gates','Hit a lever to open its gate.');
   B.g(600,370,s=>{s.lever(180,'a');s.gate(420,'a')});
   B.g(520,370,s=>{s.cp(60);s.mon('goblin',380,{r:80})});
@@ -1847,11 +1848,15 @@ PROB.push(
   B.water(600,398,G=>{G.plat(90,290,90,{move:{ay:50,spd:.02}});G.plat(260,270,90,{move:{ax:50,spd:.02}});G.plat(430,290,90,{move:{ay:50,spd:.02,ph:Math.PI}})});
   B.g(500,310,s=>{s.cp(60);s.pick('heart',300,30)});
   B.g(400,310);
-  B.g(700,310,s=>s.dog(380));
+  B.talk(-200,[['guardian','Nobody. Not one of them.'],['guardian','Then I keep looking until I find them. All of them.']]);
+  B.g(700,310);
   B.finish(560,310)},
  // P8 · Mill Cellars — DARK ROOMS, cracked walls, and Pip
  B=>{B.g(600,370,s=>{s.lamp(120);s.pick('gem',300,34)});
-  B.talk(-540,[['guardian','The mill cellar. It’s so dark down here.'],['*','Sunny presses close to her leg.']]);
+  B.talk(-540,[['guardian','The mill cellar. It’s so dark down here.']]);
+  B.talk(-170,[['guardian','…Something is in here with me.']]);
+  B.g(520,370,s=>{s.lamp(150);s.dog(300)});
+  B.talk(-110,[['*','Sunny presses close to her leg.']]);
   B.note(0,'Cracked walls','Strike cracked wooden walls to break them. Light the lanterns as you go.');
   B.g(640,370,s=>{s.room(250,170,'chest');s.lamp(80)});
   B.g(520,370,s=>{s.cp(60);s.lamp(120);s.mon('bats',380,{n:2,h:130})});
@@ -1909,11 +1914,15 @@ PROB.push(
   B.g(600,370,s=>{s.plat(150,90,100);s.plat(330,160,100,{slip:1});s.pick('gem',380,200)},{slip:1});
   B.gap(110);B.g(480,370,s=>s.ice(240,170));
   B.g(400,370,s=>s.mon('goblin',200,{r:70}));
-  B.g(700,370,s=>s.dog(380));
+  B.talk(-60,[['princess','Hello? …Only my own voice coming back.'],['princess','I’m not crying. I’m only walking. That’s all.']]);
+  B.g(700,370);
   B.finish(560,370)},
  // P11 · Echo Caverns — DARKNESS and LANTERNS; false echoes; lifts over spike pits
  B=>{B.g(600,370,s=>{s.lamp(150);s.pick('gem',350,34)});
-  B.talk(-540,[['princess','Echo Caverns. Stay close, Sunny.']]);
+  B.talk(-540,[['princess','Echo Caverns. …Is somebody there?']]);
+  B.talk(-170,[['princess','Soft footsteps. Not mine.']]);
+  B.g(520,370,s=>{s.lamp(150);s.dog(300)});
+  B.talk(-110,[['princess','Stay close, Sunny.']]);
   B.note(0,'Light the lanterns','Touch each lantern to light it. Light the way!');
   B.g(600,370,s=>{s.lamp(200);s.lamp(450);s.pick('gem',320,34)});
   B.gap(110);B.g(500,370,s=>{s.cp(60);s.lamp(250)});
@@ -6506,7 +6515,8 @@ function sunLead(){const D=DOG;if(!D)return;if(D.bcd>0)D.bcd--;
     // anything she is doing stops for a monster that comes near a sister
     if(A&&A.k!=='fight'&&!(D.cd>0)&&D.t%4===0&&sunOK()&&!D.stuck&&!P.down){const m=sunTarget(D,P.x+P.w/2,P.y+P.h);if(m&&!((m.boss||m.champ)&&A.k==='comfort'))D.act={k:'fight',m,t:0}}
     const wr=D.act&&D.act.k==='back'&&D.act.rest,r=a0.call(this,D);if(wr&&!D.act&&sunOK()&&!P.down){D.act={k:'rest',t:0};return true}return r};
-  updDog=function(){try{const D=DOG;if(D&&D.stuck&&P&&L){D.stT=(D.stT||0)+1;const fx=P.x+P.w/2;if(P.onGround&&!P.down&&(D.stT>200||Math.abs(fx-D.x)>360)){D.stuck=0;D.stT=0;D.trail=[];D.x=fx-P.face*34;D.y=P.y+P.h;D.px=D.x;D.lx=null;D.lw=0;popText(D.x,D.y-48,'Sunny scrambles up after you')}}else if(D)D.stT=0}catch(e){console.error(e)}
+  updDog=function(){try{if(DOG&&DOG.meet&&P&&L&&!P.down&&P.onGround&&state==='play'&&!CUT&&P.x+P.w/2>DOG.x+60){DOG.x=P.x+P.w/2-P.face*34;DOG.y=P.y+P.h;DOG.bark=20;sfx('bark')}}catch(e){console.error(e)}
+    try{const D=DOG;if(D&&D.stuck&&P&&L){D.stT=(D.stT||0)+1;const fx=P.x+P.w/2;if(P.onGround&&!P.down&&(D.stT>200||Math.abs(fx-D.x)>360)){D.stuck=0;D.stT=0;D.trail=[];D.x=fx-P.face*34;D.y=P.y+P.h;D.px=D.x;D.lx=null;D.lw=0;popText(D.x,D.y-48,'Sunny scrambles up after you')}}else if(D)D.stT=0}catch(e){console.error(e)}
     u9.apply(this,arguments);try{sunLead()}catch(e){console.error(e)}}})();
 window.__SUN={ground:(x,y)=>sunGround(x,y),wall:(x,g)=>sunWall(x,g),target:(D,x,y,n)=>sunTarget(D,x,y,n)};
 window.__LC={get LOAD(){return{queued:LQ.length,flying:LD.fly,ready:!!loadReady(),LD,MSP,PBG,PIM,EIM,PORT}},applyEdits:(L,E)=>applyEdits(L,E),tmjToEdits:T=>tmjToEdits(T),get EDITS(){return EDITS},exportLevel:n=>exportLevel(n),_ed:{draw:edDraw,open:edOpen,icon:edIcon,catalog:edCatalog,stats:edStats,panel:edPanel,fresh:(n,fn)=>edFresh(n,fn),get files(){return ED_FILES},get test(){return ED_TEST},get base(){return ED_BASE}},genLv:n=>gen(n),STORY,CAMP2,HEROES,startEnding:()=>startEnding(),get cast(){return cast},get END(){return END},campStory:()=>campStory(),camY0:()=>camY0(),levelClear:()=>levelClear(),mapScreen:()=>mapScreen(),WEB,inviteURL:()=>inviteURL(),get TALK(){return TALK},get HINT(){return HINT},updHint:()=>updHint(),bkAll:()=>bkAll(),SHEET,hitWorld:(a,b,c,d)=>hitWorld(a,b,c,d),NET,netTick:()=>netTick(),story:(i,d)=>story(i,d),careMenu:()=>careMenu(),careAvail:()=>careAvail(),proStart:n=>proStart(n),get DOG(){return DOG},get SUNW(){return SUNW},get FELT(){return FELT},endCut:()=>endCut(),abLock:()=>abLock(),proDone:()=>proDone(),teamUp:()=>teamUp(),get TEAMCD(){return TEAMCD},set TEAMCD(v){TEAMCD=v},get PEEK(){return PEEK},get camX(){return camX},INP1,shopScreen,extrasMenu,upOf,heroStats:h=>heroStats(h),sfx:k=>sfx(k),get meter(){return METER},get music(){return [curTrack,!!MG,AC&&AC.state]},inp,tap,_render:()=>render(),setCam:v=>{camX=v},_stop2:()=>{state='paused'},PIMG,_dp:drawHero,H:HEROES,guideStrip,ANIMS,spSet,SPR,get save(){return save},_ctx:ctx,_stop:()=>{state="paused"},get L(){return L},get P(){return P},get P2(){return P2},get MODE(){return MODE},gen:n=>gen(n),get VIEW(){return [W,VH,TOPX]},step:n=>{for(let i=0;i<n;i++)update()},dbgW:()=>[wallAhead(),groundAhead(),OPT.auto,TAP1.jump,P.fhop],killMon:m=>killMon(m),get PROF(){return PROF},INP2,TAP2,mapScreen,stick,get state(){return state},startLevel,act,killMon,_ending:()=>startEnding(),get CUT(){return CUT},get MODE(){return MODE},_drawHero:(h,x,y,o)=>drawHero(h,x,y,o),_withCtx:(g,fn)=>{const old=ctx;ctx=g;try{return fn()}finally{ctx=old}},_spPick:(h,o)=>spPick(h,o),_state:v=>{state=v},get END(){return END},get et(){return et},get score(){return score}};
