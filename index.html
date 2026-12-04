@@ -252,9 +252,9 @@ const NEWFOE={bat:['Cave Bats','Their eyes flash red just before they swoop. Duc
 const BOSSNAME={guardian:'THE FOREST GUARDIAN',regent:'THE IRON REGENT',dragon:'THE FROST DRAGON'};
 const HEROES={
  princess:{name:'The Princess',sub:'The Cheerful One',w:24,h:50,hearts:5,speed:4.2,jump:12.2,res:5,regen:420,rc:'#D5AA43',swT:16,swCd:22,reach:30,reach2:35,dmg:2,hold:2.0,btn:[['⚔️','SWING'],['🗡️','THROW'],['✨','MAGIC']],desc:'<b>Balanced.</b> Swing her sword, throw it like a boomerang, and cast pendant magic that breaks any shield.'},
- spark:{name:'The Spark',sub:'The Youngest',w:22,h:44,hearts:4,speed:5.2,jump:12,res:4,regen:240,rc:'#7cc8ff',swT:10,swCd:12,reach:17,reach2:15,dmg:2,hold:2.3,btn:[['⚔️','SLASH'],['🗡️','KNIVES'],['💨','DASH']],desc:'<b>Fast, and braver than she feels.</b> Double jump, quick dagger slashes, throwing knives, and a dash that zips right through enemies.'},
+ spark:{name:'The Spark',sub:'The Youngest',w:22,h:44,hearts:5,speed:5.2,jump:12,res:4,regen:240,rc:'#7cc8ff',swT:10,swCd:12,reach:17,reach2:15,dmg:2,hold:2.3,btn:[['⚔️','SLASH'],['🗡️','KNIVES'],['💨','DASH']],desc:'<b>Fast, and braver than she feels.</b> Double jump, quick dagger slashes, throwing knives, and a dash that zips right through enemies.'},
  scholar:{name:'The Scholar',sub:'The Thoughtful One',w:24,h:52,hearts:5,speed:4.0,jump:12.2,res:6,regen:300,rc:'#7fe6d4',swT:16,swCd:22,reach:36,reach2:24,dmg:2,hold:.35,btn:[['🪄','STAFF'],['🦅','KESTREL'],['🦊','FOX']],desc:'<b>Clever and kind.</b> Her kestrel pecks foes and fetches treasure, her spirit fox hunts enemies, and only she can walk the glowing hidden paths.'},
- guardian:{name:'The Guardian',sub:'The Eldest',w:28,h:58,hearts:7,speed:3.9,jump:12,res:4,regen:480,rc:'#ffb45a',swT:20,swCd:30,reach:41,reach2:90,dmg:4,hold:2.1,btn:[['⚔️','CLEAVE'],['🛡️','BLOCK'],['📯','RALLY']],desc:'<b>Strong and steady.</b> A heavy cleave that smashes shields, a shield block for attacks from the front, and a rally cry that stuns foes and heals.'}
+ guardian:{name:'The Guardian',sub:'The Eldest',w:28,h:58,hearts:7,speed:3.9,jump:12,res:4,regen:480,rc:'#ffb45a',swT:20,swCd:30,reach:41,reach2:90,dmg:3,hold:2.1,btn:[['⚔️','CLEAVE'],['🛡️','BLOCK'],['📯','RALLY']],desc:'<b>Strong and steady.</b> A heavy cleave that smashes shields, a shield block for attacks from the front, and a rally cry that stuns foes and heals.'}
 };
 const HORDER=['princess','spark','scholar','guardian'];
 const HAIR={sandy:['#d8b469','#b38c45','#f1d690'],copper:['#d0602f','#a6441d','#ec8a55']};
@@ -941,7 +941,7 @@ function updLevel(){
   // springs
   for(const s of L.springs){if(s.t>0)s.t--;if(P&&!P.down&&P.onGround&&P.x+P.w>s.x+4&&P.x<s.x+s.w-4&&Math.abs(P.y+P.h-s.y)<3){P.vy=-16.8;P.boing=true;P.onGround=false;P.ground=null;P.coyote=0;P.sq=1.3;s.t=14;sfx('jump');tone(300,900,.18,'triangle',.06);burst(s.x+14,s.y-4,'rgba(255,255,255,.8)',8,2)}}
   // campfires
-  if(P)for(const c of L.cps){if(!c.on&&P.x>c.x-10){c.on=true;setTimeout(saveCamp,0);L.dh=0;helpOffer=false;skipBtn.style.display='none';L.cpActive={x:c.x,y:c.y};sfx('check');campHeal();if(c.post)popText(c.x,c.y-70,'🏮 ♥');else banner={t:'Campfire',s:'Your hearts are full again. You will return here if you fall.',life:120};burst(c.x,c.y-20,'#ffcf7a',24,3)}}
+  if(P)for(const c of L.cps){if(!c.on&&P.x>c.x-10){c.on=true;setTimeout(saveCamp,0);L.dh=0;helpOffer=false;skipBtn.style.display='none';L.cpActive={x:c.x,y:c.y};sfx('check');campHeal(c);if(c.post)popText(c.x,c.y-70,L.lv.pro||postGive()>2?'🏮 ♥':postGive()?'🏮 +1 ♥':'🏮');else banner={t:'Campfire',s:'Your hearts are full again. You will return here if you fall.',life:120};burst(c.x,c.y-20,'#ffcf7a',24,3)}}
 }
 // a player attack touching the world: levers and cracked walls
 function hitWorld(box,dmg,src,key){let hit=false;
@@ -1246,7 +1246,7 @@ const SHEET={},PORT={};HORDER.forEach(h=>SHEET[h]={});
 // images: try the small WebP copy first, fall back to the PNG
 const FXI={};
 function fxImg(k,x,y,o){if(!FXI[k]||OPT.lite&&k!=='pillar')return;FX.push(Object.assign({k:'img',im:k,x,y,t:0,life:20,sc:1,dir:1,rise:0},o||{}))}
-const BUILD='94';
+const BUILD='97';
 const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
 function imgSrc(img,png){let alt=false;const w=png.replace(/\.png$/,'.webp');const prev=img.onerror;img.onerror=e=>{if(!alt&&/\.webp(\?|$)/.test(img.src)){alt=true;img.src=png+'?v='+BUILD}else if(prev)prev(e)};img.src=(WEBP&&w!==png?w:png)+'?v='+BUILD}
 // --- build 88 loading order ---
@@ -1589,7 +1589,7 @@ const STK=[['first','🥾','First Steps','Finish Whispering Woods'],['path1','�
  ['tree','🌳','Tree Tamer','Defeat the Forest Guardian'],['regent','🛡️','Regent Ruler','Defeat the Iron Regent'],['dragon','🐉','Dragon Friend','Defeat the Frost Dragon'],['flawless','💗','Not a Scratch','Beat a boss without getting hurt'],
  ['nofall','⭐','Sure-Footed','Finish a level without falling'],['keep','🔑','Keepsake Keeper','Find a keepsake'],['keep4','🗝️','Sister Secrets','Find keepsakes with all four sisters'],['sisters','👭','Sisters United','Finish a level with each sister'],
  ['m100','⚔️','Monster Mayhem','Defeat 100 monsters'],['g500','💎','Gem Hoarder','Collect 500 gems'],['pet','🐾','Animal Friend','Earn a companion'],['shop','🛍️','Shopper','Buy something in the shop'],
- ['swift','⏱️','Speedy','Earn a Swift badge'],['train','🎯','Ready for Anything','Finish the Training Grove'],['rush','🔥','Boss Buster','Finish the Boss Rush'],['coop','🤝','Better Together','Finish a level with two players'],['secret','🚪','Secret Explorer','Find a secret bonus level'],['secret3','🗺️','Master Explorer','Find all 3 secret bonus levels'],['petpal','🐾','Clever Companion','Let a pet dig up or fetch a treasure'],['daily','📅','Quest Keeper','Finish 3 daily quests'],['dress','🎀','Dressed Up','Wear something from the dress-up corner'],['teamup','🤝','Sisters Together','Use a team-up move'],['champ','🏅','Champion Tamer','Beat a champion'],['rider','🦌','Brave Rider','Ride a deer, a mine cart or an eagle'],['heroic','👑','True Heroes','Finish all ten levels in Heroic mode'],['sunny','🐶','Best Friend','Meet Sunny'],['it_cape','🧣','Swift Cape','Find the Spark’s cape'],['it_bird','🦅','Feathered Friend','Free the Scholar’s kestrel'],['it_staff','🪄','Staff in Hand','Find the Scholar’s staff'],['it_armour','🛡️','Shield Up','Find the Guardian’s sword and shield'],['it_sword','🗡️','Royal Blade','Find the Princess’s sword'],['pip','🐹','Little Friend','Find Pip the hamster'],['caretaker','💧','Caretaker','Look after Sunny or Pip 5 times'],['booster','⬆️','Helping Paw','Give old Sunny a boost 3 times'],['protector','🛡️','Side by Side','Finish 3 monsters while Sunny holds them']];
+ ['swift','⏱️','Speedy','Earn a Swift badge'],['train','🎯','Ready for Anything','Finish the Training Grove'],['rush','🔥','Boss Buster','Finish the Boss Rush'],['coop','🤝','Better Together','Finish a level with two players'],['secret','🚪','Secret Explorer','Find a secret bonus level'],['secret3','🗺️','Master Explorer','Find all 3 secret bonus levels'],['petpal','🐾','Clever Companion','Let a pet dig up or fetch a treasure'],['daily','📅','Quest Keeper','Finish 3 daily quests'],['dress','🎀','Dressed Up','Wear something from the dress-up corner'],['teamup','🤝','Sisters Together','Use a team-up move'],['champ','🏅','Champion Tamer','Beat a champion'],['rider','🦌','Brave Rider','Ride a deer, a mine cart or an eagle'],['heroic','👑','True Heroes','Finish all ten levels in Heroic mode'],['sunny','🐶','Best Friend','Meet Sunny'],['it_cape','🧣','Swift Cape','Find the Spark’s cape'],['it_bird','🦅','Feathered Friend','Free the Scholar’s kestrel'],['it_staff','🪄','Staff in Hand','Find the Scholar’s staff'],['it_knives','🗡️','Sharp Again','Find the Spark’s knives'],['it_wrap','🧣','Warm Again','Find a cape after the river'],['it_armour','🛡️','Shield Up','Find the Guardian’s sword and shield'],['it_sword','🗡️','Royal Blade','Find the Princess’s sword'],['pip','🐹','Little Friend','Find Pip the hamster'],['caretaker','💧','Caretaker','Look after Sunny or Pip 5 times'],['booster','⬆️','Helping Paw','Give old Sunny a boost 3 times'],['protector','🛡️','Side by Side','Finish 3 monsters while Sunny holds them']];
 // ---------- daily quest: one small goal a day ----------
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function dailyQuest(){const k=dayKey();save.daily=save.daily||{count:0};const D=save.daily;if(D.day===k&&D.q)return D;
@@ -1654,6 +1654,8 @@ var PROB=[
  // P1 · The Riverbank — RIVER CROSSINGS. Stones in a shallow pond → rafts → crocodiles → sinking logs → the wide river. Sunny waits at the end.
  B=>{B.g(620,370,s=>{s.prop(200,'glitter');s.pick('gem',300,34);s.pick('gem',380,34);s.pick('gem',460,34)});
   B.talk(-560,[['spark','Where… where is everyone? The carriage… the bridge…'],['spark','Hello?! Sisters?! …Only the river.'],['spark','Okay. Hum Mother’s song. Be brave, little Spark.']]);
+  B.talk(-360,[['spark','My knives! They were on my belt. The river took them.'],['spark','Okay. No knives. I’m fast. I’ll just be fast.']]);
+  B.note(0,'No knives','The Spark cannot fight yet. Stand still in the tall reeds and nothing can see her.');
   B.note(0,'Stepping stones','Hop from stone to stone. This water is shallow, so don’t worry!');
   B.pond(620,370,s=>{s.plat(90,40,70);s.plat(250,60,70);s.plat(410,40,70);[125,285,445].forEach(dx=>s.pick('gem',dx,110))});
   B.g(520,370,s=>{s.cp(60);s.mon('goblin',380,{r:80});s.prop(250,'paws')});
@@ -1667,7 +1669,7 @@ var PROB=[
   B.pond(560,370,s=>{s.plat(180,32,110,{croc:1,per:420,up:300,off:0});s.pick('gem',235,80)});
   B.g(480,370,s=>{s.cp(60);s.pick('gem',300,34)});
   B.water(600,398,G=>{G.croc(120,372,{off:0});G.croc(350,372,{off:200});G.pick('gem',300,300)});
-  B.g(520,370,s=>{s.mon('boar',330,{r:100});s.pick('gem',150,34)});
+  B.g(520,370,s=>{s.pick('gem',150,34)});
   B.note(0,'Sinking logs!','Logs sink when you stand on them. Keep hopping!');
   B.pond(520,370,s=>{s.plat(70,50,90,{crumble:1,log:1});s.plat(210,50,90,{crumble:1,log:1});s.plat(350,50,90,{crumble:1,log:1});s.pick('gem',255,110)});
   B.g(520,370,s=>{s.cp(60);s.pick('heart',300,30)});
@@ -1683,11 +1685,11 @@ var PROB=[
  B=>{B.g(600,370,s=>{s.pick('gem',250,34);s.pick('gem',330,34)});
   B.talk(-540,[['spark','Still just me. And the river is getting louder.']]);
   B.talk(-170,[['spark','Something is swimming toward me…']]);
-  B.g(520,370,s=>s.dog(300));
+  B.g(520,370,s=>{s.dog(300);s.mon('goblin',410,{r:30});s.item(485,0,'wrap')});
   B.talk(-110,[['spark','Come on, Sunny! Hurry! Hurry hurry hurry!'],['*','Sunny barks and sits down. She won’t go any faster.']]);
   B.note(0,'Crumbling rocks','Wet rocks crumble after you land. Keep moving, but look first!');
   B.gap(460,G=>{G.plat(80,330,80,{crumble:1});G.plat(220,300,80,{crumble:1});G.plat(360,330,80,{crumble:1});G.pick('gem',260,250)});
-  B.g(520,370,s=>{s.cp(60);s.mon('goblin',380,{r:80})});
+  B.g(520,370,s=>{s.cp(60);s.item(170,0,'knives');s.mon('goblin',400,{r:60})});
   B.gap(150);
   B.g(420,370,s=>{s.pick('gem',120,34);s.spike(260,60)});
   B.gap(520,G=>{G.plat(60,340,90,{move:{ay:40,spd:.03}});G.plat(230,320,90,{crumble:1});G.plat(390,340,90,{move:{ay:40,spd:.03,ph:Math.PI}});G.pick('gem',275,260)});
@@ -1758,17 +1760,17 @@ PROLV.push(
   endCh:'A cloaked rider watches from the hill, then vanishes. Sunny leads the Guardian and Pip toward the forest. Then she runs off one last time, to find the sister who was carried farthest.'},
  {name:'Behind the Falls',part:'Prologue · The Princess',bg:'cave',pool:[],tip:'Wet rock is slippery. Watch for drips from the ceiling.',wonder:'float',pro:1,hero:'princess',mus:'mountain:8'},
  {name:'Echo Caverns',part:'Prologue · The Princess',bg:'cave',pool:[],tip:'Light every lantern. The light helps you, and anyone looking for you.',wonder:'float',pro:1,hero:'princess',mus:'mountain:8',dog:'meet',meet:[['*','Soft paws pad through the cave. Sunny, the family’s old dog, licks the tears from the Princess’s face.'],['princess','Sunny! You came all this way?'],['*','Sunny lies down beside her, warm and steady, just like at home.'],['princess','Sunny. Let’s find the way out together.']],_m:1,dark:1},
- {name:'The Wrecked Carriage',part:'Prologue · The Princess',bg:'castle',pool:[],tip:'Something from the carriage is waiting for you. Jump and throw to hit high levers.',wonder:'float',pro:1,hero:'princess',mus:'castle:6',dog:'with',
+ {name:'The Wrecked Carriage',part:'Prologue · The Princess',bg:'castle',pool:[],tip:'Something from the carriage is waiting for you. Jump and swing to hit high levers.',wonder:'float',pro:1,hero:'princess',mus:'castle:6',dog:'with',
   endCh:'Sunny leads the Princess into Whispering Woods, where her sisters are waiting by the campfires.'});
 PROB.push(
  // P4 · Mist Marsh — HIDDEN STONES in the fog (only the Scholar sees them)
  B=>{B.g(620,370,s=>{s.prop(200,'glitter');s.pick('gem',300,34);s.pick('gem',420,34)});
   B.talk(-560,[['scholar','Sisters? …I can’t see anything in this fog.'],['scholar','What if I’m going the wrong way? What if I never find them? What if…'],['scholar','Stop. Think. I’ll draw a map in the mud. The river is behind me, so the forest must be ahead.']]);
   B.talk(-380,[['scholar','My staff. I had it in my hand on the bridge. It’s gone.'],['scholar','Think. I don’t need a staff to think.']]);
-  B.note(0,'No staff','The Scholar cannot fight yet. Slip past danger and follow the glowing stones.');
+  B.note(0,'No staff','The Scholar cannot fight yet. Stand still in the tall reeds and nothing can see her.');
   B.note(0,'Hidden stones','Only the Scholar can see the faint glowing stones. Follow them!');
   B.pond(560,370,s=>{s.plat(100,50,80,{secret:1});s.plat(260,70,80,{secret:1});s.plat(420,50,80,{secret:1});s.pick('gem',300,120)});
-  B.g(520,370,s=>{s.cp(60);s.mon('goblin',380,{r:80})});
+  B.g(520,370,s=>{s.cp(60)});
   B.water(420,398,G=>{G.plat(90,350,80,{secret:1});G.plat(250,340,80,{secret:1});G.pick('gem',290,280)});
   B.g(480,370,s=>{s.mon('goblin',260,{r:80});s.pick('heart',420,30)});
   B.g(560,370,s=>{s.secret(180);s.pick('gem',100,34)});
@@ -1776,7 +1778,7 @@ PROB.push(
   B.g(500,370,s=>{s.cp(60);s.pick('gem',300,34)});
   B.talk(-440,[['scholar','One step, then the next one. Every step is a little less scary.']]);
   B.water(560,398,G=>{G.plat(80,350,70,{secret:1});G.plat(210,330,70,{secret:1,crumble:1});G.plat(340,350,70,{secret:1});G.plat(460,340,60,{secret:1});G.pick('gem',245,270)});
-  B.g(520,370,s=>{s.mon('boar',300,{r:100})});
+  B.g(520,370,s=>{});
   B.g(400,350,s=>s.pick('gem',200,34));
   B.water(640,398,G=>{G.croc(110,372,{off:0});G.plat(300,340,80,{secret:1});G.croc(450,372,{off:180});G.pick('gem',340,280)});
   B.g(520,350,s=>{s.cp(60);s.pick('heart',300,30)});
@@ -1816,7 +1818,7 @@ PROB.push(
  B=>{B.g(600,370,s=>{s.pick('gem',300,34)});
   B.talk(-540,[['scholar','A big lake. And… something is splashing in the reeds.']]);
   B.pond(520,370,s=>{s.plat(90,40,90,{move:{ay:10,spd:.04}});s.plat(270,50,90,{move:{ay:10,spd:.04,ph:2}});s.pick('gem',315,110)});
-  B.g(560,370,s=>{s.cp(60);s.dog(330)});
+  B.g(560,370,s=>{s.cp(60);s.dog(330);s.mon('goblin',450,{r:30})});
   B.note(0,'Far levers','Send your kestrel to pull levers you can’t reach!');
   B.g(640,370,s=>{s.lever(260,'b1',0,200);s.gate(520,'b1')});
   B.g(460,370,s=>s.mon('goblin',260,{r:80}));
@@ -1836,10 +1838,10 @@ PROB.push(
  B=>{B.g(600,370,s=>{s.pick('gem',300,34);s.prop(150,'mill');s.prop(810,'wheel')});
   B.talk(-540,[['guardian','I let go of their hands. I’m the eldest… I should have held on.'],['guardian','I have to find them. Now. Fast.']]);
   B.talk(-380,[['guardian','My sword. My shield. The river took them both.'],['guardian','Then I go around what I can’t fight. Keep moving.']]);
-  B.note(0,'No sword, no shield','The Guardian cannot fight yet. Jump over danger and keep moving.');
+  B.note(0,'No sword, no shield','The Guardian cannot fight yet. Stand still in the tall reeds and nothing can see her.');
   B.note(0,'Mill paddles','The paddles rise and fall. Wait for one to come up, then hop on.');
   B.water(420,398,G=>{G.plat(80,330,90,{move:{ay:45,spd:.025}});G.plat(240,320,90,{move:{ay:45,spd:.025,ph:Math.PI}});G.pick('gem',285,250)});
-  B.g(520,370,s=>{s.cp(60);s.mon('goblin',380,{r:80})});
+  B.g(520,370,s=>{s.cp(60)});
   B.g(600,370,s=>{s.spring(200);s.plat(300,180,120);s.pick('gem',360,220);s.mon('goblin',480,{r:60});s.prop(880,'wheel')});
   B.water(560,398,G=>{G.plat(70,330,80,{move:{ay:55,spd:.025}});G.plat(230,330,80,{move:{ay:55,spd:.025,ph:2}});G.plat(390,330,80,{move:{ay:55,spd:.025,ph:4}})});
   B.g(560,370,s=>{s.pick('heart',300,30)});
@@ -1848,7 +1850,7 @@ PROB.push(
   B.g(300,370,s=>s.prop(650,'wheel'));
   B.water(700,398,G=>{G.plat(70,320,80,{move:{ay:60,spd:.022}});G.plat(220,320,80,{move:{ay:60,spd:.022,ph:1.5}});G.plat(370,320,80,{move:{ay:60,spd:.022,ph:3}});G.plat(520,320,80,{move:{ay:60,spd:.022,ph:4.5}});G.pick('gem',410,240)});
   B.g(520,370,s=>{s.cp(60);s.pick('gem',300,34)});
-  B.g(640,370,s=>{s.mon('goblin',200,{r:70});s.mon('boar',430,{r:100})});
+  B.g(640,370,s=>{s.mon('goblin',200,{r:70})});
   B.g(560,370,s=>{s.mon('goblin',300,{r:90});s.pick('gem',150,34)});
   B.g(300,340);B.g(300,310);
   B.water(600,398,G=>{G.plat(90,290,90,{move:{ay:50,spd:.02}});G.plat(260,270,90,{move:{ax:50,spd:.02}});G.plat(430,290,90,{move:{ay:50,spd:.02,ph:Math.PI}})});
@@ -1861,7 +1863,7 @@ PROB.push(
  B=>{B.g(600,370,s=>{s.lamp(120);s.pick('gem',300,34)});
   B.talk(-540,[['guardian','The mill cellar. It’s so dark down here.']]);
   B.talk(-170,[['guardian','…Something is in here with me.']]);
-  B.g(520,370,s=>{s.lamp(150);s.dog(300)});
+  B.g(520,370,s=>{s.lamp(150);s.dog(300);s.mon('goblin',410,{r:30});s.item(485,0,'wrap')});
   B.talk(-110,[['*','Sunny presses close to her leg.'],['guardian','I can’t fight them, Sunny. Not without my sword.'],['*','Sunny growls into the dark. She can.']]);
   B.note(0,'Stay with Sunny','Without her sword the Guardian cannot fight. Sunny will.');
   B.note(0,'Cracked walls','Push hard against cracked wooden walls to break them. Light the lanterns as you go.');
@@ -1873,12 +1875,12 @@ PROB.push(
   B.g(560,370,s=>{s.item(300,0,'pip');s.lamp(150)});
   B.note(0,'Pip helps!','Stand still near a high lever, and Pip will scurry up and pull it!');
   B.g(640,370,s=>{s.lever(260,'p1',0,220);s.gate(520,'p1');s.lamp(120)});
-  B.g(480,370,s=>{s.mon('goblin',260,{r:80});s.lamp(400)});
+  B.g(480,370,s=>{s.mon('goblin',260,{r:80});s.mon('goblin',130,{r:50});s.lamp(400)});
   B.gap(110);B.g(560,370,s=>{s.room(200,170,'chest');s.mon('goblin',480,{r:50});s.lamp(100)});
   B.g(500,370,s=>{s.cp(60);s.pick('heart',300,30);s.lamp(200)});
   B.g(700,370,s=>{s.lever(150,'p2',0,230);s.lever(400,'p2',0,230);s.gate(620,'p2');s.lamp(260)});
   B.g(520,370,s=>{s.mon('bats',200,{n:2,h:130});s.mon('goblin',400,{r:70});s.lamp(100)});
-  B.gap(110);B.g(600,370,s=>{s.mon('goblin',300,{r:90});s.lamp(160);s.lamp(480)});
+  B.gap(110);B.g(600,370,s=>{s.mon('goblin',300,{r:90});s.mon('goblin',480,{r:60});s.lamp(160);s.lamp(480)});
   B.g(560,370,s=>{s.room(220,170,'chest');s.lamp(100)});
   B.talk(-300,[['guardian','Fresh air! These stairs go up to the forge.'],['*','The children wave goodbye and run home to their mother.']]);
   B.g(300,370,s=>{s.lamp(150);s.prop(120,'stairs')});
@@ -1906,6 +1908,8 @@ PROB.push(
  // P10 · Behind the Falls — SLIPPERY ROCK and falling drips
  B=>{B.g(600,370,s=>s.pick('gem',300,34));
   B.talk(-540,[['princess','…Hello? Spark? Guardian? Anyone?'],['*','Only the roar of the waterfall answers. The Princess sits down and cries for a while.'],['princess','Mother always says a princess is brave for others. My sisters need me.']]);
+  B.talk(-360,[['princess','My sword is gone. …I’m not scared. I’m NOT.'],['princess','I’ll just go around the scary things. Quietly.']]);
+  B.note(0,'No sword','The Princess cannot fight yet. Stand still in the tall reeds and nothing can see her.');
   B.note(0,'Slippery rocks','Wet rock is slippery. Start slowing down early!');
   B.g(560,370,s=>s.pick('gem',280,34),{slip:1});
   B.gap(110);B.g(520,370,s=>{s.cp(60);s.pick('gem',300,34)});
@@ -1928,7 +1932,7 @@ PROB.push(
  B=>{B.g(600,370,s=>{s.lamp(150);s.pick('gem',350,34)});
   B.talk(-540,[['princess','Echo Caverns. …Is somebody there?']]);
   B.talk(-170,[['princess','Soft footsteps. Not mine.']]);
-  B.g(520,370,s=>{s.lamp(150);s.dog(300)});
+  B.g(520,370,s=>{s.lamp(150);s.dog(300);s.mon('goblin',410,{r:30});s.item(485,0,'wrap')});
   B.talk(-110,[['princess','Stay close, Sunny.']]);
   B.note(0,'Light the lanterns','Touch each lantern to light it. Light the way!');
   B.g(600,370,s=>{s.lamp(200);s.lamp(450);s.pick('gem',320,34)});
@@ -1952,12 +1956,12 @@ PROB.push(
  B=>{B.g(600,370,s=>s.pick('gem',300,34));
   B.talk(-540,[['princess','Light! The cave opens up… and that’s our carriage!']]);
   B.g(640,370,s=>{s.prop(260,'cart');s.item(430,0,'sword')});
-  B.note(0,'Sword throw','Press 🗡️ to throw. Jump and throw to hit levers up high!');
+  B.note(0,'Mother’s sword','Press ⚔️ to swing. Jump and swing to hit levers up high!');
   B.g(560,370,s=>{s.cp(60);s.hang(260,120)});
-  B.g(700,370,s=>{s.lever(300,'s1',0,130);s.gate(560,'s1');s.pick('gem',150,34)});
+  B.g(700,370,s=>{s.lever(300,'s1',0,62);s.gate(560,'s1');s.pick('gem',150,34)});
   B.water(460,398,G=>{G.plat(90,364,110,{move:{ax:60,spd:.018},raft:1});G.pick('gem',200,300)});
   B.g(560,370,s=>{s.cp(60);s.hang(280,120)});
-  B.g(640,370,s=>{s.mon('knight',200,{r:80});s.lever(420,'s2',0,140);s.gate(600,'s2')});
+  B.g(640,370,s=>{s.mon('knight',200,{r:80});s.lever(420,'s2',0,66);s.gate(600,'s2')});
   B.talk(-460,[['princess','I can do this. Sunny is here, and my sisters are out there somewhere.']]);
   B.g(560,370,s=>{s.mon('goblin',300,{r:90});s.pick('heart',150,30)});
   B.g(500,370,s=>{s.cp(60);s.pick('gem',300,34)});
@@ -2672,10 +2676,11 @@ var DOG=null;
 var CALM={spark:'Breathe. One, two, jump.',scholar:'One step. Then the next one.',guardian:'I don’t have to do this alone.',princess:'Keep the light on. They’re coming.'};
 var ITEMS={
  cape:{t:'The Swift Cape!',s:'Jump again in mid-air to double jump. Press ✨ to dash!',ic:'🧣',lines:[['spark','Mother’s cape! It must have blown here from the carriage.'],['spark','It feels like I could fly!']]},
- staff:{t:'Her staff!',s:'Now 🪄 strikes with the staff, and 🦊 calls the spirit fox.',ic:'🪄',lines:[['*','Sunny noses into the reeds and backs out dragging something long.'],['scholar','My staff! Sunny, you found it!'],['scholar','Now I can stand up for myself. And for you.']]},
- bird:{t:'A kestrel friend!',s:'Press 🦅 to send your kestrel. It pecks foes and pulls far levers.',ic:'🦅',lines:[['scholar','There you go, little one. You’re free.'],['*','The little kestrel lands on the Scholar’s shoulder and stays.']]},
+ staff:{t:'Her staff!',s:'She has her staff back. It pushes and lights the way; her kestrel still does the fighting.',ic:'🪄',lines:[['*','Sunny noses into the reeds and backs out dragging something long.'],['scholar','My staff! Sunny, you found it!'],['scholar','It is only a walking stick and a light. But it is mine.']]},
+ knives:{t:'Her knives!',s:'Now ⚔️ slashes.',ic:'🗡️',lines:[['*','Sunny paws at a log caught in the rocks. Two small knives are stuck in it, side by side.'],['spark','My knives! Sunny, you’re the best dog in the whole kingdom!'],['spark','Okay. NOW I’m not scared. Much.']]},
+ bird:{t:'A kestrel friend!',s:'Press 🦅 to send your kestrel. It pecks foes and pulls far levers.',ic:'🦅',lines:[['*','Under the landing a small kestrel is caught in a tangle of green cloth. It is her own cape.'],['scholar','There you go, little one. You’re free. …And I am warm again.'],['*','The little kestrel lands on the Scholar’s shoulder and stays.']]},
  armour:{t:'Sword, shield and armour!',s:'Now you can CLEAVE. Hold 🛡️ to block. Your cleave breaks the strongest walls!',ic:'🛡️',lines:[['guardian','My sword. My shield. My armour.'],['guardian','You knew they were here, didn’t you, Sunny?'],['*','Sunny wags her tail. The Guardian lifts her shield and stands a little taller.'],['guardian','Stay behind me now. It’s my turn. I can protect people again.']]},
- sword:{t:'The royal sword!',s:'Press 🗡️ to throw your sword. It cuts ropes and hits far levers!',ic:'🗡️',lines:[['princess','Mother’s sword, from the carriage. I’ll keep it safe for her.']]}};
+ sword:{t:'The royal sword!',s:'Now ⚔️ swings Mother’s sword. Jump and swing to hit levers up high!',ic:'🗡️',lines:[['princess','Mother’s sword, from the carriage. I’ll keep it safe for her.']]}};
 var PROH=['spark','scholar','guardian','princess'],PNAME={spark:'Spark',scholar:'Scholar',guardian:'Guardian',princess:'Princess'};
 function proBase(h){return 21+Math.max(0,PROH.indexOf(h))*3}
 function proMig(){if(save.proLv)return;save.proLv={};const u=Math.min(save.pro||0,12);for(let i=0;i<u;i++)save.proLv[21+i]=1;if(u>0&&!save.proHero)save.proHero=PROH[Math.floor((u-1)/3)]}
@@ -2942,7 +2947,7 @@ function storySetup(n){if(!L||MODE!=='normal'||L.reunion||(L.lv&&L.lv.pro))retur
 // ---------- Sunny helps: she warns of danger, comforts, scares off and fights monsters, and leads to puzzles ----------
 var SUNW=[];
 var SUNC={spark:'Good girl, Sunny. I’m okay. I’m okay now.',princess:'Thank you, Sunny. I can keep going.',scholar:'You always know, don’t you?',guardian:'…All right. One minute. Then we go on.'};
-function sunOK(){return !!(DOG&&!DOG.meet&&P&&!P.p2&&!NET.on&&state==='play'&&L&&!CUT)}
+function sunOK(){return !!(DOG&&(!DOG.meet||DOG.resc===1)&&P&&!P.p2&&!NET.on&&state==='play'&&L&&!CUT)}
 function sunWarn(D,x,y,dx,txt){D.bark=26;if(dx)D.face=dx<0?-1:1;sfx('bark');popText(D.x,D.y-46,txt||(D.old?'woof…':'Grrr! Woof!'));SUNW.push({x,y,life:90,ic:'❗'})}
 function sunMons(){if(!L)return;for(const m of L.mons){if(!(m.sunFlee>0))continue;m.sunFlee--;if(m.dead||!(m.calm>0)){m.sunFlee=0;continue}const nx=m.x+m.sunDir*2.4;m.x=m.lo!=null&&m.hi!=null?clamp(nx,m.lo,m.hi-m.w):nx;m.face=m.sunDir}}
 function sunHelp(){const D=DOG;if(!sunOK())return;const fx=P.x+P.w/2,fy=P.y+P.h;if(D.cd>0)D.cd--;
@@ -3814,7 +3819,7 @@ function collect(p){
   if(p.k==='mem'){p.got=true;save.mems=save.mems||{};save.mems[p.id]=1;persist();sfx('magic');burst(p.x+11,p.y+11,'#ffe38a',20,2.5);banner={t:'A memory of Sunny',s:MEMTXT[p.id],ic:'🐾',life:300};return}
   if(p.k==='lamp'){if(!p.lit){p.lit=1;sfx('magic');burst(p.x+6,p.y+8,'#ffe38a',14,2.5);L.lampN=(L.lampN||0)+1}return}
   if(p.k==='item'&&p.it==='pip'){if(P.p2)return;p.got=true;L.pipGot=true;const I=ITEMS.pip;sfx('clear');jingle();burst(p.x+14,p.y+14,'#ffd9a0',30,4);banner={t:I.t,s:I.s,ic:I.ic,life:260};TALK.push(...I.lines.map(([h,t])=>({h,t})));stick('pip');return}
-  if(p.k==='item'){if(P.p2)return;p.got=true;if(p.it==='bird'&&L.n===25)L.birdGot=true;else L.itemGot=true;const I=ITEMS[p.it];sfx('clear');jingle();flash=.4;shake=6;burst(p.x+14,p.y+14,'#fff3a0',40,5);banner={t:I.t,s:I.s,ic:I.ic,life:280};TALK.push(...I.lines.map(([h,t])=>({h,t})));stick('it_'+p.it);P.mp=P.res;return}
+  if(p.k==='item'){if(P.p2)return;p.got=true;if(p.it==='wrap'){warmUp()}else if(p.it==='bird'&&L.n===25){L.birdGot=true;warmUp()}else if(p.it==='knives')L.wpnGot=true;else L.itemGot=true;L.itLT=frame+80;const I=ITEMS[p.it];sfx('clear');jingle();flash=.4;shake=6;burst(p.x+14,p.y+14,'#fff3a0',40,5);banner={t:I.t,s:I.s,ic:I.ic,life:280};TALK.push(...I.lines.map(([h,t])=>({h,t})));stick('it_'+p.it);P.mp=P.res;return}
   if(p.k==='door'){if(P.p2||MODE!=='normal'||STASH)return;p.got=true;secretExit(p);return}
   if(p.k==='exit'){if(p.wait||state!=='play'||!exitOK()||!ov(P,{x:p.x,y:p.y,w:32,h:46})||!P.onGround)return;exitAsk(p);return}
   if(p.k==='wonder'){if(P.p2)return;p.got=true;doWonder(p.w);return}
@@ -4084,12 +4089,12 @@ function paintHeat(){menu.querySelectorAll('canvas[data-heat]').forEach(c=>{cons
 function bankGems(){gemsNote();if(L&&L.gp){save.gems=(save.gems||0)+L.gp;L.gp=0}}
 const LVV={1:2,2:2,3:2,4:2,5:2,6:2,7:2,8:2,9:2,10:2};
 function saveCamp(){if(!P||!L.cpActive||state!=='play'&&state!=='countdown'||isSide(L.n)||L.replay)return;bankGems();const ci=L.cps.findIndex(c=>c.x===L.cpActive.x);if(ci<0)return;
-  save.resume={lv:LVV[L.n]||1,n:L.n,cp:ci,cx:L.cpActive.x,hero:P.hero,score,lss:levelStartScore,rt:runTime,t:L.t||0,hurt:L.hurt||0,falls:L.falls,crest:!!L.crestGot,np:L.np,dead:L.mons.map((m,i)=>m.dead&&!m.boss?i:-1).filter(i=>i>=0),ig:!!(L.itemGot||L.birdGot),pg:!!L.pipGot,dm:!!L.dogMet,jn:L.joined||null,lit:L.picks.map((p,i)=>p.lit?i:-1).filter(i=>i>=0),got:L.picks.slice(0,L.np).map((p,i)=>p.got?i:-1).filter(i=>i>=0)};persist()}
+  save.resume={lv:LVV[L.n]||1,n:L.n,cp:ci,cx:L.cpActive.x,hero:P.hero,score,lss:levelStartScore,rt:runTime,t:L.t||0,hurt:L.hurt||0,falls:L.falls,crest:!!L.crestGot,np:L.np,dead:L.mons.map((m,i)=>m.dead&&!m.boss?i:-1).filter(i=>i>=0),ig:!!(L.itemGot||L.birdGot||L.wpnGot),pg:!!L.pipGot,dm:!!L.dogMet,jn:L.joined||null,lit:L.picks.map((p,i)=>p.lit?i:-1).filter(i=>i>=0),got:L.picks.slice(0,L.np).map((p,i)=>p.got?i:-1).filter(i=>i>=0)};persist()}
 function resumeCamp(){const R=save.resume;if(!R)return;if((R.lv||1)!==(LVV[R.n]||1)){delete save.resume;persist();startLevel(R.n);return}levelStartScore=R.lss;startLevel(R.n,true);save.hero=R.hero;noPot=true;act('go');
   score=R.score;runTime=R.rt;L.t=R.t;L.hurt=R.hurt;L.falls=R.falls;L.crestGot=R.crest;const c=campOf(R);if(!c)return;
   for(const q of L.cps)if(q.x<=c.x)q.on=true;L.cpActive={x:c.x,y:c.y};P.x=c.x+10;P.y=c.y-P.h-2;P.safe={x:P.x,y:P.y};if(P2){P2.x=P.x-36;P2.y=P.y+P.h-P2.h;P2.safe={x:P2.x,y:P2.y}}
   for(const i of R.got)if(L.picks[i])L.picks[i].got=true;for(const i of(R.dead||[]))if(L.mons[i]&&!L.mons[i].boss){L.mons[i].dead=true;L.mons[i].dieT=0}
-  if(R.ig){if(L.n===25)L.birdGot=true;else L.itemGot=true}if(R.pg)L.pipGot=true;for(const i of(R.lit||[]))if(L.picks[i])L.picks[i].lit=1;
+  if(R.ig){if(L.n===25)L.birdGot=true;else if(L.n===22)L.wpnGot=true;else L.itemGot=true}if(R.pg)L.pipGot=true;for(const i of(R.lit||[]))if(L.picks[i])L.picks[i].lit=1;
   if(R.dm&&!L.dogMet){L.dogMet=1;L.lv=Object.assign({},L.lv,{dog:'with'});dogStart()}
   if(L.sisAt&&R.jn){for(const S of L.sisAt)if(R.jn.includes(S.h)){S.j=1;if(!L.joined.includes(S.h))L.joined.push(S.h)}if(R.jn.includes('guardian'))L.pipGot=true}
   if(DOG){DOG.x=P.x-30;DOG.y=P.y+P.h;DOG.trail=[];DOG.stuck=0}
@@ -4194,7 +4199,7 @@ function mLoop(m,an){const A=MSP[m.t]&&MSP[m.t].a[an];return A?((mT(m)*A.fps/60)
 // --- bosses: every death on the same boss quietly makes the next try kinder; nobody can burn a boss down before it acts ---
 function bossA(){return fairLv()?Math.min(5,(L&&L.bt)||0):0}
 function bossTry(){if(L&&L.bossOn){L.bt=(L.bt||0)+1;L.bhp=L.boss?L.boss.hp/L.boss.max:1}}
-function bossEase(){const A=bossA(),B=L&&L.boss;if(!A||!B||B.dead)return;      // called after the boss is rebuilt for a new try
+function bossEase(){const A=bossA(),B=L&&L.boss;if(B&&!B.dead&&!A&&!fairLv()&&L.bhp!=null&&(L.bt||0)>0)B.hp=Math.round(B.max*Math.max(.2,Math.min(1,L.bhp+.1)));if(!A||!B||B.dead)return;      // called after the boss is rebuilt for a new try
   B.hp=Math.round(B.max*Math.max(.2,Math.min(1-.15*A,(L.bhp==null?1:L.bhp)+.1)));   // it keeps the damage she did, bar a tenth
   if(P&&!P.p2){if(L.bmax==null)L.bmax=P.max;P.max=L.bmax+Math.min(A,3);P.hearts=P.max;popText(P.x+P.w/2,P.y-26,'+♥')}   // one more heart for each lost try (up to three), for this fight only
   L.picks=L.picks.filter(p=>!p.bh||p.got);for(let i=0;i<Math.min(A,3);i++)L.picks.push({k:'heart',bh:1,x:L.arena.x+[400,200,600][i]-11,y:L.arena.y-34,ph:i,drop:1})}
@@ -4204,7 +4209,8 @@ function bossRun(fn,m,dx,dy){const x0=m.x,nw=L.waves.length,ns=eshots.length,ni=
   for(let i=ni;i<L.icicles.length;i++)L.icicles[i].tm=Math.round(L.icicles[i].tm*(1+.15*A));for(const h of L.haz)if(h.kind==='ice'&&h.life>il)h.life=il;
   if(m.st==='charge'||m.st==='dive')m.x=x0+(m.x-x0)*k;for(let i=nw;i<L.waves.length;i++){L.waves[i].sp*=k;L.waves[i].life=Math.round(L.waves[i].life/k)}for(let i=ns;i<eshots.length;i++){eshots[i].vx*=k;eshots[i].vy*=k}}
 // damage budget: a boss loses at most its whole health in BOSS_SECS of non-stop hitting (shorter after lost tries); extra hits still land but count for less
-function bossSecs(){return Math.max(10,20-2*bossA())}
+function bossPow(){try{if(!P)return 0;let b=0;for(const id in SKL)if(SKL[id].L===P.hero){const m=skMarks(id);b=Math.max(b,m>=5?2:m>=3?1:0)}return Math.min(3,(upOf(P.hero).pow||0)+b)}catch(e){return 0}}
+function bossSecs(){return Math.max(10,20-(fairLv()<=1?1.5*bossPow():0)-2*bossA())}
 function drgLand(m,gy){return fairLv()>0&&Math.abs(m.y-gy)<16&&(m.x+m.w/2-(P.x+P.w/2))*m.dir>P.w/2+m.w/2+8}   // the dragon touches down just past her, not at the far wall
 function bossRest(m){return !fairLv()||(m.stT||0)>=24+10*bossA()}   // the Regent takes a breath between slashes
 function bossDmg(m,dmg){if(!m.boss)return dmg;if(L&&L.boss===m&&!L.bossOn)return 0;   // a boss cannot be worn down from outside its arena before the fight starts
@@ -4248,7 +4254,8 @@ function postDraw(CP,x,y){ctx.save();ctx.lineJoin='round';ctx.strokeStyle=INK;ct
   if(CP.on){ctx.fillStyle=flameCols()[0];ctx.beginPath();ctx.ellipse(x+9,y-38.5+Math.sin(frame*.4)*.6,2.3,3.4,0,0,7);ctx.fill()}
   ctx.restore()}
 function campOf(R){const old=L.cps.filter(c=>!c.add);return(R.cx!=null&&L.cps.find(c=>c.x===R.cx))||old[R.cp]||null}
-function campHeal(){if(P&&!P.down){P.hearts=P.max;P.pit=0}if(P2&&!P2.down)P2.hearts=P2.max}
+function postGive(){return OPT.auto||OPT.tough<1?99:OPT.hearts>=1&&OPT.tough<=1?1:0}
+function campHeal(c){const g=c&&c.post&&!(L&&L.lv&&(L.lv.pro||L.lv.prac))?postGive():99;if(P&&!P.down){P.hearts=Math.min(P.max,P.hearts+g);P.pit=0}if(P2&&!P2.down)P2.hearts=Math.min(P2.max,P2.hearts+g)}
 // --- falling: with the fairy bubble at normal difficulty every second fall costs one heart (never the last one); free at the gentle presets ---
 function pitCost(){if(!P||P.p2||fairLv()!==1||!L||L.n===0||P.fairy>0||OPT.preset==='storybook')return;P.pit=(P.pit||0)+1;
   if(P.pit>=2){P.pit=0;if(P.hearts>1){P.hearts--;sfx('hurt');popText(P.x+P.w/2,P.y-28,'−♥')}}else popText(P.x+P.w/2,P.y-28,'−½ ♥')}
@@ -5490,7 +5497,7 @@ function drawHUD(){
   if(many){heart(24,27,1.3,P.hearts>0?'#ff4d6d':'rgba(255,255,255,.22)');ctx.fillStyle='#fff';ctx.font='900 14px Nunito, system-ui';ctx.textAlign='left';ctx.fillText(P.hearts+'/'+P.max,36,32);ctx.font='800 13px Nunito, system-ui'}
   else for(let i=0;i<P.max;i++)heart(24+i*19,27,1.15,i<P.hearts?'#ff4d6d':'rgba(255,255,255,.22)');pitHUD();
   const gx=24+hspan+4;for(let i=0;i<P.res;i++)gem(gx+i*14,26,1.1,i<P.mp,HEROES[P.hero].rc);
-  if(P.hero==='princess'){ctx.save();ctx.globalAlpha=P.swordOut?.3:1;ctx.translate(gx+P.res*14+8,30);ctx.rotate(.5);swordShape(18);ctx.restore()}
+  if(P.hero==='princess'&&!gUnarmed()){ctx.save();ctx.globalAlpha=P.swordOut?.3:1;ctx.translate(gx+P.res*14+8,30);ctx.rotate(.5);swordShape(18);ctx.restore()}
   if(MODE==='trial'||MODE==='rush'){const t=MODE==='rush'&&RUSH?runTime-RUSH.t0:L.t||0,best=MODE==='rush'?save.rushBest:(save.times||{})[L.n];ctx.save();ctx.textAlign='center';ctx.font='900 26px Nunito, system-ui';ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText('⏱ '+fmtT(t),W/2,cmpY());ctx.fillStyle=best&&t>best?'#ffb0a0':'#fff';ctx.fillText('⏱ '+fmtT(t),W/2,cmpY());if(best){ctx.font='800 12px Nunito, system-ui';ctx.strokeText('best '+fmtT(best),W/2,cmpY()+16);ctx.fillStyle='#ffd98a';ctx.fillText('best '+fmtT(best),W/2,cmpY()+16)}ctx.restore()}
   const cmp=W<700,oy=cmp?44:0;
   if(P.pets.length){ctx.font='13px system-ui';ctx.fillText(P.pets.map(p=>PETS[p.kind].icon).join(''),12,cmp?104:60)}
@@ -6460,7 +6467,7 @@ menu.addEventListener('click',e=>{if(!e.target.closest('canvas.sbcv')||performan
 // a monster on its last heart that nobody finishes is driven off. In levels 4 to 6 she fights just as hard and is slower to get up.
 // Bosses: she harries the boss and opens it up for the sister's next hits. No monster ever hurts her.
 function sunLittle(){return typeof OPT!=='undefined'&&OPT&&OPT.preset==='little'}
-function sunTarget(D,fx,fy,near){let best=null,bs=1e9;const R=near?210:gUnarmed()?380:300;
+function sunTarget(D,fx,fy,near){let best=null,bs=1e9;const R=near?210:300;
   for(const m of L.mons){if(m.dead||m.dummy||m.calm>0||m.sunHold>0||m.t==='wyrm')continue;
     const mx=m.x+m.w/2,my=m.y+m.h,dx=Math.abs(mx-fx),dy=Math.abs(my-fy);
     if(m.boss||m.champ){if(near||D.bcd>0||m.boss&&!L.bossOn||dx>460||dy>220)continue;if(bs>5e8){best=m;bs=5e8}continue}
@@ -6470,12 +6477,12 @@ function sunTarget(D,fx,fy,near){let best=null,bs=1e9;const R=near?210:gUnarmed(
 function sunBite(D,m,dir,fx){D.bark=30;sfx('bark');burst(m.x+m.w/2,m.y+m.h/2,'#fff3c0',12,3);
   if(m.boss||m.champ){popText(D.x,D.y-46,'GRRR!');m.hit=8;sfx('hit');m.sunOpen=150;popText(m.x+m.w/2,m.y-18,'Now! Hit it!');return}
   popText(D.x,D.y-46,D.old?'Grrr!':'GRRR!');m.barked=1;
-  if(gUnarmed()){hitMon(m,2,'bird',dir)}else if(sunLittle()||m.hp>1&&!m.sunBit){m.sunBit=1;hitMon(m,1,'bird',dir)}else{m.hit=8;sfx('hit')}
+  if(gUnarmed()){hitMon(m,1,'bird',dir)}else if(sunLittle()||m.hp>1&&!m.sunBit){m.sunBit=1;hitMon(m,1,'bird',dir)}else{m.hit=8;sfx('hit')}
   if(!m.dead){m.stun=Math.max(m.stun||0,12);m.sunHold=12}
   save.sunFights=(save.sunFights||0)+1}
 function sunFight(D,A,go,home,fx,fy){const m=A.m,mx=m.x+m.w/2;
   const big=m.boss||m.champ,done=cd=>{D.cd=cd;home();if(D.old&&!big)D.act.rest=1};
-  if(m.dead){D.happy=40;D.heart=60;done(D.old?40:gUnarmed()?8:20);return}
+  if(m.dead){D.happy=40;D.heart=60;done(D.old?40:20);return}
   if(!A.hit){if(A.t>130||m.calm>0){D.cd=30;home();return}
     const dir=mx<D.x?-1:1;if(go(mx-dir*(m.w/2+8),m.y+m.h,A.rush?13:D.old?9:11.5)){A.hit=1;A.dir=dir;sunBite(D,m,dir,fx)}
     return}
@@ -6487,7 +6494,7 @@ function sunFight(D,A,go,home,fx,fy){const m=A.m,mx=m.x+m.w/2;
   if(A.hit%26===0){D.bark=12;sfx('bark');burst(mx,m.y+m.h/2,'#fff3c0',5,2)}
   if(A.hit>hold){if(m.hp<=1&&m.t!=='knight'){m.calm=240;m.sunFlee=240;m.sunDir=(mx<fx?-1:1);if(m.t==='archer'||m.t==='bomber')m.tm=Math.max(m.tm||0,240);popText(mx,m.y-10,'Yipe!')}
     else m.stun=Math.max(m.stun||0,30);
-    D.vx=0;done(D.old?60:gUnarmed()?10:28)}}
+    D.vx=0;done(D.old?60:28)}}
 function sunGround(x,y){let g=null;for(const set of [L.solids,L.plats])for(const q of set){if(q.hid||q.fall||q.secret||q.move||q.raft)continue;if(x<q.x+3||x>q.x+q.w-3||q.y<y-30||q.y>y+46)continue;if(g==null||q.y<g)g=q.y}return g}
 function sunWall(x,g){for(const q of L.solids){if(x>q.x&&x<q.x+q.w&&q.y<g-30&&q.y+(q.h||0)>g-24)return true}
   for(const k of L.spikes){if(x>k.x-6&&x<k.x+(k.w||0)+6&&Math.abs((k.y+(k.h||0))-g)<30)return true}return false}
@@ -6528,13 +6535,14 @@ function sunLead(){const D=DOG;if(!D)return;if(D.bcd>0)D.bcd--;
 // ---------- BUILD 91/92 · the Guardian without her sword and shield, the Scholar without her staff ----------
 // Until she finds them on the anvil in the Miller's Forge she cannot hurt a monster: her swing is a shove.
 // It still pushes levers and breaks cracked wooden walls. Blocking, rally and the heavy cleave were already locked until then.
-function gUnarmed(){return !!(P&&!P.p2&&(P.hero==='guardian'||P.hero==='scholar')&&typeof P2!=='undefined'&&!P2&&abLock())}
+function gUnarmed(){if(!(P&&!P.p2&&typeof P2!=='undefined'&&!P2&&L&&L.lv&&L.lv.pro))return false;   // Guardian, Scholar, Princess: until her item in her third level. Spark: until her knives in her second.
+  return P.hero==='spark'?L.n===21||L.n===22&&!L.wpnGot:abLock()}
 // the Scholar has her kestrel from the moment she frees it in the Old Ferry House, and all through the Heron's Nest
 function sBird(){return !!(P&&P.hero==='scholar'&&L&&L.lv&&L.lv.pro&&(L.n===26||L.n===25&&L.birdGot))}
 (function(){const h1=hitMon,sb0=setButtons;let last=null,told=0;
-  hitMon=function(m,dmg,src,dir){if(m&&!m.dead&&src!=='bird'&&gUnarmed()){m.hit=5;sfx('clang');
-      if(!m.boss&&m.t!=='troll'&&m.lo!=null&&m.hi!=null)m.x=clamp(m.x+dir*14,m.lo,m.hi-m.w);
-      if(frame-told>150){told=frame;const w=P.hero==='scholar'?'No staff! ':'No sword! ';popText(P.x+P.w/2,P.y-14,w+(sBird()?'Send your kestrel':DOG&&!DOG.meet?'Stay with Sunny':'Get past it'))}
+  hitMon=function(m,dmg,src,dir){if(m&&!m.dead&&src!=='bird'&&gUnarmed()){sfx('clang');
+      if(!m.boss&&m.t!=='troll'&&m.lo!=null&&m.hi!=null)m.x=clamp(m.x+dir*7,m.lo,m.hi-m.w);
+      if(frame-told>150){told=frame;const w={scholar:'No staff! ',spark:'No knives! '}[P.hero]||'No sword! ';popText(P.x+P.w/2,P.y-14,w+(sBird()?'Send your kestrel':DOG&&!DOG.meet?'Stay with Sunny':'Get past it'))}
       return true}
     return h1.call(this,m,dmg,src,dir)};
   setButtons=function(hero){sb0.apply(this,arguments);if(gUnarmed()||P&&P.hero==='scholar'&&skLock('scholar','swing')){const b=document.querySelector('[data-k=swing]');if(b)b.innerHTML='✋<small>PUSH</small>'}};
@@ -6547,19 +6555,19 @@ function sBird(){return !!(P&&P.hero==='scholar'&&L&&L.lv&&L.lv.pro&&(L.n===26||
 // 0 market 1 startled 2 terrified 3 ashore 4 waking 5 calling 6 run-hug 11 shock 16 thinking 17 pointing 18 cold 19 stern 22 crawling 23 getting up 24 scared 25 sad 26 soaked
 var PLAIN_IDLE={guardian:19,scholar:16,princess:16,spark:5},PLAIN_WET={21:1,24:1,27:1,30:1};
 function plainOn(){return !!(state==='play'||state==='countdown')&&gUnarmed()&&!!posePick(P.hero,0)}
-function plainPose(o){const wet=L&&PLAIN_WET[L.n],st=P.still||0;let k,bob=0,lean=o.lean||0,sq=o.sq;
+function plainPose(o){const wet=coldNow(),first=L&&PLAIN_WET[L.n],st=P.still||0;let k,bob=0,lean=o.lean||0,sq=o.sq;
   if(o.down)k=3;
   else if(o.hurt)k=11;
   else if(o.swingT>0||o.swHold||o.throwT>0||o.castT>0)k=17;
   else if(!o.onG)k=1;
   else if(Math.abs(o.vx||0)>.6){k=0;const run=Math.abs(o.vx)>3,ph=(P.x||0)*(run?.085:.11);bob=Math.abs(Math.sin(ph))*(run?4.5:3);lean=(run?.16:0)+Math.sin(ph*2)*.05;sq=1-Math.abs(Math.cos(ph))*.025}
-  else if(wet&&L&&!L.pMoved&&(L.pT||0)<150){const t=L.pT||0;k=t<50?3:t<100?22:23}
+  else if(first&&L&&!L.pMoved&&(L.pT||0)<150){const t=L.pT||0;k=t<50?3:t<100?22:23}
   else if(wet){const near=!DOG&&L.mons.some(m=>!m.dead&&Math.abs(m.x-P.x)<210&&Math.abs(m.y+m.h-(P.y+P.h))<120);k=near?24:st>200?18:st>60?25:26;if(k===18||k===24)bob=Math.sin(frame*.9)*.6}
   else{k=PLAIN_IDLE[P.hero]||16;if(st>400&&Math.floor(st/240)%2)k=5}
   return {pose:k,_bob:bob,lean,sq}}
 (function(){const ho0=heroOpts,dh0=drawHero,u11=updDog;
-  heroOpts=function(){const o=ho0.apply(this,arguments);try{if(o.pose==null&&plainOn())Object.assign(o,plainPose(o))}catch(e){console.error(e)}return o};
-  drawHero=function(hero,x,y,o){if(o&&o._bob)y-=o._bob;return dh0.call(this,hero,x,y,o)};
+  heroOpts=function(){const o=ho0.apply(this,arguments);try{if(o.pose==null&&plainOn())Object.assign(o,plainPose(o));if(coldNow()&&!o.down)o._cold=1}catch(e){console.error(e)}return o};
+  drawHero=function(hero,x,y,o){if(o&&o._bob)y-=o._bob;if(o&&o._cold){ctx.save();try{ctx.filter='saturate(.72) brightness(.97)'}catch(e){}const r=dh0.call(this,hero,x+Math.sin(frame*1.9)*.7,y,o);ctx.restore();return r}return dh0.call(this,hero,x,y,o)};
   updDog=function(){u11.apply(this,arguments);try{if(L&&P){L.pT=(L.pT||0)+1;if(Math.abs(P.vx)>.6||!P.onGround&&L.pT>20)L.pMoved=1}}catch(e){}}})();
 // ---------- BUILD 94 · practice with a sister ----------
 // A sister cannot use a skill until another sister has taught it to her in the practice ground. Each skill has five marks:
@@ -6602,7 +6610,7 @@ function skMarks(id){const r=skRuns(id);if(!r)return 0;const u=((save.skU||{})[i
 function skReady(){return !!(save.reunited&&(save.story||{}).celebrate&&proDone())}
 function skOpen(id){if(!skReady())return false;const u=save.unlocked||1;return id==='sparkSense'?!!(save.sunnyGone&&(save.story||{}).bury):u>SKL[id].open}
 function skWhen(id){return id==='sparkSense'?'after Sunny’s Hill':'after level '+SKL[id].open}
-function skLive(){return !!(MODE==='normal'&&!NET.on&&L&&L.lv&&!L.lv.pro&&!L.lv.gb&&L.n!==0)}
+function skLive(){return !!(MODE==='normal'&&!NET.on&&L&&L.lv&&!L.lv.gb&&L.n!==0)}
 function skId(hero,k){for(const id in SKL)if(SKL[id].L===hero&&SKL[id].k===k)return id;return null}
 function skLock(hero,k){if(!skLive())return false;if(k==='magic'&&hero==='scholar')return !((save.unlocked||1)>2);const id=skId(hero,k);if(!id)return false;if(PRAC&&L.n===41&&PRAC.id===id&&PRAC.ph>=2)return false;return !skMarks(id)}
 function skHearts(h){let lo=9,n=0;for(const id in SKL)if(SKL[id].L===h){n++;lo=Math.min(lo,skMarks(id))}return n?(lo>=5?2:lo>=3?1:0):0}
@@ -6656,7 +6664,7 @@ function pracDraw(){const R=PRAC;if(!R||!L||L.n!==41||!P)return;const S=SKL[R.id
     return a0(a,n,h)};
   hitMon=function(m,dmg,src,dir){
     if(m&&!m.dead&&P&&skLive()){
-      if(src==='swing'&&P.hero==='scholar'&&skLock('scholar','swing')){m.hit=5;sfx('clang');if(!m.boss&&m.t!=='troll'&&m.lo!=null&&m.hi!=null)m.x=clamp(m.x+dir*14,m.lo,m.hi-m.w);if(!(P.skT>frame)){P.skT=frame+170;popText(P.x+P.w/2,P.y-14,'The staff only pushes. Send the kestrel!')}if(OPT.auto&&!BIRD)TAP1.throw=true;return true}
+      if(src==='swing'&&P.hero==='scholar'&&skLock('scholar','swing')&&!gUnarmed()){m.hit=5;sfx('clang');if(!m.boss&&m.t!=='troll'&&m.lo!=null&&m.hi!=null)m.x=clamp(m.x+dir*14,m.lo,m.hi-m.w);if(!(P.skT>frame)){P.skT=frame+170;popText(P.x+P.w/2,P.y-14,'The staff only pushes. Send the kestrel!')}if(OPT.auto&&!BIRD)TAP1.throw=true;return true}
       const id=src==='throw'?skId(P.hero,'throw'):src==='magic'&&P.hero==='princess'?'princessMagic':src==='swing'&&P.hero==='scholar'?'scholarStaff':null;
       if(id){const mk=skMarks(id);dmg+=mk>=5?2:mk>=3?1:0;if(mk&&!m.dummy)skUse(id)}
       if(L.n===41&&PRAC&&m.dummy){const S=SKL[PRAC.id],r=h2.call(this,m,dmg,src,dir);m.hp=m.max=99;m.dead=false;
@@ -6674,7 +6682,51 @@ function pracDraw(){const R=PRAC;if(!R||!L||L.n!==41||!P)return;const S=SKL[R.id
     }catch(e){console.error(e)}}})();
 window.__PR={get PRAC(){return PRAC},SKL,menu:o=>pracMenu(o),start:id=>pracStart(id),marks:id=>skMarks(id),open:id=>skOpen(id),lock:(h,k)=>skLock(h,k),hearts:h=>skHearts(h),news:()=>pracNew()};
 
-window.__SUN={plain:()=>plainOn()&&plainPose(heroOpts()).pose,unarmed:()=>gUnarmed(),ground:(x,y)=>sunGround(x,y),wall:(x,g)=>sunWall(x,g),target:(D,x,y,n)=>sunTarget(D,x,y,n)};
+// ---------- BUILD 96 · the edge: boss pacing and hearts; the prologue with empty hands ----------
+(function(){const c0=bossClk,r0=bossRest,h3=hitMon,f0=fairLv,u13=updDog;
+  // the Regent and the dragon leave longer gaps between attacks (their warnings keep their own length)
+  bossClk=function(m){let v=c0(m);if(f0()>0){const st=m.st||'';if(m.t==='regent'&&(st==='guard'||st==='rec'))v*=.75;else if(m.t==='dragon'&&(st==='hover'||st==='land'||st==='rec'))v*=.67}return v};
+  bossRest=function(m){return r0(m)&&(!f0()||m.t!=='regent'||(m.stT||0)>=34+10*bossA())};
+  // ... and each drops a heart at two-thirds and at one-third of its health
+  hitMon=function(m,dmg,src,dir){const r=h3.call(this,m,dmg,src,dir);
+    try{if(m&&m.boss&&!m.dead&&f0()>0&&(m.t==='regent'||m.t==='dragon')&&P&&L&&L.bossOn){const q=m.hp/m.max,k=q<=1/3?2:q<=2/3?1:0;if(k>(m.hdrop||0)){m.hdrop=k;
+      const gy=P.onGround?P.y+P.h:(L.arena&&L.arena.y)||P.y+P.h,x=clamp(P.x+P.face*70,(L.gateL?L.gateL.x+60:P.x-200),(L.gateR?L.gateR.x-60:P.x+200));
+      L.picks.push({k:'heart',x:x-11,y:gy-34,ph:0,drop:1});burst(x,gy-30,'#ff9db0',14,3);popText(x,gy-60,'♥')}}}catch(e){console.error(e)}
+    return r};
+  // alone and with empty hands, monsters are slow to turn on her: one at a time, with the longest warning
+  fairLv=function(){const v=f0();return v>0&&v<3&&L&&L.lv&&L.lv.pro&&gUnarmed()&&!(DOG&&!DOG.meet)?3:v};
+  updDog=function(){
+    try{const D=DOG;if(D&&D.meet&&P&&L&&state==='play'&&!CUT){   // Sunny bursts out at whatever is near the sister
+        if(!D.resc&&Math.abs(P.x+P.w/2-D.x)<350){const m=L.mons.find(m=>!m.dead&&!m.dummy&&Math.abs(m.x+m.w/2-D.x)<280&&Math.abs(m.y+m.h-D.y)<120);if(m){D.resc=1;D.sit=0;D.act={k:'fight',m,t:0,rush:1};D.bark=30;sfx('bark');popText(D.x,D.y-52,'WOOF! WOOF!')}}
+        else if(D.resc===1&&!D.act)D.resc=2}}catch(e){console.error(e)}
+    u13.apply(this,arguments);
+    try{const D=DOG;if(D&&!D.meet&&!D.act&&!D.stuck&&P&&L&&L.lv&&L.lv.pro&&sunOK()&&!P.down&&!(L.itLT>frame)){   // Sunny leads her to what she has lost
+        const it=L.picks.find(p=>p.k==='item'&&!p.got&&p.it!=='pip'&&p.it!=='bird'),d=it?it.x-P.x:0;
+        if(it&&d>110&&d<760&&!L.mons.some(m=>!m.dead&&Math.abs(m.x-P.x)<300)){L.itLT=frame+720;const l=L.itLead={x:it.x+14,y:it.y+30,gy:it.y+34,on:false,it};D.bark=26;sfx('bark');popText(D.x,D.y-46,'Woof! This way!');D.act={k:'lead',l,t:0}}}
+      if(L&&L.itLead&&L.itLead.it.got)L.itLead.on=true}catch(e){console.error(e)}}})();
+// ---------- BUILD 97 · cold until the cape, and reeds to hide in ----------
+ITEMS.wrap={t:'Her cape!',s:'Warm again. +1 ♥',ic:'🧣'};
+Object.defineProperty(ITEMS.wrap,'lines',{get(){return [['*','Sunny drags a bundle of green cloth out from between the rocks.'],[P.hero,'My cape! And it’s dry inside.'],['*','She pulls it tight round her shoulders. The shivering stops.']]}});
+// soaked from the river, a sister is one heart short and shivers until she has her cape (found with Sunny, in her second level)
+function coldNow(){return !!(P&&!P.p2&&L&&L.lv&&L.lv.pro&&(L.n-21)%3<2&&!((save.proWarm||{})[P.hero]))}
+function warmUp(){(save.proWarm=save.proWarm||{})[P.hero]=1;persist();if(P&&P.coldOn){P.coldOn=0;P.max+=1;P.hearts=Math.min(P.max,P.hearts+1)}burst(P.x+P.w/2,P.y+P.h/2,'#ffd9a0',24,3)}
+(function(){const u14=updDog,dd1=drawDog;
+  updDog=function(){u14.apply(this,arguments);
+    try{if(!L||!P||P.p2||state!=='play')return;
+      if(coldNow()){if(!P.coldOn&&P.max>3){P.coldOn=1;P.max-=1;P.hearts=Math.min(P.hearts,P.max)}if(!CUT&&(P.still||0)>90&&frame%420===0)popText(P.x+P.w/2,P.y-14,'brr…')}
+      // reeds to hide in: one before each walking monster of a first prologue level
+      if(PLAIN_WET[L.n]&&!L.hides){L.hides=[];for(const m of L.mons){if(m.t==='bat'||m.t==='wyrm'||m.lo==null)continue;const x=m.lo-74,q=L.segs.find(q=>x>q.x+30&&x<q.x+q.w-30&&Math.abs(q.y-m.gy)<5);if(q&&!L.hides.some(h=>Math.abs(h.x-x)<220)&&!L.cps.some(c=>Math.abs(c.x-x)<70))L.hides.push({x,y:q.y})}}
+      P.hid=0;if(L.hides&&gUnarmed()&&P.onGround&&!P.down&&Math.abs(P.vx)<1.2){const fx=P.x+P.w/2;const h=L.hides.find(h=>Math.abs(h.x-fx)<34&&Math.abs(h.y-(P.y+P.h))<8);
+        if(h){P.hid=1;P.inv=Math.max(P.inv,3);P.nbT=frame+6;for(const m of L.mons)if(!m.dead&&Math.abs(m.x-fx)<380)m.calm=Math.max(m.calm||0,14);
+          if(!L.hidTold){L.hidTold=1;banner={t:'Hidden',s:'Wait for it to turn away, then go.',ic:'🤫',life:170}}}}
+    }catch(e){console.error(e)}};
+  drawDog=function(){dd1.apply(this,arguments);
+    try{if(!L||!L.hides)return;for(const h of L.hides){const x=h.x-camX,y=h.y;if(x<-70||x>W+70)continue;ctx.save();
+        for(let i=0;i<17;i++){const rx=x-44+i*5.5,hh=46+((i*37)%32),sw=Math.sin(frame*.04+i)*3+(P&&P.hid&&Math.abs(h.x-P.x-P.w/2)<40?Math.sin(frame*.5+i)*1.2:0);ctx.strokeStyle=i%3?'#4f7a3a':'#3d6630';ctx.lineWidth=3.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(rx,y+1);ctx.quadraticCurveTo(rx+sw,y-hh/2,rx+sw*1.6,y-hh);ctx.stroke();
+          if(i%3===1){ctx.fillStyle='#6b4a2e';ctx.beginPath();ctx.ellipse(rx+sw*1.6,y-hh-6,3.4,9,0,0,7);ctx.fill()}}
+        ctx.restore()}
+      if(P&&P.hid)emo('🤫',P.x+P.w/2-camX,P.y-22+Math.sin(frame*.1)*2,18)}catch(e){console.error(e)}}})();
+window.__SUN={cold:()=>coldNow(),hides:()=>L&&L.hides,plain:()=>plainOn()&&plainPose(heroOpts()).pose,unarmed:()=>gUnarmed(),ground:(x,y)=>sunGround(x,y),wall:(x,g)=>sunWall(x,g),target:(D,x,y,n)=>sunTarget(D,x,y,n)};
 window.__LC={get LOAD(){return{queued:LQ.length,flying:LD.fly,ready:!!loadReady(),LD,MSP,PBG,PIM,EIM,PORT}},applyEdits:(L,E)=>applyEdits(L,E),tmjToEdits:T=>tmjToEdits(T),get EDITS(){return EDITS},exportLevel:n=>exportLevel(n),_ed:{draw:edDraw,open:edOpen,icon:edIcon,catalog:edCatalog,stats:edStats,panel:edPanel,fresh:(n,fn)=>edFresh(n,fn),get files(){return ED_FILES},get test(){return ED_TEST},get base(){return ED_BASE}},genLv:n=>gen(n),STORY,CAMP2,HEROES,startEnding:()=>startEnding(),get cast(){return cast},get END(){return END},campStory:()=>campStory(),camY0:()=>camY0(),levelClear:()=>levelClear(),mapScreen:()=>mapScreen(),WEB,inviteURL:()=>inviteURL(),get TALK(){return TALK},get HINT(){return HINT},updHint:()=>updHint(),bkAll:()=>bkAll(),SHEET,hitWorld:(a,b,c,d)=>hitWorld(a,b,c,d),NET,netTick:()=>netTick(),story:(i,d)=>story(i,d),careMenu:()=>careMenu(),careAvail:()=>careAvail(),proStart:n=>proStart(n),get DOG(){return DOG},get SUNW(){return SUNW},get FELT(){return FELT},endCut:()=>endCut(),abLock:()=>abLock(),proDone:()=>proDone(),teamUp:()=>teamUp(),get TEAMCD(){return TEAMCD},set TEAMCD(v){TEAMCD=v},get PEEK(){return PEEK},get camX(){return camX},INP1,shopScreen,extrasMenu,upOf,heroStats:h=>heroStats(h),sfx:k=>sfx(k),get meter(){return METER},get music(){return [curTrack,!!MG,AC&&AC.state]},inp,tap,_render:()=>render(),setCam:v=>{camX=v},_stop2:()=>{state='paused'},PIMG,_dp:drawHero,H:HEROES,guideStrip,ANIMS,spSet,SPR,get save(){return save},_ctx:ctx,_stop:()=>{state="paused"},get L(){return L},get P(){return P},get P2(){return P2},get MODE(){return MODE},gen:n=>gen(n),get VIEW(){return [W,VH,TOPX]},step:n=>{for(let i=0;i<n;i++)update()},dbgW:()=>[wallAhead(),groundAhead(),OPT.auto,TAP1.jump,P.fhop],killMon:m=>killMon(m),get PROF(){return PROF},INP2,TAP2,mapScreen,stick,get state(){return state},startLevel,act,killMon,_ending:()=>startEnding(),get CUT(){return CUT},get MODE(){return MODE},_drawHero:(h,x,y,o)=>drawHero(h,x,y,o),_withCtx:(g,fn)=>{const old=ctx;ctx=g;try{return fn()}finally{ctx=old}},_spPick:(h,o)=>spPick(h,o),_state:v=>{state=v},get END(){return END},get et(){return et},get score(){return score}};
 titleScreen();requestAnimationFrame(loop);
 })();
