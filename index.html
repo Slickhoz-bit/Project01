@@ -1245,7 +1245,7 @@ const SHEET={},PORT={};HORDER.forEach(h=>SHEET[h]={});
 // images: try the small WebP copy first, fall back to the PNG
 const FXI={};
 function fxImg(k,x,y,o){if(!FXI[k]||OPT.lite&&k!=='pillar')return;FX.push(Object.assign({k:'img',im:k,x,y,t:0,life:20,sc:1,dir:1,rise:0},o||{}))}
-const BUILD='88';
+const BUILD='89';
 const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
 function imgSrc(img,png){let alt=false;const w=png.replace(/\.png$/,'.webp');const prev=img.onerror;img.onerror=e=>{if(!alt&&/\.webp(\?|$)/.test(img.src)){alt=true;img.src=png+'?v='+BUILD}else if(prev)prev(e)};img.src=(WEBP&&w!==png?w:png)+'?v='+BUILD}
 // --- build 88 loading order ---
@@ -1588,7 +1588,7 @@ const STK=[['first','🥾','First Steps','Finish Whispering Woods'],['path1','�
  ['tree','🌳','Tree Tamer','Defeat the Forest Guardian'],['regent','🛡️','Regent Ruler','Defeat the Iron Regent'],['dragon','🐉','Dragon Friend','Defeat the Frost Dragon'],['flawless','💗','Not a Scratch','Beat a boss without getting hurt'],
  ['nofall','⭐','Sure-Footed','Finish a level without falling'],['keep','🔑','Keepsake Keeper','Find a keepsake'],['keep4','🗝️','Sister Secrets','Find keepsakes with all four sisters'],['sisters','👭','Sisters United','Finish a level with each sister'],
  ['m100','⚔️','Monster Mayhem','Defeat 100 monsters'],['g500','💎','Gem Hoarder','Collect 500 gems'],['pet','🐾','Animal Friend','Earn a companion'],['shop','🛍️','Shopper','Buy something in the shop'],
- ['swift','⏱️','Speedy','Earn a Swift badge'],['train','🎯','Ready for Anything','Finish the Training Grove'],['rush','🔥','Boss Buster','Finish the Boss Rush'],['coop','🤝','Better Together','Finish a level with two players'],['secret','🚪','Secret Explorer','Find a secret bonus level'],['secret3','🗺️','Master Explorer','Find all 3 secret bonus levels'],['petpal','🐾','Clever Companion','Let a pet dig up or fetch a treasure'],['daily','📅','Quest Keeper','Finish 3 daily quests'],['dress','🎀','Dressed Up','Wear something from the dress-up corner'],['teamup','🤝','Sisters Together','Use a team-up move'],['champ','🏅','Champion Tamer','Beat a champion'],['rider','🦌','Brave Rider','Ride a deer, a mine cart or an eagle'],['heroic','👑','True Heroes','Finish all ten levels in Heroic mode'],['sunny','🐶','Best Friend','Meet Sunny'],['it_cape','🧣','Swift Cape','Find the Spark’s cape'],['it_bird','🐦','Feathered Friend','Free the Scholar’s bird'],['it_armour','🛡️','Shield Up','Find the Guardian’s armour'],['it_sword','🗡️','Royal Blade','Find the Princess’s sword'],['pip','🐹','Little Friend','Find Pip the hamster'],['caretaker','💧','Caretaker','Look after Sunny or Pip 5 times'],['booster','⬆️','Helping Paw','Give old Sunny a boost 3 times'],['protector','🛡️','Sunny’s Guardian','Protect Sunny from monsters 3 times']];
+ ['swift','⏱️','Speedy','Earn a Swift badge'],['train','🎯','Ready for Anything','Finish the Training Grove'],['rush','🔥','Boss Buster','Finish the Boss Rush'],['coop','🤝','Better Together','Finish a level with two players'],['secret','🚪','Secret Explorer','Find a secret bonus level'],['secret3','🗺️','Master Explorer','Find all 3 secret bonus levels'],['petpal','🐾','Clever Companion','Let a pet dig up or fetch a treasure'],['daily','📅','Quest Keeper','Finish 3 daily quests'],['dress','🎀','Dressed Up','Wear something from the dress-up corner'],['teamup','🤝','Sisters Together','Use a team-up move'],['champ','🏅','Champion Tamer','Beat a champion'],['rider','🦌','Brave Rider','Ride a deer, a mine cart or an eagle'],['heroic','👑','True Heroes','Finish all ten levels in Heroic mode'],['sunny','🐶','Best Friend','Meet Sunny'],['it_cape','🧣','Swift Cape','Find the Spark’s cape'],['it_bird','🐦','Feathered Friend','Free the Scholar’s bird'],['it_armour','🛡️','Shield Up','Find the Guardian’s armour'],['it_sword','🗡️','Royal Blade','Find the Princess’s sword'],['pip','🐹','Little Friend','Find Pip the hamster'],['caretaker','💧','Caretaker','Look after Sunny or Pip 5 times'],['booster','⬆️','Helping Paw','Give old Sunny a boost 3 times'],['protector','🛡️','Side by Side','Finish 3 monsters while Sunny holds them']];
 // ---------- daily quest: one small goal a day ----------
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function dailyQuest(){const k=dayKey();save.daily=save.daily||{count:0};const D=save.daily;if(D.day===k&&D.q)return D;
@@ -2691,7 +2691,7 @@ function updDog(){if(!L||!P)return;
   const idle=(P.still||0)>25;D.sit=idle?Math.min(30,D.sit+1):0;if(D.old&&D.sit>=30&&D.t%540===0){sfx('sigh');popText(D.x,D.y-48,'z z z')}if(idle&&D.sit>=30)D.face=fx<D.x?-1:1;
   if(idle&&L.cps.some(c=>c.on&&!c.post&&Math.abs(c.x-fx)<90)&&D.t%70===0)D.heart=60;
   for(const m of L.mons){if(m.dead||m.barked||m.calm>0||m.boss)continue;const d=(m.x+m.w/2-fx)*P.face;if(d>40&&d<300&&Math.abs(m.y+m.h-fy)<160){m.barked=1;D.bark=26;sfx('bark');popText(D.x,D.y-46,D.old?'woof…':'Woof!');break}}}
-function dogWard(dir){const D=DOG;if(!D||D.meet||D.old||!(D.ward>0)||P.p2||state!=='play'||P.inv>0||P.down)return false;
+function dogWard(dir){const D=DOG;if(!D||D.meet||!(D.ward>0)||P.p2||state!=='play'||P.inv>0||P.down)return false;
   D.ward=0;D.x=P.x+P.w/2-dir*26;D.y=P.y+P.h;D.trail=[];D.bark=30;D.heart=80;P.inv=70;sfx('bark');burst(P.x+P.w/2,P.y+P.h/2,'#fff3c0',16,3);popText(P.x+P.w/2,P.y-12,'Sunny protected you!');return true}
 // Sunny's painted-style sprite sheet (sheet/sunny.png): rows sit, walk, run, jump, sleep; 150x110 cells, feet 8px above the bottom
 var SUNNYIMG=new Image(),GREYIMG=new Image(),PIPIMG=new Image();
@@ -2848,7 +2848,7 @@ function oldDogStep(D,fx,fy){
     else if(far>450&&!D.told){D.told=1;TALK.push({h:P.hero,t:'Wait, where’s Sunny? She can’t climb up that step anymore. I’ll go back for her.'})}
     return true}
   if(D.grounded&&D.trail.length){const gp=D.trail.find(q=>q.g);if(gp&&gp.y<D.y-55){D.stuck=1;D.told=0;popText(D.x,D.y-50,'Sunny needs a boost!');return true}}
-  if(!D.threat){const m=L.mons.find(m=>!m.dead&&!m.boss&&Math.abs(m.x+m.w/2-D.x)<70&&Math.abs(m.y+m.h-D.y)<70);if(m){D.threat=m;D.scared=1;popText(D.x,D.y-50,'Sunny is scared! Help her!')}}
+  if(1){}else if(!D.threat){const m=L.mons.find(m=>!m.dead&&!m.boss&&Math.abs(m.x+m.w/2-D.x)<70&&Math.abs(m.y+m.h-D.y)<70);if(m){D.threat=m;D.scared=1;popText(D.x,D.y-50,'Sunny is scared! Help her!')}}
   else if(D.threat.dead){D.threat=null;D.scared=0;D.heart=150;save.protects=(save.protects||0)+1;if(save.protects>=3)stick('protector');persist();popText(fx,fy-70,'You protected Sunny! 💛')}
   else if(Math.abs(D.threat.x-D.x)>220){D.threat=null;D.scared=0}
   return false}
@@ -2926,13 +2926,13 @@ function storySetup(n){if(!L||MODE!=='normal'||L.reunion||(L.lv&&L.lv.pro))retur
 // ---------- Sunny helps: she warns of danger, comforts, scares off and fights monsters, and leads to puzzles ----------
 var SUNW=[];
 var SUNC={spark:'Good girl, Sunny. I’m okay. I’m okay now.',princess:'Thank you, Sunny. I can keep going.',scholar:'You always know, don’t you?',guardian:'…All right. One minute. Then we go on.'};
-function sunOK(){return !!(DOG&&!DOG.meet&&P&&!P.p2&&!NET.on&&state==='play'&&L&&!L.bossOn&&!CUT)}
+function sunOK(){return !!(DOG&&!DOG.meet&&P&&!P.p2&&!NET.on&&state==='play'&&L&&!CUT)}
 function sunWarn(D,x,y,dx,txt){D.bark=26;if(dx)D.face=dx<0?-1:1;sfx('bark');popText(D.x,D.y-46,txt||(D.old?'woof…':'Grrr! Woof!'));SUNW.push({x,y,life:90,ic:'❗'})}
 function sunMons(){if(!L)return;for(const m of L.mons){if(!(m.sunFlee>0))continue;m.sunFlee--;if(m.dead||!(m.calm>0)){m.sunFlee=0;continue}const nx=m.x+m.sunDir*2.4;m.x=m.lo!=null&&m.hi!=null?clamp(nx,m.lo,m.hi-m.w):nx;m.face=m.sunDir}}
 function sunHelp(){const D=DOG;if(!sunOK())return;const fx=P.x+P.w/2,fy=P.y+P.h;if(D.cd>0)D.cd--;
   // comfort: she runs to a hurt sister, and snuggles one who is down to her last heart
   if(D.lh==null){D.lh=P.hearts;D.lf=L.falls}
-  if(P.hearts<D.lh||L.falls>D.lf){D.heart=110;if(frame-(D.whT||0)>200){D.whT=frame;sfx('whine')}if(!D.act&&!D.stuck&&!P.down)D.act={k:'comfort',t:0}}
+  if(P.hearts<D.lh||L.falls>D.lf){D.heart=110;if(frame-(D.whT||0)>200){D.whT=frame;sfx('whine')}if(!D.act&&!D.stuck&&!P.down){const m9=sunTarget(D,fx,fy,1);D.act=m9?{k:'fight',m:m9,t:0,rush:1}:{k:'comfort',t:0}}}
   D.lh=P.hearts;D.lf=L.falls;
   {const lit=L.cps.filter(c=>c.on).length;if(lit!==D.lit){D.lit=lit;D.lick=0}}
   if(!D.lick&&P.hearts===1&&P.max>1&&(P.still||0)>70&&!P.down&&Math.abs(D.x-fx)<80&&Math.abs(D.y-fy)<50){D.lick=1;P.hearts=2;D.lh=2;D.heart=150;D.happy=50;sfx('whine');sfx('pick');burst(fx,P.y+P.h/2,'#ffb7c8',18,3);popText(fx,P.y-14,'Sunny snuggles close. +1 ❤');if(!L.sunSaid){L.sunSaid=1;TALK.push({h:P.hero,t:SUNC[P.hero]})}}
@@ -2941,11 +2941,10 @@ function sunHelp(){const D=DOG;if(!sunOK())return;const fx=P.x+P.w/2,fy=P.y+P.h;
     for(const m of L.mons){if(m.dead||m.barked||m.calm>0||m.boss||m.dummy)continue;const dx=m.x+m.w/2-fx;if(Math.abs(dx)<320&&Math.abs(m.y+m.h-fy)<170){m.barked=1;sunWarn(D,m.x+m.w/2,m.y-12,dx);w=1;break}}
     if(!w&&!(D.hzT>frame))for(const set of [L.spikes,L.traps,L.iceTraps||[]]){for(const k of set){if(k.sw||k.armed===false)continue;const hx=clamp(fx,k.x,k.x+(k.w||0)),hy=k.gy!=null?k.gy:k.y+(k.h||0),d=(hx-fx)*P.face;if(d>20&&d<220&&Math.abs(hy-fy)<130){k.sw=1;D.hzT=frame+200;sunWarn(D,hx,(k.gy!=null?k.y+24:k.y)-10,hx-fx,D.old?'woof… (careful)':'Woof! Careful!');w=1;break}}if(w)break}}
   // scare off or fight: a young Sunny charges a monster that gets close
-  if(!D.act&&!D.old&&!D.stuck&&!(D.cd>0)){let best=null,bd=190;for(const m of L.mons){if(m.dead||m.boss||m.dummy||m.champ||m.calm>0||m.stun>0||m.t==='wyrm')continue;const d=Math.abs(m.x+m.w/2-fx);if(d<bd&&Math.abs(m.y+m.h-fy)<80&&Math.abs(m.y+m.h-D.y)<120){bd=d;best=m}}
-    if(best)D.act={k:'fight',m:best,t:0}}
+  if(!D.act&&!D.stuck&&!(D.cd>0)){const best=sunTarget(D,fx,fy);if(best)D.act={k:'fight',m:best,t:0}}
   // lead: when a sister lingers near a lever she has not pulled, Sunny shows the way
   if(D.ax==null||Math.abs(fx-D.ax)>260){D.ax=fx;D.at=0}else D.at++;
-  if(!D.act&&!D.stuck&&D.at>300){let lv=null,lb=900;for(const l of L.levers){if(l.on||l.echo||l.bell||(l.sl||0)>=2)continue;const d=Math.abs(l.x-fx);if(d>90&&d<lb&&Math.abs(l.y-fy)<420){lb=d;lv=l}}
+  if(!D.act&&!D.stuck&&!L.bossOn&&D.at>300){let lv=null,lb=900;for(const l of L.levers){if(l.on||l.echo||l.bell||(l.sl||0)>=2)continue;const d=Math.abs(l.x-fx);if(d>90&&d<lb&&Math.abs(l.y-fy)<420){lb=d;lv=l}}
     if(lv){D.at=0;lv.sl=(lv.sl||0)+1;D.bark=26;sfx('bark');if(D.old){D.face=lv.x<D.x?-1:1;popText(D.x,D.y-46,'woof… (that way)');SUNW.push({x:lv.x,y:lv.y-44,life:200,ic:'🐾'})}else{popText(D.x,D.y-46,'Woof! This way!');D.act={k:'lead',l:lv,t:0}}}
     else if(D.at>720&&!D.old){D.at=0;const gx=L.goal?L.goal.x:L.end;D.act={k:'point',dir:gx<fx?-1:1,t:0};D.bark=26;sfx('bark');popText(D.x,D.y-46,'Woof! This way!')}}}
 function sunAct(D){const A=D.act;if(!sunOK()||P.down||D.stuck){D.act=null;D.trail=[];D.air=false;return false}
@@ -2953,11 +2952,7 @@ function sunAct(D){const A=D.act;if(!sunOK()||P.down||D.stuck){D.act=null;D.trai
   const go=(tx,ty,sp)=>{const dx=tx-D.x,dy=ty-D.y,d=Math.hypot(dx,dy);if(d<sp+2){D.x=tx;D.y=ty;D.vx=0;D.air=false;return true}D.vx=dx/d*sp;D.x+=D.vx;D.y+=dy/d*sp;if(Math.abs(dx)>2)D.face=dx<0?-1:1;D.air=Math.abs(dy)>30;D.sit=0;return false};
   const home=()=>{D.act={k:'back',t:0}};
   if(A.k==='comfort'){if(A.arr||go(fx-P.face*24,fy,8)||A.t>70){A.arr=(A.arr||0)+1;D.x=fx-P.face*24;D.y=fy;D.vx=0;D.sit=30;D.face=P.face;if(A.arr>55||Math.abs(P.vx)>2.5){D.act=null;D.trail=[];D.sit=0}}}
-  else if(A.k==='fight'){const m=A.m;if(m.dead||A.t>110||m.calm>0&&!A.hit){D.cd=120;home()}
-    else if(A.hit){A.hit++;D.vx=0;if(A.hit>22)home()}
-    else{const dir=m.x+m.w/2<D.x?-1:1;if(go(m.x+m.w/2-dir*(m.w/2+10),m.y+m.h,8.5)){A.hit=1;D.bark=30;D.cd=420;sfx('bark');burst(m.x+m.w/2,m.y+m.h/2,'#fff3c0',12,3);
-      if(m.hp<=2&&m.t!=='knight'){m.calm=260;m.sunFlee=260;m.sunDir=(m.x+m.w/2<fx?-1:1);m.barked=1;if(m.t==='archer'||m.t==='bomber')m.tm=Math.max(m.tm||0,260);popText(m.x+m.w/2,m.y-10,'Yipe!');popText(D.x,D.y-46,'WOOF!')}
-      else{hitMon(m,1,'bird',dir);if(!m.dead)m.stun=Math.max(m.stun||0,70);popText(D.x,D.y-46,'Grrr!')}}}}
+  else if(A.k==='fight'){sunFight(D,A,go,home,fx,fy)}
   else if(A.k==='lead'){const l=A.l,gy=l.gy!=null&&l.gy-l.y<=70?l.gy:l.gy!=null?l.gy:l.y;if(l.on){D.happy=50;D.heart=80;home()}else if(A.t>720){home()}
     else if(A.arr||go(l.x-18,gy,7.5)){A.arr=1;D.vx=0;D.sit=30;D.face=1;if(A.t%100===0){D.bark=22;sfx('bark')}if(A.t%50===0)SUNW.push({x:l.x,y:l.y-44,life:50,ic:'🐾'})}}
   else if(A.k==='point'){if(A.arr||go(fx+A.dir*110,fy,7.5)||A.t>50){A.arr=(A.arr||0)+1;D.vx=0;D.sit=30;D.face=A.dir;if(A.arr===1)SUNW.push({x:D.x+A.dir*40,y:D.y-56,life:90,ic:A.dir>0?'➡️':'⬅️'});if(A.arr%45===0){D.bark=20;sfx('bark')}if(A.arr>100||Math.abs(fx-D.x)>320)home()}}
@@ -6443,6 +6438,77 @@ menu.addEventListener('click',e=>{if(!e.target.closest('canvas.sbcv')||performan
     if(nn>=7&&nn<=10&&proDone()&&save.sunnyGone&&!(save.story||{}).bury){SPN=nn;score=0;runTime=0;levelStartScore=0;startLevel(40);return}}
   return act0(a,n,h)}}
 })();
+// ---------- BUILD 89 · Sunny the protector: she goes first, and she fights for the sisters ----------
+// Lead: on safe ground she trots ahead of the sister and comes back when the sister stops.
+// Fight: any monster that comes near a sister, at once, every time. She bites and holds it so the sister can finish it;
+// a monster on its last heart that nobody finishes is driven off. In levels 4 to 6 she fights just as hard and is slower to get up.
+// Bosses: she harries the boss and opens it up for the sister's next hits. No monster ever hurts her.
+function sunLittle(){return typeof OPT!=='undefined'&&OPT&&OPT.preset==='little'}
+function sunTarget(D,fx,fy,near){let best=null,bs=1e9;const R=near?210:300;
+  for(const m of L.mons){if(m.dead||m.dummy||m.calm>0||m.sunHold>0||m.t==='wyrm')continue;
+    const mx=m.x+m.w/2,my=m.y+m.h,dx=Math.abs(mx-fx),dy=Math.abs(my-fy);
+    if(m.boss||m.champ){if(near||D.bcd>0||m.boss&&!L.bossOn||dx>460||dy>220)continue;if(bs>5e8){best=m;bs=5e8}continue}
+    if(dx>R||dy>130||Math.abs(my-D.y)>190||Math.abs(mx-(camX+W/2))>W/2+30)continue;
+    const sc=dx+dy*.6;if(sc<bs){bs=sc;best=m}}
+  return best}
+function sunBite(D,m,dir,fx){D.bark=30;sfx('bark');burst(m.x+m.w/2,m.y+m.h/2,'#fff3c0',12,3);
+  if(m.boss||m.champ){popText(D.x,D.y-46,'GRRR!');m.hit=8;sfx('hit');m.sunOpen=150;popText(m.x+m.w/2,m.y-18,'Now! Hit it!');return}
+  popText(D.x,D.y-46,D.old?'Grrr!':'GRRR!');m.barked=1;
+  if(sunLittle()||m.hp>1&&!m.sunBit){m.sunBit=1;hitMon(m,1,'bird',dir)}else{m.hit=8;sfx('hit')}
+  if(!m.dead){m.stun=Math.max(m.stun||0,12);m.sunHold=12}
+  save.sunFights=(save.sunFights||0)+1}
+function sunFight(D,A,go,home,fx,fy){const m=A.m,mx=m.x+m.w/2;
+  const big=m.boss||m.champ,done=cd=>{D.cd=cd;home();if(D.old&&!big)D.act.rest=1};
+  if(m.dead){D.happy=40;D.heart=60;done(D.old?40:20);return}
+  if(!A.hit){if(A.t>130||m.calm>0){D.cd=30;home();return}
+    const dir=mx<D.x?-1:1;if(go(mx-dir*(m.w/2+8),m.y+m.h,A.rush?13:D.old?9:11.5)){A.hit=1;A.dir=dir;sunBite(D,m,dir,fx)}
+    return}
+  A.hit++;const hold=big?24:D.old?64:84;
+  if(big){D.vx=0;if(A.hit>hold){D.bcd=D.old?330:250;D.cd=30;home()}return}
+  // hold: she stays on it and worries it while the sister comes in
+  D.x=mx-A.dir*(m.w/2+6)+Math.sin(A.hit*.9)*3;D.y=m.y+m.h;D.face=A.dir;D.vx=A.dir*3.6;D.air=false;D.sit=0;
+  m.stun=Math.max(m.stun||0,3);m.sunHold=3;
+  if(A.hit%26===0){D.bark=12;sfx('bark');burst(mx,m.y+m.h/2,'#fff3c0',5,2)}
+  if(A.hit>hold){if(m.hp<=1&&m.t!=='knight'){m.calm=240;m.sunFlee=240;m.sunDir=(mx<fx?-1:1);if(m.t==='archer'||m.t==='bomber')m.tm=Math.max(m.tm||0,240);popText(mx,m.y-10,'Yipe!')}
+    else m.stun=Math.max(m.stun||0,30);
+    D.vx=0;done(D.old?60:28)}}
+function sunGround(x,y){let g=null;for(const set of [L.solids,L.plats])for(const q of set){if(q.hid||q.fall||q.secret||q.move||q.raft)continue;if(x<q.x+3||x>q.x+q.w-3||q.y<y-30||q.y>y+46)continue;if(g==null||q.y<g)g=q.y}return g}
+function sunWall(x,g){for(const q of L.solids){if(x>q.x&&x<q.x+q.w&&q.y<g-30&&q.y+(q.h||0)>g-24)return true}
+  for(const k of L.spikes){if(x>k.x-6&&x<k.x+(k.w||0)+6&&Math.abs((k.y+(k.h||0))-g)<30)return true}return false}
+function sunLead(){const D=DOG;if(!D)return;if(D.bcd>0)D.bcd--;
+  if(D.meet||D.stuck||D.act||!P||P.p2||NET.on||state!=='play'||CUT||P.down||!L){D.lw=0;D.lx=null;D.px=D.x;return}
+  const fx=P.x+P.w/2,fy=P.y+P.h;
+  if(D.ld==null){D.ld=P.face||1;D.lax=fx}
+  if((fx-D.lax)*D.ld>0)D.lax=fx;else if(Math.abs(fx-D.lax)>70){D.ld=-D.ld;D.lax=fx}
+  const still=(P.still||0)>40,want=still?32:D.old?80:112;let tx=null,ty=null;
+  if(P.onGround){let y=fy,x=fx,ok=0;for(let d=16;d<=want;d+=16){const X=fx+D.ld*d,g=sunGround(X,y);if(g==null||sunWall(X,g))break;y=g;x=X;ok=d}
+    if(ok>=32){tx=x;ty=y}}
+  if(tx!=null){if(D.lx==null||Math.abs(D.lx-fx)>260){D.lx=D.x;D.ly=D.y}
+    const sp=D.old?6.5:9;D.lx+=clamp(tx-D.lx,-sp,sp);const g=sunGround(D.lx,ty),gy=g!=null&&!sunWall(D.lx,g)?g:ty;D.ly+=clamp(gy-D.ly,-16,16);D.lw=Math.min(1,(D.lw||0)+.07)}
+  else{ // the sister is in the air or at an edge: Sunny waits ahead where she stands, unless she has been left behind
+    const d=D.lx==null?-999:(D.lx-fx)*D.ld;if(!(D.lw>0&&d>-24&&d<240&&Math.abs(D.ly-fy)<180&&!P.onGround))D.lw=Math.max(0,(D.lw||0)-.1)}
+  if(D.lw>0&&D.lx!=null){const w=D.lw,nx=D.x+(D.lx-D.x)*w,ny=D.y+(D.ly-D.y)*w,px=D.px==null?nx:D.px;
+    D.x=nx;D.y=ny;D.vx=clamp(nx-px,-12,12);D.air=Math.abs(ny-(D.py==null?ny:D.py))>5;D.py=ny;
+    if(Math.abs(D.vx)>.4){D.face=Math.sign(D.vx);D.sit=0}else if(still){D.face=fx<D.x?-1:1}else{D.face=D.ld;D.sit=0}}
+  D.px=D.x}
+(function(){const a0=sunAct,m0=sunMons,u9=updDog,h0=hitMon;
+  sunMons=function(){m0.apply(this,arguments);if(L)for(const m of L.mons){if(m.sunHold>0)m.sunHold--;if(m.sunOpen>0)m.sunOpen--}};
+  // the sister's hits land harder while Sunny has the boss's attention
+  hitMon=function(m,dmg,src,dir){if(m&&(m.boss||m.champ)&&m.sunOpen>0&&src!=='bird'&&!m.dead)dmg+=1;const was=!m||m.dead,r=h0.call(this,m,dmg,src,dir);
+    if(m&&!was&&m.dead&&src!=='bird'&&!m.dummy&&(m.sunHold>0||m.sunOpen>0)&&DOG){DOG.happy=50;DOG.heart=70;popText(m.x+m.w/2,m.y-26,'Together!');save.protects=(save.protects||0)+1;if(save.protects>=3)stick('protector')}return r};
+  sunAct=function(D){const A=D.act;
+    if(A&&A.k==='rest'){if(!sunOK()||P.down||D.stuck){D.act=null;return false}
+      D.t++;if(D.bark>0)D.bark--;if(D.heart>0)D.heart--;if(D.happy>0)D.happy--;if(D.cd>0)D.cd--;A.t++;D.vx=0;D.air=false;D.sit=30;D.lh=P.hearts;D.lf=L.falls;
+      if(A.t===6)popText(D.x,D.y-46,'huff… huff…');
+      const fx=P.x+P.w/2,fy=P.y+P.h,m=A.t>24&&!(D.cd>0)?sunTarget(D,fx,fy):P.hearts<(A.h0==null?(A.h0=P.hearts):A.h0)?sunTarget(D,fx,fy,1):null;
+      if(m){D.sit=0;D.act={k:'fight',m,t:0}}else if(A.t>100||Math.abs(fx-D.x)>230){D.sit=0;D.act={k:'back',t:0}}
+      return true}
+    // anything she is doing stops for a monster that comes near a sister
+    if(A&&A.k!=='fight'&&!(D.cd>0)&&D.t%4===0&&sunOK()&&!D.stuck&&!P.down){const m=sunTarget(D,P.x+P.w/2,P.y+P.h);if(m&&!((m.boss||m.champ)&&A.k==='comfort'))D.act={k:'fight',m,t:0}}
+    const wr=D.act&&D.act.k==='back'&&D.act.rest,r=a0.call(this,D);if(wr&&!D.act&&sunOK()&&!P.down){D.act={k:'rest',t:0};return true}return r};
+  updDog=function(){try{const D=DOG;if(D&&D.stuck&&P&&L){D.stT=(D.stT||0)+1;const fx=P.x+P.w/2;if(P.onGround&&!P.down&&(D.stT>200||Math.abs(fx-D.x)>360)){D.stuck=0;D.stT=0;D.trail=[];D.x=fx-P.face*34;D.y=P.y+P.h;D.px=D.x;D.lx=null;D.lw=0;popText(D.x,D.y-48,'Sunny scrambles up after you')}}else if(D)D.stT=0}catch(e){console.error(e)}
+    u9.apply(this,arguments);try{sunLead()}catch(e){console.error(e)}}})();
+window.__SUN={ground:(x,y)=>sunGround(x,y),wall:(x,g)=>sunWall(x,g),target:(D,x,y,n)=>sunTarget(D,x,y,n)};
 window.__LC={get LOAD(){return{queued:LQ.length,flying:LD.fly,ready:!!loadReady(),LD,MSP,PBG,PIM,EIM,PORT}},applyEdits:(L,E)=>applyEdits(L,E),tmjToEdits:T=>tmjToEdits(T),get EDITS(){return EDITS},exportLevel:n=>exportLevel(n),_ed:{draw:edDraw,open:edOpen,icon:edIcon,catalog:edCatalog,stats:edStats,panel:edPanel,fresh:(n,fn)=>edFresh(n,fn),get files(){return ED_FILES},get test(){return ED_TEST},get base(){return ED_BASE}},genLv:n=>gen(n),STORY,CAMP2,HEROES,startEnding:()=>startEnding(),get cast(){return cast},get END(){return END},campStory:()=>campStory(),camY0:()=>camY0(),levelClear:()=>levelClear(),mapScreen:()=>mapScreen(),WEB,inviteURL:()=>inviteURL(),get TALK(){return TALK},get HINT(){return HINT},updHint:()=>updHint(),bkAll:()=>bkAll(),SHEET,hitWorld:(a,b,c,d)=>hitWorld(a,b,c,d),NET,netTick:()=>netTick(),story:(i,d)=>story(i,d),careMenu:()=>careMenu(),careAvail:()=>careAvail(),proStart:n=>proStart(n),get DOG(){return DOG},get SUNW(){return SUNW},get FELT(){return FELT},endCut:()=>endCut(),abLock:()=>abLock(),proDone:()=>proDone(),teamUp:()=>teamUp(),get TEAMCD(){return TEAMCD},set TEAMCD(v){TEAMCD=v},get PEEK(){return PEEK},get camX(){return camX},INP1,shopScreen,extrasMenu,upOf,heroStats:h=>heroStats(h),sfx:k=>sfx(k),get meter(){return METER},get music(){return [curTrack,!!MG,AC&&AC.state]},inp,tap,_render:()=>render(),setCam:v=>{camX=v},_stop2:()=>{state='paused'},PIMG,_dp:drawHero,H:HEROES,guideStrip,ANIMS,spSet,SPR,get save(){return save},_ctx:ctx,_stop:()=>{state="paused"},get L(){return L},get P(){return P},get P2(){return P2},get MODE(){return MODE},gen:n=>gen(n),get VIEW(){return [W,VH,TOPX]},step:n=>{for(let i=0;i<n;i++)update()},dbgW:()=>[wallAhead(),groundAhead(),OPT.auto,TAP1.jump,P.fhop],killMon:m=>killMon(m),get PROF(){return PROF},INP2,TAP2,mapScreen,stick,get state(){return state},startLevel,act,killMon,_ending:()=>startEnding(),get CUT(){return CUT},get MODE(){return MODE},_drawHero:(h,x,y,o)=>drawHero(h,x,y,o),_withCtx:(g,fn)=>{const old=ctx;ctx=g;try{return fn()}finally{ctx=old}},_spPick:(h,o)=>spPick(h,o),_state:v=>{state=v},get END(){return END},get et(){return et},get score(){return score}};
 titleScreen();requestAnimationFrame(loop);
 })();
